@@ -6,7 +6,12 @@ export interface Album {
   title: string;
   titre: string;
   year_release: number;
+  /** Mean Deezer rank of the album's tracks (0–1,000,000); 0 or absent when not measured yet. */
+  popularity?: number;
 }
+
+/** Sort order of an artist's albums: release date (API order) or popularity. */
+export type AlbumSort = 'date' | 'popularity';
 
 export interface HomeAlbum {
   id: string;

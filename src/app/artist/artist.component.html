@@ -100,10 +100,30 @@
       </div>
 
       <div class="card-body albums-section">
-        <h3>{{ 'albums' | transloco }}</h3>
+        <div class="albums-header">
+          <h3>{{ 'albums' | transloco }}</h3>
+          @if (canSortAlbums()) {
+            <div class="albums-sort">
+              <label class="form-label" for="albums-sort">{{
+                'albums_sort_label' | transloco
+              }}</label>
+              <select
+                #albumSortSelect
+                id="albums-sort"
+                class="form-select form-select-sm"
+                data-testid="albums-sort"
+                [value]="albumSort()"
+                (change)="onAlbumSortChange(albumSortSelect.value)"
+              >
+                <option value="date">{{ 'albums_sort_date' | transloco }}</option>
+                <option value="popularity">{{ 'albums_sort_popularity' | transloco }}</option>
+              </select>
+            </div>
+          }
+        </div>
 
         <div class="row row-cols-xl-5 row-cols-lg-4 row-cols-md-3 row-cols-sm-2 row-cols-2">
-          @for (album of listAlbums(); track album.id_playlist) {
+          @for (album of sortedAlbums(); track album.id_playlist) {
             <div class="col m-0 mt-1 mb-1" itemscope itemtype="http://schema.org/MusicAlbum">
               <a class="card h-100" [routerLink]="'/playlist/' + album.id_playlist" itemprop="url">
                 <img
@@ -114,7 +134,9 @@
                   appDefaultImage
                 />
                 <div class="card-body">
-                  <h5 class="card-title" itemprop="name">{{ album.titre }}</h5>
+                  <h5 class="card-title" itemprop="name" data-testid="album-title">
+                    {{ album.titre }}
+                  </h5>
                 </div>
                 <div class="card-footer">
                   <small class="text-muted" itemprop="datePublished">{{

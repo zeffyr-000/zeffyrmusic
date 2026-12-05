@@ -21,7 +21,7 @@ import {
 } from '@ng-bootstrap/ng-bootstrap';
 import { GoogleAnalyticsService } from 'ngx-google-analytics';
 import { environment } from '../../environments/environment';
-import { Album } from '../models/album.model';
+import { Album, AlbumSort } from '../models/album.model';
 import { ArtistData, RelatedArtist } from '../models/artist.model';
 import { ArtistService } from '../services/artist.service';
 import { ShareButtons } from 'ngx-sharebuttons/buttons';
@@ -72,8 +72,24 @@ export class ArtistComponent implements OnInit {
   readonly biographyUrlEn = signal('');
   readonly relatedArtists = signal<RelatedArtist[]>([]);
   readonly biographyExpanded = signal(false);
+  readonly albumSort = signal<AlbumSort>('date');
 
   private static readonly BIOGRAPHY_MAX_LENGTH = 120;
+
+  // Hidden until the API measures at least one album: the sort would change nothing
+  readonly canSortAlbums = computed(() => {
+    const albums = this.listAlbums();
+    return albums.length > 1 && albums.some(album => (album.popularity ?? 0) > 0);
+  });
+
+  // API order is newest first; the stable sort keeps it for ties and unmeasured albums (sent last)
+  readonly sortedAlbums = computed(() => {
+    const albums = this.listAlbums();
+    if (this.albumSort() !== 'popularity') {
+      return albums;
+    }
+    return [...albums].sort((a, b) => (b.popularity ?? 0) - (a.popularity ?? 0));
+  });
 
   // English bio is shown when the French one is missing; source URL must follow the displayed text
   private readonly biographyShowsEnglish = computed(
@@ -145,6 +161,7 @@ export class ArtistComponent implements OnInit {
     this.biographyUrlEn.set('');
     this.relatedArtists.set([]);
     this.biographyExpanded.set(false);
+    this.albumSort.set('date');
 
     // Scroll to top when navigating to a new artist
     if (this.isBrowser) {
@@ -259,5 +276,9 @@ export class ArtistComponent implements OnInit {
 
   toggleBiography(): void {
     this.biographyExpanded.update(v => !v);
+  }
+
+  onAlbumSortChange(value: string): void {
+    this.albumSort.set(value === 'popularity' ? 'popularity' : 'date');
   }
 }

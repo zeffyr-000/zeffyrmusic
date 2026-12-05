@@ -18,4 +18,16 @@ test.describe('Artist page — Johnny Hallyday', () => {
     await expect(image).toBeVisible();
     await expect(image).toHaveAttribute('src', /deezer/);
   });
+
+  test('sorts albums by release date by default, then by popularity', async ({ page }) => {
+    const titles = page.getByTestId('album-title');
+    const sort = page.getByTestId('albums-sort');
+
+    await expect(sort).toHaveValue('date');
+    await expect(titles).toHaveText(["Mon pays c'est l'amour", 'Les 100 plus belles chansons']);
+
+    await sort.selectOption('popularity');
+
+    await expect(titles).toHaveText(['Les 100 plus belles chansons', "Mon pays c'est l'amour"]);
+  });
 });
