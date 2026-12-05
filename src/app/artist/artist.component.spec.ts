@@ -12,6 +12,7 @@ import { ArtistService } from '../services/artist.service';
 import { getTranslocoTestingProviders } from '../transloco-testing';
 import { environment } from '../../environments/environment';
 import { ArtistData, RelatedArtist } from '../models/artist.model';
+import { Album } from '../models/album.model';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { AuthStore } from '../store';
 
@@ -31,6 +32,15 @@ describe('ArtistComponent', () => {
     { id_artiste: 45, nom: 'Justice', id_artiste_deezer: 293 },
     { id_artiste: 78, nom: 'Kavinsky', id_artiste_deezer: 456 },
   ];
+
+  const albumBase: Album = {
+    artist: 'Test Artist',
+    id_playlist: '',
+    img_big: '',
+    title: '',
+    titre: '',
+    year_release: 2000,
+  };
 
   const data: ArtistData = {
     nom: 'Test Artist',
@@ -445,6 +455,99 @@ describe('ArtistComponent', () => {
         fixture.detectChanges();
 
         expect(fixture.nativeElement.querySelector('[data-testid="artist-bio-source"]')).toBeNull();
+      });
+    });
+
+    describe('album sort', () => {
+      // API order: newest first
+      const albums: Album[] = [
+        { ...albumBase, id_playlist: '3', titre: 'Newest', year_release: 2020, popularity: 300 },
+        { ...albumBase, id_playlist: '2', titre: 'Unmeasured', year_release: 2015, popularity: 0 },
+        { ...albumBase, id_playlist: '1', titre: 'Hit', year_release: 2010, popularity: 900 },
+        { ...albumBase, id_playlist: '0', titre: 'Oldest', year_release: 2005 },
+      ];
+
+      const renderedTitles = (): string[] =>
+        Array.from(
+          fixture.nativeElement.querySelectorAll(
+            '[data-testid="album-title"]'
+          ) as NodeListOf<HTMLElement>,
+          el => el.textContent?.trim() ?? ''
+        );
+
+      const sortSelect = (): HTMLSelectElement | null =>
+        fixture.nativeElement.querySelector('[data-testid="albums-sort"]');
+
+      beforeEach(() => {
+        artistServiceMock.getArtist = vi.fn().mockReturnValue(of({ ...data, list_albums: albums }));
+        component.initLoad();
+        fixture.detectChanges();
+      });
+
+      it('should keep the API chronological order by default', () => {
+        expect(component.albumSort()).toBe('date');
+        expect(sortSelect()?.value).toBe('date');
+        expect(renderedTitles()).toEqual(['Newest', 'Unmeasured', 'Hit', 'Oldest']);
+      });
+
+      it('should sort by popularity and send unmeasured albums last in date order', () => {
+        const select = sortSelect();
+        expect(select).not.toBeNull();
+
+        select!.value = 'popularity';
+        select!.dispatchEvent(new Event('change'));
+        fixture.detectChanges();
+
+        expect(component.albumSort()).toBe('popularity');
+        expect(renderedTitles()).toEqual(['Hit', 'Newest', 'Unmeasured', 'Oldest']);
+      });
+
+      it('should restore the chronological order', () => {
+        component.onAlbumSortChange('popularity');
+        component.onAlbumSortChange('date');
+        fixture.detectChanges();
+
+        expect(renderedTitles()).toEqual(['Newest', 'Unmeasured', 'Hit', 'Oldest']);
+      });
+
+      it('should fall back to date for an unknown value', () => {
+        component.onAlbumSortChange('popularity');
+        component.onAlbumSortChange('unknown');
+
+        expect(component.albumSort()).toBe('date');
+      });
+
+      it('should hide the select when no album is measured', () => {
+        artistServiceMock.getArtist = vi.fn().mockReturnValue(
+          of({
+            ...data,
+            list_albums: albums.map(album => ({ ...album, popularity: 0 })),
+          })
+        );
+        component.initLoad();
+        fixture.detectChanges();
+
+        expect(component.canSortAlbums()).toBe(false);
+        expect(sortSelect()).toBeNull();
+      });
+
+      it('should hide the select for a single album', () => {
+        artistServiceMock.getArtist = vi
+          .fn()
+          .mockReturnValue(of({ ...data, list_albums: [albums[2]] }));
+        component.initLoad();
+        fixture.detectChanges();
+
+        expect(component.canSortAlbums()).toBe(false);
+        expect(sortSelect()).toBeNull();
+      });
+
+      it('should reset to the chronological order on artist change', () => {
+        component.onAlbumSortChange('popularity');
+
+        component.ngOnInit();
+
+        expect(component.albumSort()).toBe('date');
       });
     });
 
