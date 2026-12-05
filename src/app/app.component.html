@@ -8,11 +8,7 @@
   <a
     class="back-to-playlist-banner"
     [attr.aria-label]="'back_current_playlist' | transloco"
-    [routerLink]="
-      queueStore.sourceTopChartsId()
-        ? ['top', queueStore.sourceTopChartsId()]
-        : ['playlist', queueStore.sourcePlaylistId()]
-    "
+    [routerLink]="sourceUrl()"
   >
     <span class="material-icons" aria-hidden="true">play_circle</span>
     {{ 'back_current_playlist' | transloco }}

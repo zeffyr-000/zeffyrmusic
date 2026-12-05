@@ -44,7 +44,18 @@
         {{ 'admin_reports_link' | transloco }}
       </a>
     </li>
-    <!-- TEMPORARY jour4: catalogue upgrade tab, also back to 4 links in admin-nav.component.spec.ts -->
+    <li class="nav-item">
+      <a
+        class="nav-link"
+        routerLink="/admin/explore"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+      >
+        <span class="material-icons" aria-hidden="true">queue_music</span>
+        {{ 'admin_thematic_link' | transloco }}
+      </a>
+    </li>
+    <!-- TEMPORARY jour4: catalogue upgrade tab, also back to 5 links in admin-nav.component.spec.ts -->
     <li class="nav-item">
       <a
         class="nav-link"

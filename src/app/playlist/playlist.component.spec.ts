@@ -8,6 +8,7 @@ import { BehaviorSubject, of, throwError } from 'rxjs';
 import { submit } from '@angular/forms/signals';
 import { PlaylistComponent } from './playlist.component';
 import { environment } from 'src/environments/environment';
+import { coverShareUrl } from '../playlist-cover/playlist-cover.utils';
 import { InitService } from '../services/init.service';
 import { PlayerService } from '../services/player.service';
 import { UserLibraryService } from '../services/user-library.service';
@@ -60,9 +61,42 @@ const mockPlaylistData = {
   id_artiste: '1',
 };
 
+/** Response of json/explore/:identifiant (no description nor image) */
+const mockThematiqueData = {
+  title: 'Années 80',
+  id_playlist: '80608',
+  id_perso: '0',
+  est_suivi: false,
+  liste_video: ['k1'],
+  str_index: [0],
+  tab_video: [createMockVideo({ id_playlist: '80608' })],
+  playlist_thematique: {
+    identifiant: 'annees-80',
+    id_playlist: 80608,
+    famille: 'epoques',
+    titre: { fr: 'Années 80', en: 'The ’80s' },
+    accroche: { fr: 'Synthés et refrains géants', en: 'Synths and giant choruses' },
+    tags: ['annees-80'],
+    actualisation: 'rotation',
+    affichage: { debut: '', fin: '' },
+    prochain_affichage: 0,
+    pictogramme: 'radiocassette',
+    ton: 2,
+    artistes: ['Kim Carnes', 'Los Lobos'],
+    nb_titres: 1,
+    remplace: [23],
+    date_creation: 0,
+    date_maj: 1795729109,
+  },
+} as unknown as Playlist;
+
+const THEMATIQUE_MONTH = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric' }).format(
+  new Date(1795729109 * 1000)
+);
+
 interface PlaylistTestMocks {
   activatedRouteMock: MockedObject<ActivatedRoute>;
-  metaServiceMock: { updateTag: Mock };
+  metaServiceMock: { updateTag: Mock; removeTag: Mock };
   initServiceMock: MockedObject<InitService>;
   playerServiceMock: MockedObject<PlayerService>;
   userLibraryServiceMock: MockedObject<UserLibraryService>;
@@ -72,7 +106,7 @@ async function configurePlaylistTestBed(
   platformId: 'browser' | 'server',
   urlPath: string
 ): Promise<PlaylistTestMocks> {
-  const metaServiceMock = { updateTag: vi.fn() };
+  const metaServiceMock = { updateTag: vi.fn(), removeTag: vi.fn() };
   const initServiceMock = createInitServiceMock();
   const playerServiceMock = createPlayerServiceMock();
   const userLibraryServiceMock = createUserLibraryServiceMock();
@@ -569,7 +603,8 @@ describe('PlaylistComponent', () => {
       playlistData,
       0,
       null,
-      'test-playlist-id'
+      'test-playlist-id',
+      null
     );
   });
 
@@ -579,7 +614,7 @@ describe('PlaylistComponent', () => {
 
     component.addInCurrentList();
 
-    expect(playerService.addInCurrentList).toHaveBeenCalledWith(playlistData, null);
+    expect(playerService.addInCurrentList).toHaveBeenCalledWith(playlistData, null, null);
   });
 
   it('should disable play and add-to-list buttons when playlist is empty', () => {
@@ -652,7 +687,7 @@ describe('PlaylistComponent', () => {
 
     component.addVideoInEndCurrentList(videoData);
 
-    expect(playerService.addInCurrentList).toHaveBeenCalledWith([videoData], null);
+    expect(playerService.addInCurrentList).toHaveBeenCalledWith([videoData], null, null);
   });
 
   it.each([
@@ -893,6 +928,170 @@ describe('PlaylistComponent', () => {
 
     expect(component.playlist()[0].duree).toBe(initialDuration);
     expect(component.playlist()[1].duree).toBe(initialDuration);
+  });
+
+  describe('thematic playlist (/explore/:identifiant)', () => {
+    function loadThematique(data: Playlist = mockThematiqueData): void {
+      vi.spyOn(TestBed.inject(HttpClient), 'get').mockReturnValue(of(data));
+      component.loadPlaylist(environment.URL_SERVER + 'json/explore/annees-80');
+      fixture.detectChanges();
+    }
+
+    it('should load json/explore/:identifiant and set noindex', () => {
+      const loadPlaylistSpy = vi
+        .spyOn(component, 'loadPlaylist')
+        .mockImplementation(() => undefined);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      activatedRouteMock.snapshot.url = [{ path: 'explore' }] as any;
+      activatedRouteMock.snapshot.paramMap.get = (key: string) =>
+        key === 'identifiant' ? 'annees-80' : null;
+
+      component.initLoad();
+
+      expect(loadPlaylistSpy).toHaveBeenCalledWith(
+        environment.URL_SERVER + 'json/explore/annees-80'
+      );
+      expect(metaService.updateTag).toHaveBeenCalledWith({ name: 'robots', content: 'noindex' });
+
+      fixture.destroy();
+      expect(metaService.removeTag).toHaveBeenCalledWith('name="robots"');
+    });
+
+    it('should not touch the robots tag of other playlists on destroy', () => {
+      fixture.destroy();
+      expect(metaService.removeTag).not.toHaveBeenCalled();
+    });
+
+    it('should show the catalogue texts in the active language', () => {
+      const titleServiceSpy = vi.spyOn(titleService, 'setTitle');
+
+      loadThematique();
+
+      expect(component.thematique()?.identifiant).toBe('annees-80');
+      expect(component.title()).toBe('The ’80s');
+      expect(component.description()).toBe('Synths and giant choruses');
+      expect(titleServiceSpy).toHaveBeenCalledWith(`The ’80s – ${THEMATIQUE_MONTH} - Zeffyr Music`);
+      expect(metaService.updateTag).toHaveBeenCalledWith({
+        name: 'description',
+        content: 'Synths and giant choruses',
+      });
+    });
+
+    it('should leave the month out of the title when the playlist has no update date', () => {
+      const titleServiceSpy = vi.spyOn(titleService, 'setTitle');
+
+      loadThematique({
+        ...mockThematiqueData,
+        playlist_thematique: { ...mockThematiqueData.playlist_thematique, date_maj: 0 },
+      });
+
+      expect(titleServiceSpy).toHaveBeenCalledWith('The ’80s - Zeffyr Music');
+    });
+
+    it('should show the artists and update lines in the header', () => {
+      loadThematique();
+
+      const element: HTMLElement = fixture.nativeElement;
+      expect(
+        element.querySelector('[data-testid="playlist-thematique-artistes"]')?.textContent?.trim()
+      ).toBe('With Kim Carnes, Los Lobos and more');
+      expect(
+        element.querySelector('[data-testid="playlist-thematique-maj"]')?.textContent
+      ).toContain('Updated on');
+    });
+
+    it('should hide the update line when the playlist has no date', () => {
+      loadThematique({
+        ...mockThematiqueData,
+        playlist_thematique: { ...mockThematiqueData.playlist_thematique!, date_maj: 0 },
+      });
+
+      expect(component.thematiqueMiseAJour()).toBe('');
+    });
+
+    it('should not offer to follow it until thematic playlists replace the top charts', () => {
+      TestBed.inject(AuthStore).login(
+        { pseudo: 'user', idPerso: '42', mail: 'u@test.com', isAdmin: false },
+        { darkModeEnabled: false, language: 'en' }
+      );
+
+      loadThematique();
+      const labels = Array.from(
+        fixture.nativeElement.querySelectorAll(
+          '.playlist-actions .btn-action'
+        ) as NodeListOf<HTMLElement>
+      ).map(button => button.textContent ?? '');
+
+      expect(labels.length).toBeGreaterThan(0);
+      expect(labels.some(label => label.includes(translocoService.translate('suivre')))).toBe(
+        false
+      );
+    });
+
+    it('should pass the identifiant to the player', () => {
+      loadThematique();
+
+      component.runPlaylist(1);
+      component.addInCurrentList();
+
+      expect(playerService.runPlaylist).toHaveBeenCalledWith(
+        mockThematiqueData.tab_video,
+        1,
+        null,
+        '80608',
+        'annees-80'
+      );
+      expect(playerService.addInCurrentList).toHaveBeenCalledWith(
+        mockThematiqueData.tab_video,
+        null,
+        'annees-80'
+      );
+    });
+
+    it('should draw the cover in the header and share its exported image', () => {
+      loadThematique();
+
+      const element: HTMLElement = fixture.nativeElement;
+      const cover = element.querySelector('[data-testid="playlist-cover"] app-playlist-cover');
+      expect(cover?.querySelector('.cover-title')?.textContent?.trim()).toBe('The ’80s');
+      expect(cover?.getAttribute('aria-hidden')).toBe('true');
+      expect(element.querySelector('[data-testid="playlist-image"]')).toBeNull();
+      expect(metaService.updateTag).toHaveBeenCalledWith({
+        property: 'og:image',
+        content: coverShareUrl('annees-80'),
+      });
+      expect(metaService.updateTag).toHaveBeenCalledWith({
+        property: 'og:image:width',
+        content: '1200',
+      });
+      expect(metaService.updateTag).toHaveBeenCalledWith({
+        property: 'og:image:height',
+        content: '630',
+      });
+      expect(metaService.updateTag).toHaveBeenCalledWith({
+        name: 'twitter:card',
+        content: 'summary_large_image',
+      });
+    });
+
+    it('should drop the share image size of a thematic playlist on a regular one', () => {
+      loadThematique();
+      loadThematique(mockPlaylistData);
+
+      expect(metaService.removeTag).toHaveBeenCalledWith("property='og:image:width'");
+      expect(metaService.removeTag).toHaveBeenCalledWith("name='twitter:card'");
+      expect(fixture.nativeElement.querySelector('[data-testid="playlist-cover"]')).toBeNull();
+    });
+
+    it('should flag an unknown playlist as unavailable', () => {
+      component.playlist.set([createMockVideo()]);
+
+      loadThematique({ introuvable: true } as Playlist);
+
+      expect(component.isUnavailable()).toBe(true);
+      expect(component.playlist()).toEqual([]);
+      expect(component.thematique()).toBeNull();
+    });
   });
 
   describe('openShareModal', () => {
@@ -1299,6 +1498,17 @@ describe('PlaylistComponent (Server context)', () => {
     expectOgMetaTags(metaServiceSpy);
 
     expect(googleAnalyticsServiceSpy).not.toHaveBeenCalled();
+  });
+
+  it('should set the canonical URL of a thematic playlist in server context', () => {
+    vi.spyOn(TestBed.inject(HttpClient), 'get').mockReturnValue(of(mockThematiqueData));
+
+    component.loadPlaylist(environment.URL_SERVER + 'json/explore/annees-80');
+
+    expect(metaService.updateTag).toHaveBeenCalledWith({
+      property: 'og:url',
+      content: `${environment.URL_BASE}explore/annees-80`,
+    });
   });
 
   describe('onTrackDrop', () => {

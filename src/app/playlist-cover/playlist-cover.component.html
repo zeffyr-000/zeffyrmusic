@@ -1,0 +1,42 @@
+<div
+  class="cover"
+  [class.cover-has-pictogram]="visual() === 'pictogram'"
+  [class]="visual() === 'motif' ? 'cover-motif-' + motif() : ''"
+  aria-hidden="true"
+>
+  @switch (visual()) {
+    @case ('photo') {
+      <img class="cover-photo" [src]="imageUrl()" alt="" decoding="async" />
+    }
+    @case ('pictogram') {
+      <svg class="cover-pictogram" viewBox="0 0 100 100" focusable="false">
+        <g [attr.transform]="pictogramTransform()">
+          @for (shape of shapes(); track $index) {
+            <path
+              [attr.d]="shape.d"
+              [attr.class]="shape.classes"
+              [attr.stroke-width]="shape.strokeWidth"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          }
+        </g>
+      </svg>
+    }
+  }
+  <div class="cover-caption">
+    <div class="cover-head">
+      <div class="cover-family">
+        <span class="cover-signature"></span>
+        <span class="cover-family-label">{{ familyKey() | transloco }}</span>
+      </div>
+      <p class="cover-title" [class.cover-title-large]="titleSize() === 'large'">{{ title() }}</p>
+    </div>
+    @if (format() === 'story') {
+      <span class="cover-cta">{{ 'cover_listen_free' | transloco }}</span>
+    }
+    @if (format() !== 'square') {
+      <img class="cover-brand" [src]="brandUrl" alt="" />
+    }
+  </div>
+</div>

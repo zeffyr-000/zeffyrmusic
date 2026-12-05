@@ -1,0 +1,191 @@
+<app-admin-list-shell
+  icon="queue_music"
+  titleKey="admin_thematic_title"
+  introKey="admin_thematic_intro"
+  emptyKey="admin_thematic_empty"
+  [loading]="isLoading()"
+  [error]="error()"
+  [empty]="items().length === 0"
+  (refresh)="onRefresh()"
+>
+  <p class="mb-3" data-testid="thematic-summary">
+    {{
+      'admin_thematic_summary'
+        | transloco
+          : {
+              total: items().length,
+              below: belowMinimumCount(),
+              minimum: minimum(),
+              attention: attentionCount(),
+            }
+    }}
+  </p>
+
+  <div class="card mb-4">
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0">
+          <caption class="visually-hidden">
+            {{
+              'admin_thematic_title' | transloco
+            }}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">{{ 'admin_thematic_col_playlist' | transloco }}</th>
+              <th scope="col">{{ 'admin_thematic_col_rhythm' | transloco }}</th>
+              <th scope="col" class="text-end">{{ 'admin_thematic_col_tracks' | transloco }}</th>
+              <th scope="col">{{ 'admin_thematic_col_renewed' | transloco }}</th>
+              <th scope="col">{{ 'admin_thematic_col_next' | transloco }}</th>
+              <th scope="col">{{ 'admin_thematic_col_watch' | transloco }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (playlist of items(); track playlist.identifiant) {
+              <tr data-testid="thematic-row">
+                <td>
+                  <a routerLink="/explore/{{ playlist.identifiant }}">{{ playlist.title }}</a>
+                  <span class="d-block small text-body-secondary">{{ playlist.identifiant }}</span>
+                </td>
+                <td class="small">{{ 'admin_thematic_rhythm_' + playlist.rhythm | transloco }}</td>
+                <td class="text-end">
+                  @if (playlist.belowMinimum) {
+                    <span
+                      class="badge text-bg-warning"
+                      data-testid="thematic-below-minimum"
+                      [title]="'admin_thematic_below_minimum' | transloco: { minimum: minimum() }"
+                    >
+                      {{ playlist.trackCount }}
+                    </span>
+                  } @else {
+                    {{ playlist.trackCount }}
+                  }
+                </td>
+                <td class="text-nowrap small">
+                  @if (playlist.renewedAt > 0) {
+                    {{ playlist.renewedAt * 1000 | date: 'dd/MM/yyyy' }}
+                    @if (playlist.updatedAt > playlist.renewedAt + 3600) {
+                      <span class="d-block text-body-secondary">
+                        {{
+                          'admin_thematic_updated_on'
+                            | transloco: { date: (playlist.updatedAt * 1000 | date: 'dd/MM') }
+                        }}
+                      </span>
+                    }
+                  } @else {
+                    <span class="text-body-secondary">{{
+                      'admin_thematic_never_built' | transloco
+                    }}</span>
+                  }
+                </td>
+                <td class="small" data-testid="thematic-schedule">
+                  <span
+                    [class.fw-semibold]="playlist.schedule === 'prochain_passage'"
+                    [class.text-danger]="playlist.schedule === 'bloquee'"
+                  >
+                    {{ 'admin_thematic_schedule_' + playlist.schedule | transloco }}
+                  </span>
+                  @if (playlist.nextRenewalAt > 0) {
+                    <span class="d-block text-body-secondary">
+                      {{ playlist.nextRenewalAt * 1000 | date: 'dd/MM/yyyy' }}
+                    </span>
+                  }
+                </td>
+                <td class="small">
+                  @if (playlist.emptySources.length > 0) {
+                    <div class="text-danger" data-testid="thematic-empty-sources">
+                      {{ 'admin_thematic_empty_sources' | transloco }} :
+                      {{ playlist.emptySources.join(' ; ') }}
+                    </div>
+                  }
+                  @if (playlist.missingCited.length > 0) {
+                    <div class="text-warning-emphasis" data-testid="thematic-missing-cited">
+                      {{ 'admin_thematic_missing_cited' | transloco }} :
+                      {{ playlist.missingCited.join(', ') }}
+                    </div>
+                  }
+                  @if (playlist.removed.length > 0) {
+                    <details class="text-body-secondary">
+                      <summary>
+                        {{
+                          'admin_thematic_removed' | transloco: { count: playlist.removed.length }
+                        }}
+                      </summary>
+                      <ul class="mb-0 ps-3">
+                        @for (track of playlist.removed; track $index) {
+                          <li>{{ track }}</li>
+                        }
+                      </ul>
+                    </details>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="h5">{{ 'admin_thematic_runs_title' | transloco }}</h2>
+  @if (runs().length === 0) {
+    <p class="text-body-secondary" data-testid="thematic-runs-empty">
+      {{ 'admin_thematic_runs_empty' | transloco }}
+    </p>
+  } @else {
+    <div class="card">
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <caption class="visually-hidden">
+              {{
+                'admin_thematic_runs_title' | transloco
+              }}
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">{{ 'admin_thematic_run_col_date' | transloco }}</th>
+                <th scope="col" class="text-end">
+                  {{ 'admin_thematic_run_col_duration' | transloco }}
+                </th>
+                <th scope="col" class="text-end">
+                  {{ 'admin_thematic_run_col_built' | transloco }}
+                </th>
+                <th scope="col" class="text-end">
+                  {{ 'admin_thematic_run_col_searches' | transloco }}
+                </th>
+                <th scope="col" class="text-end">
+                  {{ 'admin_thematic_run_col_units' | transloco }}
+                </th>
+                <th scope="col">{{ 'admin_thematic_run_col_report' | transloco }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (run of runs(); track run.startedAt) {
+                <tr data-testid="thematic-run">
+                  <td class="text-nowrap">{{ run.startedAt * 1000 | date: 'dd/MM/yyyy HH:mm' }}</td>
+                  <td class="text-end">{{ formatDuration(run.durationSeconds) }}</td>
+                  <td class="text-end">{{ run.built }}</td>
+                  <td class="text-end">{{ run.searches }}</td>
+                  <td class="text-end">{{ run.units }}</td>
+                  <td class="small">
+                    <details>
+                      <summary>
+                        {{ 'admin_thematic_run_lines' | transloco: { count: run.report.length } }}
+                      </summary>
+                      <ul class="mb-0 ps-3">
+                        @for (line of run.report; track $index) {
+                          <li>{{ line }}</li>
+                        }
+                      </ul>
+                    </details>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  }
+</app-admin-list-shell>

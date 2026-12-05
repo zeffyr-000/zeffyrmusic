@@ -1,0 +1,746 @@
+[
+  {
+    "id": "ca-cartonne",
+    "titre": "Ça cartonne",
+    "titre_en": "Big Right Now",
+    "famille": "genres",
+    "pictogramme": "fusee",
+    "ton": 0
+  },
+  {
+    "id": "tout-frais",
+    "titre": "Tout frais",
+    "titre_en": "Fresh Out",
+    "famille": "genres",
+    "pictogramme": "pousse",
+    "ton": 1
+  },
+  {
+    "id": "rap-le-top",
+    "titre": "Rap : le top",
+    "titre_en": "Rap: Top Tracks",
+    "famille": "genres",
+    "pictogramme": "couronne",
+    "ton": 2
+  },
+  {
+    "id": "rap-tout-frais",
+    "titre": "Rap : tout frais",
+    "titre_en": "Rap: Fresh Out",
+    "famille": "genres",
+    "pictogramme": "bombe-de-peinture",
+    "ton": 0
+  },
+  {
+    "id": "pop-urbaine",
+    "titre": "Pop urbaine",
+    "titre_en": "Urban Pop",
+    "famille": "genres",
+    "pictogramme": "immeubles",
+    "ton": 1
+  },
+  {
+    "id": "pop-du-moment",
+    "titre": "Pop du moment",
+    "titre_en": "Pop Now",
+    "famille": "genres",
+    "pictogramme": "sucette",
+    "ton": 2
+  },
+  {
+    "id": "variete-culte",
+    "titre": "Variété culte",
+    "titre_en": "Classic Variété",
+    "famille": "genres",
+    "pictogramme": "micro-retro",
+    "ton": 0
+  },
+  {
+    "id": "chanson-francaise",
+    "titre": "Chanson française",
+    "titre_en": "French Chanson",
+    "famille": "genres",
+    "pictogramme": "accordeon",
+    "ton": 1
+  },
+  {
+    "id": "pop-rock",
+    "titre": "Pop rock",
+    "titre_en": "Pop Rock",
+    "famille": "genres",
+    "pictogramme": "guitare-electrique",
+    "ton": 2
+  },
+  {
+    "id": "pop-inde",
+    "titre": "Pop indé",
+    "titre_en": "Indie Pop",
+    "famille": "genres",
+    "pictogramme": "casque",
+    "ton": 0
+  },
+  {
+    "id": "rnb-velours",
+    "titre": "R&B velours",
+    "titre_en": "Velvet R&B",
+    "famille": "genres",
+    "pictogramme": "lune",
+    "ton": 1
+  },
+  {
+    "id": "fievre-afro",
+    "titre": "Fièvre afro",
+    "titre_en": "Afro Fever",
+    "famille": "genres",
+    "pictogramme": "djembe",
+    "ton": 2
+  },
+  {
+    "id": "calor-latino",
+    "titre": "Calor latino",
+    "titre_en": "Latin Heat",
+    "famille": "genres",
+    "pictogramme": "maracas",
+    "ton": 0
+  },
+  {
+    "id": "dance-electro",
+    "titre": "Dance & électro",
+    "titre_en": "Dance & Electro",
+    "famille": "genres",
+    "pictogramme": "egaliseur",
+    "ton": 1
+  },
+  {
+    "id": "riffs-de-legende",
+    "titre": "Riffs de légende",
+    "titre_en": "Legendary Riffs",
+    "famille": "genres",
+    "pictogramme": "ampli",
+    "ton": 2
+  },
+  {
+    "id": "ballades-rock",
+    "titre": "Ballades rock",
+    "titre_en": "Rock Ballads",
+    "famille": "genres",
+    "pictogramme": "briquet",
+    "ton": 0
+  },
+  {
+    "id": "country",
+    "titre": "Country",
+    "titre_en": "Country",
+    "famille": "genres",
+    "pictogramme": "chapeau-de-cow-boy",
+    "ton": 1
+  },
+  {
+    "id": "esprit-reggae",
+    "titre": "Esprit reggae",
+    "titre_en": "Reggae Spirit",
+    "famille": "genres",
+    "pictogramme": "palmier",
+    "ton": 2
+  },
+  {
+    "id": "jazz-club",
+    "titre": "Jazz club",
+    "titre_en": "Jazz Club",
+    "famille": "genres",
+    "pictogramme": "saxophone",
+    "ton": 0
+  },
+  {
+    "id": "soul-funk",
+    "titre": "Soul & funk",
+    "titre_en": "Soul & Funk",
+    "famille": "genres",
+    "pictogramme": "trompette",
+    "ton": 1
+  },
+  {
+    "id": "classique-pour-tous",
+    "titre": "Classique pour tous",
+    "titre_en": "Classical for All",
+    "famille": "genres",
+    "pictogramme": "violon",
+    "ton": 2
+  },
+  {
+    "id": "musiques-de-films",
+    "titre": "Musiques de films",
+    "titre_en": "Film & TV Scores",
+    "famille": "genres",
+    "pictogramme": "clap-de-cinema",
+    "ton": 0
+  },
+  {
+    "id": "comedies-musicales",
+    "titre": "Comédies musicales",
+    "titre_en": "Musicals",
+    "famille": "genres",
+    "pictogramme": "masques-de-theatre",
+    "ton": 1
+  },
+  {
+    "id": "rock-n-roll",
+    "titre": "Rock’n’roll",
+    "titre_en": "Rock’n’Roll",
+    "famille": "epoques",
+    "pictogramme": "juke-box",
+    "ton": 0
+  },
+  {
+    "id": "annees-60",
+    "titre": "Années 60",
+    "titre_en": "The ’60s",
+    "famille": "epoques",
+    "pictogramme": "45-tours",
+    "ton": 1
+  },
+  {
+    "id": "annees-70",
+    "titre": "Années 70",
+    "titre_en": "The ’70s",
+    "famille": "epoques",
+    "pictogramme": "lampe-a-lave",
+    "ton": 2
+  },
+  {
+    "id": "annees-80",
+    "titre": "Années 80",
+    "titre_en": "The ’80s",
+    "famille": "epoques",
+    "pictogramme": "cassette",
+    "ton": 0
+  },
+  {
+    "id": "annees-90",
+    "titre": "Années 90",
+    "titre_en": "The ’90s",
+    "famille": "epoques",
+    "pictogramme": "cd",
+    "ton": 1
+  },
+  {
+    "id": "dancefloor-90",
+    "titre": "Dancefloor 90",
+    "titre_en": "’90s Dancefloor",
+    "famille": "epoques",
+    "pictogramme": "smiley",
+    "ton": 2
+  },
+  {
+    "id": "annees-2000",
+    "titre": "Années 2000",
+    "titre_en": "The 2000s",
+    "famille": "epoques",
+    "pictogramme": "telephone-a-clapet",
+    "ton": 0
+  },
+  {
+    "id": "dancefloor-2000",
+    "titre": "Dancefloor 2000",
+    "titre_en": "2000s Dancefloor",
+    "famille": "epoques",
+    "pictogramme": "platine-de-dj",
+    "ton": 1
+  },
+  {
+    "id": "rnb-2000",
+    "titre": "R’n’B 2000",
+    "titre_en": "2000s R&B",
+    "famille": "epoques",
+    "pictogramme": "lunettes-de-soleil",
+    "ton": 2
+  },
+  {
+    "id": "annees-2010",
+    "titre": "Années 2010",
+    "titre_en": "The 2010s",
+    "famille": "epoques",
+    "pictogramme": "smartphone",
+    "ton": 0
+  },
+  {
+    "id": "annees-2020",
+    "titre": "Années 2020",
+    "titre_en": "The 2020s So Far",
+    "famille": "epoques",
+    "pictogramme": "ecouteurs",
+    "ton": 1
+  },
+  {
+    "id": "remonter-le-temps",
+    "titre": "Remonter le temps",
+    "titre_en": "Back in Time",
+    "famille": "epoques",
+    "pictogramme": "sablier",
+    "ton": 2
+  },
+  {
+    "id": "classiques-du-rap",
+    "titre": "Classiques du rap",
+    "titre_en": "Rap Classics",
+    "famille": "epoques",
+    "pictogramme": "radiocassette",
+    "ton": 0
+  },
+  {
+    "id": "tubes-sans-lendemain",
+    "titre": "Tubes sans lendemain",
+    "titre_en": "One-Hit Wonders",
+    "famille": "epoques",
+    "pictogramme": "etoile-filante",
+    "ton": 1
+  },
+  {
+    "id": "slows-de-legende",
+    "titre": "Slows de légende",
+    "titre_en": "Legendary Slow Dances",
+    "famille": "epoques",
+    "pictogramme": "deux-coeurs",
+    "ton": 2
+  },
+  {
+    "id": "generiques-cultes",
+    "titre": "Génériques cultes",
+    "titre_en": "Iconic Theme Songs",
+    "famille": "epoques",
+    "pictogramme": "tele-retro",
+    "ton": 0
+  },
+  {
+    "id": "disco",
+    "titre": "Disco",
+    "titre_en": "Disco",
+    "famille": "epoques",
+    "pictogramme": "boule-a-facettes",
+    "ton": 1
+  },
+  {
+    "id": "pause-chill",
+    "titre": "Pause chill",
+    "titre_en": "Chill Break",
+    "famille": "humeurs",
+    "pictogramme": "hamac",
+    "ton": 0
+  },
+  {
+    "id": "bonne-humeur",
+    "titre": "Bonne humeur",
+    "titre_en": "Good Mood",
+    "famille": "humeurs",
+    "pictogramme": "soleil",
+    "ton": 1
+  },
+  {
+    "id": "coup-de-boost",
+    "titre": "Coup de boost",
+    "titre_en": "Power Boost",
+    "famille": "humeurs",
+    "pictogramme": "eclair",
+    "ton": 2
+  },
+  {
+    "id": "chansons-d-amour",
+    "titre": "Chansons d’amour",
+    "titre_en": "Love Songs",
+    "famille": "humeurs",
+    "pictogramme": "coeur",
+    "ton": 0
+  },
+  {
+    "id": "coeur-brise",
+    "titre": "Cœur brisé",
+    "titre_en": "Heartbreak",
+    "famille": "humeurs",
+    "pictogramme": "coeur-brise",
+    "ton": 1
+  },
+  {
+    "id": "spleen",
+    "titre": "Spleen",
+    "titre_en": "Blue Mood",
+    "famille": "humeurs",
+    "pictogramme": "feuille-morte",
+    "ton": 2
+  },
+  {
+    "id": "jour-de-pluie",
+    "titre": "Jour de pluie",
+    "titre_en": "Rainy Day",
+    "famille": "humeurs",
+    "pictogramme": "nuage-de-pluie",
+    "ton": 0
+  },
+  {
+    "id": "zen",
+    "titre": "Zen",
+    "titre_en": "Zen",
+    "famille": "humeurs",
+    "pictogramme": "galets",
+    "ton": 1
+  },
+  {
+    "id": "acoustique",
+    "titre": "Acoustique",
+    "titre_en": "Acoustic",
+    "famille": "humeurs",
+    "pictogramme": "guitare-folk",
+    "ton": 2
+  },
+  {
+    "id": "chansons-engagees",
+    "titre": "Chansons engagées",
+    "titre_en": "Protest Songs",
+    "famille": "humeurs",
+    "pictogramme": "megaphone",
+    "ton": 0
+  },
+  {
+    "id": "seance-de-sport",
+    "titre": "Séance de sport",
+    "titre_en": "Workout",
+    "famille": "activites",
+    "pictogramme": "haltere",
+    "ton": 0
+  },
+  {
+    "id": "en-foulees",
+    "titre": "En foulées",
+    "titre_en": "In Stride",
+    "famille": "activites",
+    "pictogramme": "chaussure-de-course",
+    "ton": 1
+  },
+  {
+    "id": "yoga",
+    "titre": "Yoga & étirements",
+    "titre_en": "Yoga & Stretching",
+    "famille": "activites",
+    "pictogramme": "lotus",
+    "ton": 2
+  },
+  {
+    "id": "concentration",
+    "titre": "Concentration",
+    "titre_en": "Deep Focus",
+    "famille": "activites",
+    "pictogramme": "livre-ouvert",
+    "ton": 0
+  },
+  {
+    "id": "au-boulot",
+    "titre": "Au boulot",
+    "titre_en": "At Work",
+    "famille": "activites",
+    "pictogramme": "ordinateur-portable",
+    "ton": 1
+  },
+  {
+    "id": "sur-la-route",
+    "titre": "Sur la route",
+    "titre_en": "On the Road",
+    "famille": "activites",
+    "pictogramme": "voiture",
+    "ton": 2
+  },
+  {
+    "id": "en-cuisine",
+    "titre": "En cuisine",
+    "titre_en": "In the Kitchen",
+    "famille": "activites",
+    "pictogramme": "casserole",
+    "ton": 0
+  },
+  {
+    "id": "grand-menage",
+    "titre": "Grand ménage",
+    "titre_en": "Cleaning Day",
+    "famille": "activites",
+    "pictogramme": "balai",
+    "ton": 1
+  },
+  {
+    "id": "l-apero",
+    "titre": "L’apéro",
+    "titre_en": "Apéro Hour",
+    "famille": "activites",
+    "pictogramme": "verres-qui-trinquent",
+    "ton": 2
+  },
+  {
+    "id": "soiree-dansante",
+    "titre": "Soirée dansante",
+    "titre_en": "Dance Party",
+    "famille": "activites",
+    "pictogramme": "enceinte",
+    "ton": 0
+  },
+  {
+    "id": "fete-de-famille",
+    "titre": "Fête de famille",
+    "titre_en": "Family Party",
+    "famille": "activites",
+    "pictogramme": "fanions",
+    "ton": 1
+  },
+  {
+    "id": "karaoke-entre-potes",
+    "titre": "Karaoké entre potes",
+    "titre_en": "Karaoke Night",
+    "famille": "activites",
+    "pictogramme": "ecran-de-karaoke",
+    "ton": 2
+  },
+  {
+    "id": "diner-entre-amis",
+    "titre": "Dîner entre amis",
+    "titre_en": "Dinner with Friends",
+    "famille": "activites",
+    "pictogramme": "assiette-et-couverts",
+    "ton": 0
+  },
+  {
+    "id": "pour-s-endormir",
+    "titre": "Pour s’endormir",
+    "titre_en": "Drift Off",
+    "famille": "activites",
+    "pictogramme": "mouton",
+    "ton": 1
+  },
+  {
+    "id": "en-famille",
+    "titre": "En famille",
+    "titre_en": "Family Time",
+    "famille": "activites",
+    "pictogramme": "ourson",
+    "ton": 2
+  },
+  {
+    "id": "noel-en-chansons",
+    "titre": "Noël en chansons",
+    "titre_en": "Christmas in Song",
+    "famille": "moments",
+    "pictogramme": "sapin",
+    "ton": 0
+  },
+  {
+    "id": "noel-au-coin-du-feu",
+    "titre": "Noël au coin du feu",
+    "titre_en": "Fireside Christmas",
+    "famille": "moments",
+    "pictogramme": "cheminee",
+    "ton": 1
+  },
+  {
+    "id": "les-tubes-de-l-annee",
+    "titre": "Les tubes de l’année",
+    "titre_en": "The Year in Hits",
+    "famille": "moments",
+    "pictogramme": "trophee",
+    "ton": 2
+  },
+  {
+    "id": "nouvel-an",
+    "titre": "Nouvel An",
+    "titre_en": "New Year’s Eve",
+    "famille": "moments",
+    "pictogramme": "feu-d-artifice",
+    "ton": 0
+  },
+  {
+    "id": "saint-valentin",
+    "titre": "Saint-Valentin",
+    "titre_en": "Valentine’s Day",
+    "famille": "moments",
+    "pictogramme": "lettre-d-amour",
+    "ton": 1
+  },
+  {
+    "id": "printemps",
+    "titre": "Printemps",
+    "titre_en": "Spring",
+    "famille": "moments",
+    "pictogramme": "papillon",
+    "ton": 2
+  },
+  {
+    "id": "pour-maman",
+    "titre": "Pour maman",
+    "titre_en": "For Mum",
+    "famille": "moments",
+    "pictogramme": "bouquet",
+    "ton": 0
+  },
+  {
+    "id": "pour-papa",
+    "titre": "Pour papa",
+    "titre_en": "For Dad",
+    "famille": "moments",
+    "pictogramme": "cravate",
+    "ton": 1
+  },
+  {
+    "id": "fete-de-la-musique",
+    "titre": "Fête de la musique",
+    "titre_en": "Fête de la Musique",
+    "famille": "moments",
+    "pictogramme": "tambour",
+    "ton": 2
+  },
+  {
+    "id": "tubes-de-l-ete",
+    "titre": "Tubes de l’été",
+    "titre_en": "Summer Hits",
+    "famille": "moments",
+    "pictogramme": "cornet-de-glace",
+    "ton": 0
+  },
+  {
+    "id": "tubes-de-l-ete-cultes",
+    "titre": "Tubes de l’été cultes",
+    "titre_en": "Classic Summer Hits",
+    "famille": "moments",
+    "pictogramme": "bouee",
+    "ton": 1
+  },
+  {
+    "id": "c-est-la-rentree",
+    "titre": "C’est la rentrée",
+    "titre_en": "Back to It",
+    "famille": "moments",
+    "pictogramme": "cartable",
+    "ton": 2
+  },
+  {
+    "id": "halloween",
+    "titre": "Halloween",
+    "titre_en": "Halloween",
+    "famille": "moments",
+    "pictogramme": "citrouille",
+    "ton": 0
+  },
+  {
+    "id": "cocooning",
+    "titre": "Cocooning",
+    "titre_en": "Cosy Season",
+    "famille": "moments",
+    "pictogramme": "tasse",
+    "ton": 1
+  },
+  {
+    "id": "vive-les-maries",
+    "titre": "Vive les mariés",
+    "titre_en": "Wedding Party",
+    "famille": "moments",
+    "pictogramme": "alliances",
+    "ton": 2
+  },
+  {
+    "id": "joyeux-anniversaire",
+    "titre": "Joyeux anniversaire",
+    "titre_en": "Happy Birthday",
+    "famille": "moments",
+    "pictogramme": "gateau",
+    "ton": 0
+  },
+  {
+    "id": "bonjour",
+    "titre": "Bonjour !",
+    "titre_en": "Good Morning!",
+    "famille": "moments",
+    "pictogramme": "soleil-levant",
+    "ton": 1
+  },
+  {
+    "id": "enfin-vendredi",
+    "titre": "Enfin vendredi !",
+    "titre_en": "Finally Friday!",
+    "famille": "moments",
+    "pictogramme": "ballons",
+    "ton": 2
+  },
+  {
+    "id": "dimanche-matin",
+    "titre": "Dimanche matin",
+    "titre_en": "Sunday Morning",
+    "famille": "moments",
+    "pictogramme": "croissant",
+    "ton": 0
+  },
+  {
+    "id": "l-artiste-du-mois",
+    "titre": "L’artiste du mois",
+    "titre_en": "Artist of the Month",
+    "famille": "artistes",
+    "pictogramme": "projecteur",
+    "ton": 0
+  },
+  {
+    "id": "grandes-voix",
+    "titre": "Grandes voix",
+    "titre_en": "Powerhouse Voices",
+    "famille": "artistes",
+    "pictogramme": "micro",
+    "ton": 1
+  },
+  {
+    "id": "inoubliables",
+    "titre": "Inoubliables",
+    "titre_en": "Never Forgotten",
+    "famille": "artistes",
+    "pictogramme": "etoile",
+    "ton": 2
+  },
+  {
+    "id": "elles-chantent",
+    "titre": "Elles chantent",
+    "titre_en": "She Sings",
+    "famille": "artistes",
+    "pictogramme": "levres",
+    "ton": 0
+  },
+  {
+    "id": "en-duo",
+    "titre": "En duo",
+    "titre_en": "Duets",
+    "famille": "artistes",
+    "pictogramme": "notes",
+    "ton": 1
+  },
+  {
+    "id": "en-live",
+    "titre": "En live",
+    "titre_en": "Live",
+    "famille": "artistes",
+    "pictogramme": "billet-de-concert",
+    "ton": 2
+  },
+  {
+    "id": "pepites",
+    "titre": "Pépites",
+    "titre_en": "Hidden Gems",
+    "famille": "artistes",
+    "pictogramme": "diamant",
+    "ton": 0
+  },
+  {
+    "id": "reprises",
+    "titre": "Reprises",
+    "titre_en": "Covers",
+    "famille": "artistes",
+    "pictogramme": "fleches-de-reprise",
+    "ton": 1
+  },
+  {
+    "id": "poids-lourds-du-rap",
+    "titre": "Les poids lourds du rap",
+    "titre_en": "Rap Heavyweights",
+    "famille": "artistes",
+    "pictogramme": "gant-de-boxe",
+    "ton": 2
+  }
+]

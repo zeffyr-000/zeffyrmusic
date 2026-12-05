@@ -1,0 +1,36 @@
+@if (exported(); as item) {
+  <div class="cover-export" data-testid="cover-export">
+    <app-playlist-cover
+      [style.width.px]="exportWidth()"
+      [title]="item.cover.title"
+      [family]="item.cover.family"
+      [pictogram]="item.cover.pictogram"
+      [tone]="item.cover.tone"
+      [imageUrl]="photo()"
+      [format]="format()"
+      [rounded]="false"
+    />
+  </div>
+} @else {
+  <div class="cover-gallery">
+    <h1 class="h3">Vignettes des playlists thématiques</h1>
+    @for (group of families(); track group.family) {
+      <section class="cover-gallery-family" [attr.aria-label]="group.family">
+        <h2 class="h5">{{ group.family }} · {{ group.items.length }}</h2>
+        <div class="cover-gallery-grid">
+          @for (item of group.items; track item.id) {
+            <app-playlist-cover
+              [style.width.px]="size()"
+              [title]="item.cover.title"
+              [family]="item.cover.family"
+              [pictogram]="item.cover.pictogram"
+              [tone]="item.cover.tone"
+              [imageUrl]="photo()"
+              [format]="format()"
+            />
+          }
+        </div>
+      </section>
+    }
+  </div>
+}

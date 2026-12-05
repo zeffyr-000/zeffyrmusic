@@ -16,6 +16,16 @@
                 <span class="material-icons" aria-hidden="true">favorite</span>
               </div>
             </div>
+          } @else if (thematiqueCover(); as cover) {
+            <div id="playlist-image-wrapper" class="col col-4 p-0" data-testid="playlist-cover">
+              <app-playlist-cover
+                [title]="cover.title"
+                [family]="cover.family"
+                [pictogram]="cover.pictogram"
+                [tone]="cover.tone"
+                decorative
+              />
+            </div>
           } @else if (imgBig()) {
             <div id="playlist-image-wrapper" class="col col-4 p-0 position-relative">
               <img
@@ -82,6 +92,16 @@
                 {{ description() }}
               </p>
             }
+            @if (thematiqueArtistes()) {
+              <p class="m-0 text-body-secondary" data-testid="playlist-thematique-artistes">
+                {{ 'playlists_avec' | transloco: { artistes: thematiqueArtistes() } }}
+              </p>
+            }
+            @if (thematiqueMiseAJour()) {
+              <p class="small text-body-secondary" data-testid="playlist-thematique-maj">
+                {{ 'playlists_mise_a_jour_le' | transloco: { date: thematiqueMiseAJour() } }}
+              </p>
+            }
 
             <div class="playlist-actions">
               @if (idPlaylist() !== currentIdPlaylistPlaying() || !playerStore.showPauseIcon()) {
@@ -100,10 +120,12 @@
                   {{ 'pause' | transloco }}
                 </button>
               }
+              <!-- Thematic playlists cannot be followed until they replace the top charts -->
               @if (
                 authStore.isAuthenticated() &&
                 idPersoOwner() !== authStore.idPerso() &&
-                idPlaylist() !== ''
+                idPlaylist() !== '' &&
+                !thematique()
               ) {
                 <button
                   type="button"

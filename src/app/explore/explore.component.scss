@@ -1,0 +1,77 @@
+// =============================================================================
+// EXPLORE PAGE - Thematic playlists (hidden while under construction)
+// =============================================================================
+
+#content-explore {
+  height: auto;
+  flex: none;
+
+  .explore-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-xs);
+
+    // The theme's $secondary (#e8e7e7) is too light for text: same readable tokens as the header's Connexion button
+    .btn-outline-secondary {
+      --bs-btn-color: var(--bs-body-color);
+      --bs-btn-border-color: var(--bs-border-color);
+      --bs-btn-hover-color: var(--bs-body-color);
+      --bs-btn-hover-bg: var(--bs-tertiary-bg);
+      --bs-btn-hover-border-color: var(--bs-secondary-color);
+      --bs-btn-active-color: var(--bs-body-color);
+      --bs-btn-active-bg: var(--bs-secondary-bg);
+      --bs-btn-active-border-color: var(--bs-secondary-color);
+    }
+  }
+
+  // Drawn cover (app-playlist-cover, square corners): the card rounds its top corners
+  .card-img-top {
+    min-height: 10vw;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+
+  .card-body {
+    padding: var(--spacing-sm) var(--spacing-md);
+  }
+
+  .card-title {
+    font-size: var(--text-base);
+    font-weight: 600;
+    margin-bottom: var(--spacing-xs);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card-footer {
+    padding: 0 var(--spacing-md) var(--spacing-sm);
+
+    small {
+      font-size: var(--text-sm);
+    }
+  }
+
+  .row {
+    row-gap: var(--spacing-sm);
+  }
+}
+
+a.card {
+  transition:
+    transform var(--transition-base),
+    box-shadow var(--transition-base);
+
+  @media (hover: hover) {
+    &:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}

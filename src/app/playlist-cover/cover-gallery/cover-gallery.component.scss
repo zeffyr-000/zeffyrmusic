@@ -1,0 +1,21 @@
+.cover-gallery {
+  padding: var(--spacing-lg, 1.5rem);
+}
+
+.cover-gallery-family {
+  margin-bottom: var(--spacing-lg, 1.5rem);
+}
+
+.cover-gallery-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+// Export mode: one cover at its exact pixel size, outside the app layout.
+.cover-export {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: #fff;
+}

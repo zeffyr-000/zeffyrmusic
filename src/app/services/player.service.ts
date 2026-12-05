@@ -202,9 +202,17 @@ export class PlayerService implements OnDestroy {
     this.uiStore.openAddVideoModal({ key, artist, title, duration: durationNum });
   }
 
-  addInCurrentList(playlist: Video[], idTopCharts: string | null = '') {
+  addInCurrentList(
+    playlist: Video[],
+    idTopCharts: string | null = '',
+    identifiantThematique: string | null = null
+  ) {
     if (this.queueStore.items().length === 0) {
-      this.queueStore.setSource(playlist[0]?.id_playlist ?? null, idTopCharts);
+      this.queueStore.setSource(
+        playlist[0]?.id_playlist ?? null,
+        idTopCharts,
+        identifiantThematique
+      );
     } else {
       this.queueStore.setSource(null, null);
     }
@@ -219,14 +227,15 @@ export class PlayerService implements OnDestroy {
     playlist: Video[],
     index: number,
     idTopCharts: string | null = '',
-    playlistId: string | null = null
+    playlistId: string | null = null,
+    identifiantThematique: string | null = null
   ) {
     if (playlist.length === 0) {
       return;
     }
 
     const sourcePlaylistId = playlistId ?? playlist[0]?.id_playlist ?? null;
-    this.queueStore.setQueue(playlist, sourcePlaylistId, idTopCharts);
+    this.queueStore.setQueue(playlist, sourcePlaylistId, idTopCharts, identifiantThematique);
 
     this.lecture(index, true);
   }

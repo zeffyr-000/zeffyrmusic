@@ -1,5 +1,6 @@
 import {
   Component,
+  DestroyRef,
   PLATFORM_ID,
   inject,
   effect,
@@ -19,9 +20,12 @@ import { PlayerService } from '../services/player.service';
 import { GoogleAnalyticsService } from 'ngx-google-analytics';
 import { Video, UserVideo } from '../models/video.model';
 import { Playlist } from '../models/playlist.model';
+import { LocalizedText, PlaylistThematique } from '../models/playlist-thematique.model';
 import { PlaylistService } from '../services/playlist.service';
 import { APP_BASE_HREF, isPlatformBrowser } from '@angular/common';
 import { DefaultImageDirective } from '../directives/default-image.directive';
+import { PlaylistCoverComponent } from '../playlist-cover/playlist-cover.component';
+import { coverShareUrl, thematiqueCover } from '../playlist-cover/playlist-cover.utils';
 import { SkeletonPlaylistComponent } from '../directives/skeleton-playlist/skeleton-playlist.component';
 import { ShareButtons } from 'ngx-sharebuttons/buttons';
 import { LazyLoadImageDirective } from '../directives/lazy-load-image.directive';
@@ -58,6 +62,7 @@ import {
   styleUrl: './playlist.component.scss',
   imports: [
     DefaultImageDirective,
+    PlaylistCoverComponent,
     SkeletonPlaylistComponent,
     RouterLink,
     ShareButtons,
@@ -117,7 +122,10 @@ export class PlaylistComponent {
   readonly artist = signal<string | null>(null);
   readonly idArtist = signal<string | null>(null);
   readonly isLikePage = signal(false);
+  /** Catalogue entry when the page is a thematic playlist (/explore/:identifiant) */
+  readonly thematique = signal<PlaylistThematique | null>(null);
   isBrowser: boolean;
+  private hasRobotsTag = false;
 
   readonly videoToRename = signal<Video | null>(null);
   readonly videoToDelete = signal<Video | null>(null);
@@ -193,6 +201,21 @@ export class PlaylistComponent {
     () => this.authStore.isAuthenticated() && this.idPersoOwner() === this.authStore.idPerso()
   );
 
+  /** Drawn cover of a thematic playlist, in place of the header image */
+  readonly thematiqueCover = computed(() => {
+    const thematique = this.thematique();
+    return thematique ? thematiqueCover(thematique, this.translocoService.getActiveLang()) : null;
+  });
+
+  /** Artists of the "With X, Y, Z and more" line */
+  readonly thematiqueArtistes = computed(() => this.thematique()?.artistes.join(', ') ?? '');
+
+  /** Date of the "Updated on" line */
+  readonly thematiqueMiseAJour = computed(() => {
+    const dateMaj = this.thematique()?.date_maj ?? 0;
+    return dateMaj > 0 ? this.formatDate(dateMaj, { dateStyle: 'long' }) : '';
+  });
+
   readonly canRenameTrack = computed(() => this.isOwner() || this.authStore.isAdmin());
 
   readonly isReorderable = computed(() => this.isLikePage() || this.isOwner());
@@ -222,6 +245,12 @@ export class PlaylistComponent {
 
   constructor() {
     this.isBrowser = isPlatformBrowser(this.platformId);
+
+    inject(DestroyRef).onDestroy(() => {
+      if (this.hasRobotsTag) {
+        this.metaService.removeTag('name="robots"');
+      }
+    });
 
     this.activatedRoute.params.pipe(takeUntilDestroyed()).subscribe(() => {
       this.isLoading.set(true);
@@ -327,12 +356,16 @@ export class PlaylistComponent {
     } else {
       const idPlaylist = this.activatedRoute.snapshot.paramMap.get('id_playlist');
       const id = this.activatedRoute.snapshot.paramMap.get('id');
+      const identifiant = this.activatedRoute.snapshot.paramMap.get('identifiant');
 
       let url: string;
       if (idPlaylist !== null) {
         url = environment.URL_SERVER + 'json/playlist/' + idPlaylist;
       } else if (this.activatedRoute.snapshot.url[0].path === 'top') {
         url = environment.URL_SERVER + 'json/top/' + id;
+      } else if (identifiant !== null) {
+        url = environment.URL_SERVER + 'json/explore/' + identifiant;
+        this.setNoIndex();
       } else {
         url = '';
       }
@@ -344,7 +377,9 @@ export class PlaylistComponent {
   getMetaDescription(data: Playlist) {
     let description: string;
 
-    if (data.id_top !== undefined) {
+    if (data.playlist_thematique) {
+      description = this.localized(data.playlist_thematique.accroche);
+    } else if (data.id_top !== undefined) {
       description = this.translocoService.translate('description_top', {
         title: data.title,
         count: data.tab_video?.length || 0,
@@ -372,7 +407,16 @@ export class PlaylistComponent {
   getMetaTitle(data: Playlist) {
     let title: string;
 
-    if (data.id_top !== undefined) {
+    if (data.playlist_thematique) {
+      const { titre, date_maj } = data.playlist_thematique;
+      title =
+        date_maj > 0
+          ? this.translocoService.translate('title_playlist_thematique', {
+              title: this.localized(titre),
+              month: this.formatDate(date_maj, { month: 'long', year: 'numeric' }),
+            })
+          : this.localized(titre) + ' - Zeffyr Music';
+    } else if (data.id_top !== undefined) {
       if (data.decade) {
         title = this.translocoService.translate('title_top_decade', { title: data.title });
       } else {
@@ -398,7 +442,9 @@ export class PlaylistComponent {
       next: (data: Playlist) => {
         this.isLoading.set(false);
 
-        if (data.est_prive === undefined) {
+        if (data.introuvable) {
+          this.showUnavailable();
+        } else if (data.est_prive === undefined) {
           this.updatePlaylistState(data);
           this.updateSeoMetadata(data);
         } else {
@@ -417,22 +463,26 @@ export class PlaylistComponent {
         // A failed route load must not keep showing the previous playlist; a failed
         // in-place refresh (url === '') keeps the already rendered one.
         if (url !== '') {
-          this.resetToDefaultState();
-          this.isUnavailable.set(true);
-          // Drop the previous playlist's SEO metadata along with its content.
-          this.titleService.setTitle(
-            this.translocoService.translate('playlist_not_available') + ' - Zeffyr Music'
-          );
-          this.clearOgMetaTags();
-          // The data-less canonical branch is browser-only (never taken on the server).
-          if (this.isBrowser) {
-            this.updateCanonicalUrl();
-          }
+          this.showUnavailable();
         } else {
           this.isLoading.set(false);
         }
       },
     });
+  }
+
+  /** Shows the "not available" state and drops the previous playlist's SEO metadata */
+  private showUnavailable(): void {
+    this.resetToDefaultState();
+    this.isUnavailable.set(true);
+    this.titleService.setTitle(
+      this.translocoService.translate('playlist_not_available') + ' - Zeffyr Music'
+    );
+    this.clearOgMetaTags();
+    // The data-less canonical branch is browser-only (never taken on the server).
+    if (this.isBrowser) {
+      this.updateCanonicalUrl();
+    }
   }
 
   loadLike() {
@@ -472,6 +522,7 @@ export class PlaylistComponent {
     this.artist.set(null);
     this.idArtist.set(null);
     this.idPersoOwner.set('');
+    this.thematique.set(null);
   }
 
   /** Updates component state from playlist data */
@@ -482,9 +533,11 @@ export class PlaylistComponent {
     this.playlist.set(data.tab_video);
     this.imgBigRaw.set(data.img_big || '');
     this.idTopCharts.set(data.id_top || null);
-    this.title.set(data.title);
+    const thematique = data.playlist_thematique ?? null;
+    this.thematique.set(thematique);
+    this.title.set(thematique ? this.localized(thematique.titre) : data.title);
     this.titre.set(data.titre || '');
-    this.description.set(data.description || '');
+    this.description.set(thematique ? this.localized(thematique.accroche) : data.description || '');
     this.artist.set(data.artiste || '');
     this.idArtist.set(data.id_artiste ?? null);
     this.idPersoOwner.set(data.id_perso);
@@ -508,8 +561,23 @@ export class PlaylistComponent {
     const ogDescription = this.getOgDescription(data);
     this.metaService.updateTag({ property: 'og:description', content: ogDescription });
 
-    if (data.og_image || data.img_big) {
-      this.metaService.updateTag({ property: 'og:image', content: data.og_image || data.img_big });
+    if (data.playlist_thematique) {
+      // Exported share image of the drawn cover: link previews need a real 1200 x 630 file
+      this.metaService.updateTag({
+        property: 'og:image',
+        content: coverShareUrl(data.playlist_thematique.identifiant),
+      });
+      this.metaService.updateTag({ property: 'og:image:width', content: '1200' });
+      this.metaService.updateTag({ property: 'og:image:height', content: '630' });
+      this.metaService.updateTag({ name: 'twitter:card', content: 'summary_large_image' });
+    } else {
+      this.removeLargeImageTags();
+      if (data.og_image || data.img_big) {
+        this.metaService.updateTag({
+          property: 'og:image',
+          content: data.og_image || data.img_big,
+        });
+      }
     }
 
     this.updateCanonicalUrl(data);
@@ -527,7 +595,7 @@ export class PlaylistComponent {
     }
     return (
       this.translocoService.translate('description_partage_playlist', {
-        playlist: data.title,
+        playlist: this.title() || data.title,
       }) || ''
     );
   }
@@ -537,6 +605,14 @@ export class PlaylistComponent {
     this.metaService.updateTag({ property: 'og:title', content: '' });
     this.metaService.updateTag({ property: 'og:description', content: '' });
     this.metaService.updateTag({ property: 'og:image', content: '' });
+    this.removeLargeImageTags();
+  }
+
+  /** Removes the share image size and card tags, set for thematic playlists only */
+  private removeLargeImageTags(): void {
+    this.metaService.removeTag("property='og:image:width'");
+    this.metaService.removeTag("property='og:image:height'");
+    this.metaService.removeTag("name='twitter:card'");
   }
 
   /** Updates canonical URL for SEO */
@@ -545,9 +621,7 @@ export class PlaylistComponent {
       this.metaService.updateTag({ property: 'og:url', content: document.location.href });
       this.seoService.updateCanonicalUrl(document.location.href);
     } else if (data) {
-      const url = data.id_top
-        ? `${environment.URL_BASE}top/${data.id_top}`
-        : `${environment.URL_BASE}playlist/${this.idPlaylist()}`;
+      const url = environment.URL_BASE + this.canonicalPath(data);
       this.metaService.updateTag({ property: 'og:url', content: url });
       this.seoService.updateCanonicalUrl(url);
     } else {
@@ -555,6 +629,31 @@ export class PlaylistComponent {
       this.metaService.updateTag({ property: 'og:url', content: url });
       this.seoService.updateCanonicalUrl(url);
     }
+  }
+
+  /** Path of the canonical URL for a loaded playlist */
+  private canonicalPath(data: Playlist): string {
+    if (data.playlist_thematique) {
+      return `explore/${data.playlist_thematique.identifiant}`;
+    }
+    return data.id_top ? `top/${data.id_top}` : `playlist/${this.idPlaylist()}`;
+  }
+
+  /** Thematic playlists are hidden while under construction */
+  private setNoIndex(): void {
+    this.metaService.updateTag({ name: 'robots', content: 'noindex' });
+    this.hasRobotsTag = true;
+  }
+
+  /** Text in the active language */
+  private localized(value: LocalizedText): string {
+    return this.translocoService.getActiveLang() === 'en' ? value.en : value.fr;
+  }
+
+  private formatDate(timestamp: number, options: Intl.DateTimeFormatOptions): string {
+    return new Intl.DateTimeFormat(this.translocoService.getActiveLang(), options).format(
+      new Date(timestamp * 1000)
+    );
   }
 
   /** Tracks page view in Google Analytics */
@@ -577,7 +676,13 @@ export class PlaylistComponent {
   }
 
   runPlaylist(index = 0) {
-    this.playerService.runPlaylist(this.playlist(), index, this.idTopCharts(), this.idPlaylist());
+    this.playerService.runPlaylist(
+      this.playlist(),
+      index,
+      this.idTopCharts(),
+      this.idPlaylist(),
+      this.thematique()?.identifiant ?? null
+    );
   }
 
   pausePlaylist() {
@@ -585,7 +690,11 @@ export class PlaylistComponent {
   }
 
   addInCurrentList() {
-    this.playerService.addInCurrentList(this.playlist(), this.idTopCharts());
+    this.playerService.addInCurrentList(
+      this.playlist(),
+      this.idTopCharts(),
+      this.thematique()?.identifiant ?? null
+    );
   }
 
   addVideo(key: string, artist: string, title: string, duration: string | number) {
@@ -606,7 +715,11 @@ export class PlaylistComponent {
   }
 
   addVideoInEndCurrentList(video: Video) {
-    this.playerService.addInCurrentList([video], this.idTopCharts());
+    this.playerService.addInCurrentList(
+      [video],
+      this.idTopCharts(),
+      this.thematique()?.identifiant ?? null
+    );
   }
 
   /** Handles track reorder via drag-and-drop */
