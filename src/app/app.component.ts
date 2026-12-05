@@ -164,11 +164,18 @@ export class AppComponent implements OnInit {
     this.renderer.appendChild(document.head, link);
   }
 
-  isRedirectingToCurrentUrl(): boolean {
-    const targetUrl = this.queueStore.sourceTopChartsId()
+  /** Page of the playlist the queue was started from */
+  sourceUrl(): string {
+    if (this.queueStore.sourceThematique()) {
+      return `/explore/${this.queueStore.sourceThematique()}`;
+    }
+    return this.queueStore.sourceTopChartsId()
       ? `/top/${this.queueStore.sourceTopChartsId()}`
       : `/playlist/${this.queueStore.sourcePlaylistId()}`;
-    return this.currentUrl() === targetUrl;
+  }
+
+  isRedirectingToCurrentUrl(): boolean {
+    return this.currentUrl() === this.sourceUrl();
   }
 
   clearErrorMessage() {

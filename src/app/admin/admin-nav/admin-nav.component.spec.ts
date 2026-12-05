@@ -21,17 +21,18 @@ describe('AdminNavComponent', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('should render links to the five admin pages', () => {
+  it('should render links to the six admin pages', () => {
     const links: HTMLAnchorElement[] = Array.from(
       fixture.nativeElement.querySelectorAll('a.nav-link')
     );
     const hrefs = links.map(a => a.getAttribute('href'));
 
-    expect(links).toHaveLength(5);
+    expect(links).toHaveLength(6);
     expect(hrefs).toContain('/admin/dashboard');
     expect(hrefs).toContain('/admin/duplicate-albums');
     expect(hrefs).toContain('/admin/duplicate-artists');
     expect(hrefs).toContain('/admin/reports');
+    expect(hrefs).toContain('/admin/explore');
     // TEMPORARY jour4: catalogue upgrade tab
     expect(hrefs).toContain('/admin/catalogue');
   });

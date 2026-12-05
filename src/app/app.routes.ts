@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { HomeComponent } from './home/home.component';
 import { AuthGuard } from './services/auth-guard.service';
 import { AdminGuard } from './services/admin-guard.service';
+import { environment } from 'src/environments/environment';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -13,6 +14,16 @@ export const routes: Routes = [
   },
   {
     path: 'top/:id',
+    loadComponent: () => import('./playlist/playlist.component').then(m => m.PlaylistComponent),
+  },
+  // Thematic playlists (API docs/playlists-thematiques.md): hidden while under construction,
+  // no link from the site, noindex
+  {
+    path: 'explore',
+    loadComponent: () => import('./explore/explore.component').then(m => m.ExploreComponent),
+  },
+  {
+    path: 'explore/:identifiant',
     loadComponent: () => import('./playlist/playlist.component').then(m => m.PlaylistComponent),
   },
   {
@@ -116,6 +127,25 @@ export const routes: Routes = [
     canActivate: [AdminGuard],
     data: { noPreload: true },
   },
+  {
+    path: 'admin/explore',
+    loadComponent: () =>
+      import('./admin/explore/admin-explore.component').then(m => m.AdminExploreComponent),
+    canActivate: [AdminGuard],
+    data: { noPreload: true },
+  },
+  // Development tool: every playlist cover, and the export page used by scripts/export-covers.mjs
+  ...(environment.production
+    ? []
+    : [
+        {
+          path: 'covers',
+          loadComponent: () =>
+            import('./playlist-cover/cover-gallery/cover-gallery.component').then(
+              m => m.CoverGalleryComponent
+            ),
+        },
+      ]),
   {
     path: '**',
     loadComponent: () => import('./not-found/not-found.component').then(m => m.NotFoundComponent),

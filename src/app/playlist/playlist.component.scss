@@ -72,8 +72,10 @@
   padding: var(--spacing-sm);
 }
 
+// The drawn cover of a thematic playlist takes the header image style, hover included
 #playlist-image,
-#likes-cover {
+#likes-cover,
+#playlist-image-wrapper app-playlist-cover {
   width: 170px;
   height: 170px;
   border-radius: var(--radius-lg);
@@ -92,6 +94,11 @@
       transform: none;
     }
   }
+}
+
+// Clips the cover's own corners to the header radius
+#playlist-image-wrapper app-playlist-cover {
+  overflow: hidden;
 }
 
 #likes-cover {
@@ -129,6 +136,13 @@
     height: auto;
     margin: 0 auto;
     display: block;
+  }
+
+  #playlist-image-wrapper app-playlist-cover {
+    width: 100%;
+    max-width: 180px;
+    height: auto;
+    margin: 0 auto;
   }
 
   #likes-cover {

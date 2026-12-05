@@ -93,7 +93,8 @@ export const QueueStore = signalStore(
       setQueue(
         items: Video[],
         sourcePlaylistId: string | null = null,
-        sourceTopChartsId: string | null = null
+        sourceTopChartsId: string | null = null,
+        sourceThematique: string | null = null
       ): void {
         const tabIndex = items.map((_, i) => i);
 
@@ -104,6 +105,7 @@ export const QueueStore = signalStore(
           tabIndexOriginal: tabIndex,
           sourcePlaylistId,
           sourceTopChartsId,
+          sourceThematique,
         });
       },
 
@@ -259,10 +261,15 @@ export const QueueStore = signalStore(
         patchState(store, initialQueueState);
       },
 
-      setSource(playlistId: string | null, topChartsId: string | null = null): void {
+      setSource(
+        playlistId: string | null,
+        topChartsId: string | null = null,
+        thematique: string | null = null
+      ): void {
         patchState(store, {
           sourcePlaylistId: playlistId,
           sourceTopChartsId: topChartsId,
+          sourceThematique: thematique,
         });
       },
     };

@@ -436,6 +436,23 @@ describe('PlayerService', () => {
       expect(queueStore.tabIndex()).toEqual([0, 1, 2]);
     });
 
+    it('should keep the thematic identifiant as queue source on addInCurrentList', () => {
+      service.addInCurrentList([mockVideo({ key: '1', id_playlist: '80608' })], null, 'annees-80');
+
+      expect(queueStore.sourcePlaylistId()).toBe('80608');
+      expect(queueStore.sourceThematique()).toBe('annees-80');
+    });
+
+    it('should pass the thematic identifiant to queueStore.setQueue', () => {
+      vi.spyOn(service, 'lecture').mockImplementation(() => undefined);
+      const spySetQueue = vi.spyOn(queueStore, 'setQueue');
+      const playlist = [mockVideo({ key: '1', id_playlist: '80608' })];
+
+      service.runPlaylist(playlist, 0, null, '80608', 'annees-80');
+
+      expect(spySetQueue).toHaveBeenCalledWith(playlist, '80608', null, 'annees-80');
+    });
+
     it('should update store tabIndex on addInCurrentList when shuffled', () => {
       const videos = [
         mockVideo({ key: 'k1', id_video: '1' }),
@@ -493,7 +510,7 @@ describe('PlayerService', () => {
       ];
       service.runPlaylist(playlist, 0, 'top123', 'playlist456');
 
-      expect(spySetQueue).toHaveBeenCalledWith(playlist, 'playlist456', 'top123');
+      expect(spySetQueue).toHaveBeenCalledWith(playlist, 'playlist456', 'top123', null);
     });
 
     it('should not call queueStore.setQueue or lecture when playlist is empty', () => {

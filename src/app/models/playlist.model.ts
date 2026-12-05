@@ -1,4 +1,5 @@
 import { Video } from './video.model';
+import { PlaylistThematique } from './playlist-thematique.model';
 
 export interface Playlist {
   id_playlist: string;
@@ -18,6 +19,10 @@ export interface Playlist {
   artiste?: string;
   id_artiste?: string;
   year?: number;
+  /** Set by json/explore/:identifiant */
+  playlist_thematique?: PlaylistThematique;
+  /** Unknown or not yet built thematic playlist */
+  introuvable?: boolean;
 }
 
 export interface PlaylistResult {

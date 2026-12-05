@@ -103,6 +103,7 @@ src/app/
 │   ├── settings/    help/    reset-password/
 │   ├── header/    control-bar/    player/
 │   └── search-bar/    toast-container/
+├── playlist-cover/          # Thematic playlist covers (docs/PLAYLIST_COVERS.md)
 ├── tokens.ts                # InjectionTokens (REQUEST for SSR)
 ├── transloco.loader.ts      # Translation HTTP loader
 └── app.config.ts            # App providers configuration
