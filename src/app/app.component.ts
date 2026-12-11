@@ -29,6 +29,7 @@ import { AuthStore } from './store/auth/auth.store';
 import { PlayerStore } from './store/player/player.store';
 import { QueueStore } from './store/queue/queue.store';
 import { UiStore } from './store/ui/ui.store';
+import { UserDataStore } from './store/user-data/user-data.store';
 import { ToastContainerComponent } from './toast-container/toast-container.component';
 import { LyricsPanelComponent } from './lyrics-panel/lyrics-panel.component';
 
@@ -57,6 +58,7 @@ export class AppComponent implements OnInit {
   private readonly authStore = inject(AuthStore);
   protected readonly playerStore = inject(PlayerStore);
   protected readonly queueStore = inject(QueueStore);
+  private readonly userDataStore = inject(UserDataStore);
   protected readonly uiStore = inject(UiStore);
   private readonly router = inject(Router);
   private readonly metaService = inject(Meta);
@@ -174,8 +176,13 @@ export class AppComponent implements OnInit {
       : `/playlist/${this.queueStore.sourcePlaylistId()}`;
   }
 
+  /** The playlist is already on screen: on its own page, or on the home page when it is the featured one */
   isRedirectingToCurrentUrl(): boolean {
-    return this.currentUrl() === this.sourceUrl();
+    const isFeatured =
+      !!this.queueStore.sourceThematique() &&
+      this.queueStore.sourceThematique() === this.userDataStore.initialThematique();
+    const isHome = this.currentUrl().split(/[?#]/)[0] === '/';
+    return this.currentUrl() === this.sourceUrl() || (isHome && isFeatured);
   }
 
   clearErrorMessage() {

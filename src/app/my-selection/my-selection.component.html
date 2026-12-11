@@ -10,46 +10,59 @@
     </div>
   }
 
-  <div class="selection-grid">
+  <div class="media-grid">
     @for (playlist of userDataStore.follows(); track playlist.id_playlist) {
-      <div class="selection-card">
+      <div class="selection-item">
         <a
-          class="selection-card-link"
+          class="media-card"
           [routerLink]="
-            playlist.id_top ? ['/top', playlist.id_top] : ['/playlist', playlist.id_playlist]
+            playlist.thematique
+              ? ['/explore', playlist.thematique.identifiant]
+              : ['/playlist', playlist.id_playlist]
           "
         >
-          <div class="selection-card-image">
-            <img
-              src="{{ playlist.url_image }}"
-              alt="{{ playlist.titre }}"
-              itemprop="image"
-              appDefaultImage
-            />
-          </div>
-          <div class="selection-card-content">
-            <p class="selection-card-title">{{ playlist.titre }}</p>
+          <span class="media-cover">
+            @if (playlist.thematique) {
+              @let cover = thematicCover(playlist.thematique);
+              <app-playlist-cover
+                [title]="cover.title"
+                [label]="cover.label"
+                [family]="cover.family"
+                [pictogram]="cover.pictogram"
+                [tone]="cover.tone"
+                decorative
+              />
+            } @else {
+              <img
+                src="{{ playlist.url_image }}"
+                alt="{{ playlist.titre }}"
+                itemprop="image"
+                appDefaultImage
+              />
+            }
+          </span>
+          <div class="media-text">
+            <p class="media-title">{{ playlist.titre }}</p>
             @if (playlist.artiste !== '') {
-              <p class="selection-card-artist">{{ playlist.artiste }}</p>
+              <span class="media-detail">{{ playlist.artiste }}</span>
             }
           </div>
         </a>
-        <div class="selection-card-actions">
-          <button
-            class="btn-remove"
-            (click)="
-              onConfirmDeleteFollow(
-                playlist.id_playlist,
-                playlist.titre,
-                playlist.artiste ?? '',
-                contentModalConfirmDelete
-              )
-            "
-            [attr.aria-label]="'remove_from_selection' | transloco"
-          >
-            <span class="material-icons" aria-hidden="true">clear</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          class="btn-remove"
+          (click)="
+            onConfirmDeleteFollow(
+              playlist.id_playlist,
+              playlist.titre,
+              playlist.artiste ?? '',
+              contentModalConfirmDelete
+            )
+          "
+          [attr.aria-label]="'remove_from_selection' | transloco"
+        >
+          <span class="material-icons" aria-hidden="true">clear</span>
+        </button>
       </div>
     }
   </div>

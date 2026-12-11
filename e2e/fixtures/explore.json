@@ -1,0 +1,303 @@
+{
+  "playlists": [
+    {
+      "identifiant": "ca-cartonne",
+      "famille": "genres",
+      "titre": {
+        "fr": "Ça cartonne",
+        "en": "Big Right Now"
+      },
+      "accroche": {
+        "fr": "Les hits du moment, rap, pop et variété confondus.",
+        "en": "Today’s biggest hits: rap, pop and variété alike."
+      },
+      "pictogramme": "fusee",
+      "ton": 0,
+      "id_playlist": 80605,
+      "tags": ["classement", "actuel", "pop", "rap", "variete"],
+      "actualisation": "flux",
+      "affichage": {
+        "debut": "",
+        "fin": ""
+      },
+      "artistes": ["Mauvais djo", "SDM", "Lagui"],
+      "nb_titres": 30,
+      "remplace": [1],
+      "date_maj": 0,
+      "artiste": ""
+    },
+    {
+      "identifiant": "annees-60",
+      "famille": "epoques",
+      "titre": {
+        "fr": "Années 60",
+        "en": "The ’60s"
+      },
+      "accroche": {
+        "fr": "Yéyé, twist et Motown : les Beatles, France Gall, les Supremes, Johnny.",
+        "en": "Yé-yé, twist and Motown: the Beatles, France Gall, the Supremes, Johnny."
+      },
+      "pictogramme": "45-tours",
+      "ton": 1,
+      "id_playlist": 80620,
+      "tags": ["annees-60", "nostalgique", "variete", "intemporel"],
+      "actualisation": "rotation",
+      "affichage": {
+        "debut": "",
+        "fin": ""
+      },
+      "artistes": ["The Beatles", "The Supremes", "Johnny Hallyday"],
+      "nb_titres": 50,
+      "remplace": [],
+      "date_maj": 0,
+      "artiste": ""
+    },
+    {
+      "identifiant": "annees-70",
+      "famille": "epoques",
+      "titre": {
+        "fr": "Années 70",
+        "en": "The ’70s"
+      },
+      "accroche": {
+        "fr": "Disco, glam et chansons à texte : ABBA, Claude François, Queen, Sardou.",
+        "en": "Disco, glam and storytelling songs: ABBA, Claude François, Queen, Sardou."
+      },
+      "pictogramme": "lampe-a-lave",
+      "ton": 2,
+      "id_playlist": 80621,
+      "tags": ["annees-70", "nostalgique", "variete", "dance"],
+      "actualisation": "rotation",
+      "affichage": {
+        "debut": "",
+        "fin": ""
+      },
+      "artistes": ["ABBA", "Bee Gees", "Queen"],
+      "nb_titres": 50,
+      "remplace": [],
+      "date_maj": 0,
+      "artiste": ""
+    },
+    {
+      "identifiant": "annees-80",
+      "famille": "epoques",
+      "titre": {
+        "fr": "Années 80",
+        "en": "The ’80s"
+      },
+      "accroche": {
+        "fr": "Synthés et refrains géants : Goldman, Madonna, Indochine, Michael Jackson.",
+        "en": "Synths and giant choruses: Goldman, Madonna, Indochine, Michael Jackson."
+      },
+      "pictogramme": "cassette",
+      "ton": 0,
+      "id_playlist": 80608,
+      "tags": ["annees-80", "nostalgique", "pop", "festif"],
+      "actualisation": "rotation",
+      "affichage": {
+        "debut": "",
+        "fin": ""
+      },
+      "artistes": ["Michael Jackson", "Murray Head", "Indochine"],
+      "nb_titres": 50,
+      "remplace": [23],
+      "date_maj": 0,
+      "artiste": ""
+    },
+    {
+      "identifiant": "annees-2020",
+      "famille": "epoques",
+      "titre": {
+        "fr": "Années 2020",
+        "en": "The 2020s So Far"
+      },
+      "accroche": {
+        "fr": "Les tubes de la décennie en cours, de The Weeknd à Aya Nakamura : déjà des classiques.",
+        "en": "This decade’s hits so far, from The Weeknd to Aya Nakamura: classics already."
+      },
+      "pictogramme": "ecouteurs",
+      "ton": 1,
+      "id_playlist": 80628,
+      "tags": ["annees-2020", "pop", "rap", "actuel"],
+      "actualisation": "rotation",
+      "affichage": {
+        "debut": "",
+        "fin": ""
+      },
+      "artistes": ["The Weeknd", "Harry Styles", "Dua Lipa"],
+      "nb_titres": 50,
+      "remplace": [],
+      "date_maj": 0,
+      "artiste": ""
+    },
+    {
+      "identifiant": "noel-en-chansons",
+      "famille": "moments",
+      "titre": {
+        "fr": "Noël en chansons",
+        "en": "Christmas in Song"
+      },
+      "accroche": {
+        "fr": "Les chansons de Noël qu’on attend chaque année, de Mariah Carey à Tino Rossi.",
+        "en": "The Christmas songs we wait for every year, from Mariah Carey to Tino Rossi."
+      },
+      "pictogramme": "sapin",
+      "ton": 0,
+      "id_playlist": 80639,
+      "tags": ["noel", "hiver", "famille", "intemporel"],
+      "actualisation": "saisonniere",
+      "affichage": {
+        "debut": "11-20",
+        "fin": "12-25"
+      },
+      "artistes": ["Mariah Carey", "Brenda Lee", "Kelly Clarkson"],
+      "nb_titres": 50,
+      "remplace": [],
+      "date_maj": 0,
+      "artiste": ""
+    },
+    {
+      "identifiant": "noel-au-coin-du-feu",
+      "famille": "moments",
+      "titre": {
+        "fr": "Noël au coin du feu",
+        "en": "Fireside Christmas"
+      },
+      "accroche": {
+        "fr": "Jazz, crooners et voix feutrées, pour un réveillon tout en douceur.",
+        "en": "Jazz, crooners and warm voices for a gentle Christmas Eve."
+      },
+      "pictogramme": "cheminee",
+      "ton": 1,
+      "id_playlist": 80686,
+      "tags": ["noel", "hiver", "jazz", "apaisant", "diner"],
+      "actualisation": "saisonniere",
+      "affichage": {
+        "debut": "12-01",
+        "fin": "12-25"
+      },
+      "artistes": ["Nat King Cole", "Vince Guaraldi Trio", "Michael Bublé"],
+      "nb_titres": 36,
+      "remplace": [],
+      "date_maj": 0,
+      "artiste": ""
+    },
+    {
+      "identifiant": "les-tubes-de-l-annee",
+      "famille": "moments",
+      "titre": {
+        "fr": "Les tubes de l’année",
+        "en": "The Year in Hits"
+      },
+      "accroche": {
+        "fr": "Les titres qui ont marqué l’année, à réécouter avant de tourner la page.",
+        "en": "The songs that defined the year, one last time before we turn the page."
+      },
+      "pictogramme": "trophee",
+      "ton": 2,
+      "id_playlist": 80687,
+      "tags": ["bilan-annee", "classement", "pop", "rap"],
+      "actualisation": "saisonniere",
+      "affichage": {
+        "debut": "12-01",
+        "fin": "01-15"
+      },
+      "artistes": ["Aya Nakamura", "SDM", "Mauvais djo"],
+      "nb_titres": 40,
+      "remplace": [],
+      "date_maj": 0,
+      "artiste": ""
+    },
+    {
+      "identifiant": "elles-chantent",
+      "famille": "artistes",
+      "titre": {
+        "fr": "Elles chantent",
+        "en": "She Sings"
+      },
+      "accroche": {
+        "fr": "Aya Nakamura, Dua Lipa, Theodora, Billie Eilish : les voix féminines qui font l’époque.",
+        "en": "Aya Nakamura, Dua Lipa, Theodora, Billie Eilish: the women defining today’s sound."
+      },
+      "pictogramme": "levres",
+      "ton": 0,
+      "id_playlist": 80646,
+      "tags": ["pop", "pop-urbaine", "actuel"],
+      "actualisation": "rotation",
+      "affichage": {
+        "debut": "",
+        "fin": ""
+      },
+      "artistes": ["Aya Nakamura", "Theodora", "Dua Lipa"],
+      "nb_titres": 50,
+      "remplace": [],
+      "date_maj": 0,
+      "artiste": ""
+    }
+  ],
+  "tags": [
+    {
+      "tag": "pop",
+      "libelle": {
+        "fr": "Pop",
+        "en": "Pop"
+      },
+      "type": "genre",
+      "filtre_affiche": true,
+      "nombre": 5
+    },
+    {
+      "tag": "festif",
+      "libelle": {
+        "fr": "Festif",
+        "en": "Party"
+      },
+      "type": "humeur",
+      "filtre_affiche": true,
+      "nombre": 1
+    },
+    {
+      "tag": "rap",
+      "libelle": {
+        "fr": "Rap",
+        "en": "Rap"
+      },
+      "type": "genre",
+      "filtre_affiche": true,
+      "nombre": 3
+    }
+  ],
+  "rayons": [
+    {
+      "identifiant": "actu",
+      "titre": {
+        "fr": "Ce qui tourne en ce moment",
+        "en": "What’s playing right now"
+      },
+      "texte": {
+        "fr": "Les playlists de saison, l’artiste du mois, les hits et les découvertes.",
+        "en": "Seasonal playlists, the artist of the month, the hits and the new finds."
+      },
+      "playlists": [
+        "noel-en-chansons",
+        "noel-au-coin-du-feu",
+        "les-tubes-de-l-annee",
+        "ca-cartonne",
+        "elles-chantent",
+        "annees-2020"
+      ]
+    },
+    {
+      "identifiant": "decennies",
+      "titre": {
+        "fr": "D’une décennie à l’autre",
+        "en": "Through the decades"
+      },
+      "texte": {
+        "fr": "Du rock’n’roll aux années 2010, les tubes de chaque époque.",
+        "en": "From rock’n’roll to the 2010s, the hits of every era."
+      },
+      "playlists": ["annees-60", "annees-70", "annees-80"]
+    }
+  ]
+}

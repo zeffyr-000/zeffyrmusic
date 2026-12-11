@@ -118,12 +118,15 @@ export function toPlaylistCoverData(api: PlaylistCoverApi, lang = 'fr'): Playlis
   };
 }
 
-/** Cover data of a thematic playlist from json/explore (titles in both languages), in the visitor's language. */
+/**
+ * Cover data of a thematic playlist from json/explore (titles in both languages), in the visitor's language.
+ * The artist of the month takes the place of the title, which moves above it.
+ */
 export function thematiqueCover(
-  playlist: Pick<PlaylistThematique, 'titre' | 'famille' | 'pictogramme' | 'ton'>,
+  playlist: Pick<PlaylistThematique, 'titre' | 'famille' | 'pictogramme' | 'ton' | 'artiste'>,
   lang: string
 ): PlaylistCoverData {
-  return toPlaylistCoverData(
+  const cover = toPlaylistCoverData(
     {
       titre: playlist.titre.fr,
       titre_en: playlist.titre.en,
@@ -133,6 +136,7 @@ export function thematiqueCover(
     },
     lang
   );
+  return playlist.artiste ? { ...cover, title: playlist.artiste, label: cover.title } : cover;
 }
 
 /** Absolute URL of the exported share image (1200 x 630, French) of a thematic playlist, for og:image. */

@@ -43,6 +43,17 @@
   </div>
 
   <ul class="nav col-5 d-none d-lg-flex" id="header-nav">
+    @for (link of mainLinks; track link.url) {
+      <li class="nav-item align-self-center">
+        <a
+          class="header-link"
+          [routerLink]="link.url"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          >{{ link.label | transloco }}</a
+        >
+      </li>
+    }
     @if (authStore.isAuthenticated()) {
       <li class="nav-item align-self-center d-flex" ngbDropdown>
         <a
@@ -512,6 +523,21 @@
   </div>
   <div class="offcanvas-body">
     <nav class="nav flex-column gap-2">
+      @for (link of mainLinks; track link.url) {
+        <a
+          class="nav-link d-flex align-items-center gap-2"
+          [routerLink]="link.url"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          (click)="closeMobileMenu()"
+        >
+          <span class="material-icons">{{ link.icon }}</span>
+          {{ link.label | transloco }}
+        </a>
+      }
+
+      <hr class="my-2" />
+
       <a
         class="nav-link d-flex align-items-center gap-2"
         routerLink="/current"

@@ -34,8 +34,9 @@ interface DrawnShape {
   host: {
     '[class.cover-square]': "format() === 'square'",
     '[class.cover-share]': "format() === 'share'",
-    '[class.cover-story]': "format() === 'story'",
     '[class.cover-flat]': '!rounded()',
+    '[class.cover-untitled]': 'untitled()',
+    '[class.cover-labelled]': '!!label()',
     '[style.--cover-bg]': 'background()',
     '[style.--cover-accent]': 'palette().accent',
     '[style.--cover-deep]': 'palette().deep',
@@ -48,6 +49,8 @@ interface DrawnShape {
 export class PlaylistCoverComponent {
   // Inputs
   readonly title = input.required<string>();
+  /** Replaces the family name above the title, and stays readable on small covers */
+  readonly label = input<string | null | undefined>(null);
   readonly family = input.required<CoverFamily>();
   readonly pictogram = input<string | null | undefined>(null);
   readonly tone = input<CoverTone | null | undefined>(null);
@@ -55,10 +58,12 @@ export class PlaylistCoverComponent {
   readonly format = input<CoverFormat>('square');
   /** True when the title is already written next to the cover (cards, lists). */
   readonly decorative = input(false, { transform: booleanAttribute });
-  /** False for exported images (share, story): square corners. */
+  /** Square cover without its title, pictogram centred: only for the featured playlist, whose title is written beside it. */
+  readonly untitled = input(false, { transform: booleanAttribute });
+  /** False for exported images (share): square corners. */
   readonly rounded = input(true, { transform: booleanAttribute });
 
-  /** Light logo printed on the share and story formats. */
+  /** Light logo printed on the share format. */
   readonly brandUrl = `${environment.URL_ASSETS}assets/img/logo_light.png`;
 
   // Computed

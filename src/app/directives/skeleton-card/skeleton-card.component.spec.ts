@@ -21,19 +21,16 @@ describe('SkeletonCardComponent', () => {
     expect(component.items).toHaveLength(6);
   });
 
-  it('should render Bootstrap row-cols grid with cards', () => {
+  it('should render the placeholders in the grid of the cards', () => {
     const el: HTMLElement = fixture.nativeElement;
-    const grid = el.querySelector('.row');
-    expect(grid).toBeTruthy();
-    expect(grid?.getAttribute('aria-busy')).toBe('true');
-    expect(el.querySelectorAll('.col')).toHaveLength(6);
-    expect(el.querySelectorAll('.skeleton-card-img')).toHaveLength(6);
+    expect(el.querySelector('.media-grid')?.getAttribute('aria-busy')).toBe('true');
+    expect(el.querySelectorAll('.media-card .media-cover')).toHaveLength(6);
   });
 
   it('should respect custom count', () => {
     fixture.componentRef.setInput('count', 3);
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelectorAll('.col')).toHaveLength(3);
+    expect(fixture.nativeElement.querySelectorAll('.media-card')).toHaveLength(3);
   });
 
   it('should include visually-hidden loading text for accessibility', () => {

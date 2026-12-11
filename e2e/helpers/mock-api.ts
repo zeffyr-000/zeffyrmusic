@@ -15,6 +15,7 @@ const fixtureMap: Record<string, string> = {
   ping: 'ping.json',
   home_init: 'home-init.json',
   'json/artist/502': 'artist-502.json',
+  'json/explore': 'explore.json',
   'json/playlist/1': 'playlist-1.json',
   'json/playlist/private-1': 'playlist-private.json',
   'json/top/1': 'playlist-1.json',

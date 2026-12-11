@@ -1,0 +1,70 @@
+@let une = featuredCard();
+<div class="highlights">
+  <article
+    class="panel featured"
+    data-testid="featured-playlist"
+    [style.--featured-tint]="une.tint"
+  >
+    <a
+      class="featured-link featured-cover"
+      tabindex="-1"
+      aria-hidden="true"
+      [routerLink]="['/explore', une.id]"
+    >
+      <app-playlist-cover
+        [title]="une.cover.title"
+        [label]="une.cover.label"
+        [family]="une.cover.family"
+        [pictogram]="une.cover.pictogram"
+        [tone]="une.cover.tone"
+        decorative
+        untitled
+      />
+    </a>
+    <div class="featured-text">
+      <p class="eyebrow">{{ 'home_a_la_une' | transloco }}</p>
+      <h2 class="featured-title">
+        <a class="featured-link" [routerLink]="['/explore', une.id]">{{ une.title }}</a>
+      </h2>
+      <p class="featured-tagline">{{ une.tagline }}</p>
+      <div class="featured-actions">
+        <button type="button" class="cta" data-testid="featured-play" (click)="togglePlay()">
+          <span class="material-icons" aria-hidden="true">{{
+            isPlaying() ? 'pause' : 'play_arrow'
+          }}</span>
+          {{ (isPlaying() ? 'pause' : 'home_ecouter') | transloco }}
+        </button>
+        <a class="featured-link featured-more" [routerLink]="['/explore', une.id]">
+          {{ 'home_voir_playlist' | transloco }}
+          <span class="material-icons" aria-hidden="true">arrow_forward</span>
+        </a>
+      </div>
+    </div>
+  </article>
+
+  @if (currentCards().length > 0) {
+    <section class="panel current" aria-labelledby="current-playlists-title">
+      <h2 id="current-playlists-title" class="eyebrow">{{ 'home_aussi' | transloco }}</h2>
+      <div class="current-list">
+        @for (playlist of currentCards(); track playlist.id) {
+          <a
+            class="current-item"
+            data-testid="current-playlist"
+            [routerLink]="['/explore', playlist.id]"
+          >
+            <app-playlist-cover
+              class="current-cover"
+              [title]="playlist.cover.title"
+              [label]="playlist.cover.label"
+              [family]="playlist.cover.family"
+              [pictogram]="playlist.cover.pictogram"
+              [tone]="playlist.cover.tone"
+              decorative
+            />
+            <span class="current-title">{{ playlist.title }}</span>
+          </a>
+        }
+      </div>
+    </section>
+  }
+</div>

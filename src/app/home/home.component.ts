@@ -1,32 +1,35 @@
-import {
-  Component,
-  makeStateKey,
-  OnInit,
-  PLATFORM_ID,
-  TransferState,
-  inject,
-  signal,
-} from '@angular/core';
+import { Component, OnInit, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoService, TranslocoPipe } from '@jsverse/transloco';
 import { GoogleAnalyticsService } from 'ngx-google-analytics';
-import { HomeAlbum } from '../models/album.model';
+import { HomeAlbum, HomeInit } from '../models/album.model';
+import { HomeExplore } from '../models/playlist-thematique.model';
 import { InitService } from '../services/init.service';
 import { DefaultImageDirective } from '../directives/default-image.directive';
 import { SkeletonCardComponent } from '../directives/skeleton-card/skeleton-card.component';
-import { isPlatformServer } from '@angular/common';
+import { NgTemplateOutlet, isPlatformServer } from '@angular/common';
 import { SeoService } from '../services/seo.service';
 import { environment } from 'src/environments/environment';
-import { shuffleArray } from '../utils';
+import { AlbumsPageComponent } from './albums-page/albums-page.component';
+import { HomePageComponent } from './home-page/home-page.component';
 
-const RANDOM_TOP_KEY = makeStateKey<HomeAlbum[]>('randomTop');
+const HOME_ALBUMS = 6;
 
+/** Routes /, /top and /albums: same data, one display each */
 @Component({
   selector: 'app-home',
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss',
-  imports: [RouterLink, DefaultImageDirective, SkeletonCardComponent, TranslocoPipe],
+  imports: [
+    AlbumsPageComponent,
+    RouterLink,
+    DefaultImageDirective,
+    NgTemplateOutlet,
+    HomePageComponent,
+    SkeletonCardComponent,
+    TranslocoPipe,
+  ],
 })
 export class HomeComponent implements OnInit {
   private readonly platformId = inject(PLATFORM_ID);
@@ -36,15 +39,14 @@ export class HomeComponent implements OnInit {
   private readonly seoService = inject(SeoService);
   private readonly route = inject(ActivatedRoute);
   private readonly translocoService = inject(TranslocoService);
-  private readonly transferState = inject(TransferState);
   private readonly googleAnalyticsService = inject(GoogleAnalyticsService);
 
   readonly isLoading = signal(false);
   readonly listTop = signal<HomeAlbum[]>([]);
   readonly listTopDecade = signal<HomeAlbum[]>([]);
-  readonly listTopSliced = signal<HomeAlbum[]>([]);
   readonly listTopAlbums = signal<HomeAlbum[]>([]);
-  readonly listTopAlbumsSliced = signal<HomeAlbum[]>([]);
+  readonly homeAlbums = computed(() => this.listTopAlbums().slice(0, HOME_ALBUMS));
+  readonly explore = signal<HomeExplore | null>(null);
 
   protected page = '';
 
@@ -72,7 +74,7 @@ export class HomeComponent implements OnInit {
     this.seoService.updateCanonicalUrl(`${environment.URL_BASE}${url}`);
 
     this.initService.getHomeInit().subscribe({
-      next: (data: { top: HomeAlbum[]; top_albums: HomeAlbum[] } | null) => {
+      next: (data: HomeInit | null) => {
         this.isLoading.set(false);
 
         // The backend can answer 200 with an unexpected body (PHP error, maintenance):
@@ -80,23 +82,13 @@ export class HomeComponent implements OnInit {
         const top = Array.isArray(data?.top) ? data.top : [];
         const topAlbums = Array.isArray(data?.top_albums) ? data.top_albums : [];
 
-        if (isPlatformServer(this.platformId)) {
-          const randomizedTop = shuffleArray(top).slice(0, 5);
-          this.transferState.set(RANDOM_TOP_KEY, randomizedTop);
-          this.listTopSliced.set(randomizedTop);
-        } else {
-          const storedTop = this.transferState.get(RANDOM_TOP_KEY, null);
-          this.listTopSliced.set(storedTop ?? shuffleArray(top).slice(0, 5));
-          this.transferState.remove(RANDOM_TOP_KEY);
-        }
-
         this.listTop.set(top.filter((album: HomeAlbum) => !album.decade));
         this.listTopDecade.set(
           top.filter((album: HomeAlbum) => album.decade).sort((a, b) => a.id.localeCompare(b.id))
         );
 
-        this.listTopAlbumsSliced.set(topAlbums.slice(0, 5));
         this.listTopAlbums.set(topAlbums);
+        this.explore.set(data?.explore ?? null);
 
         if (!isPlatformServer(this.platformId)) {
           const path = url ? `/${url}` : '/';

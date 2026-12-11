@@ -79,13 +79,12 @@ const mockThematiqueData = {
     tags: ['annees-80'],
     actualisation: 'rotation',
     affichage: { debut: '', fin: '' },
-    prochain_affichage: 0,
+    artiste: '',
     pictogramme: 'radiocassette',
     ton: 2,
     artistes: ['Kim Carnes', 'Los Lobos'],
     nb_titres: 1,
     remplace: [23],
-    date_creation: 0,
     date_maj: 1795729109,
   },
 } as unknown as Playlist;
@@ -577,7 +576,8 @@ describe('PlaylistComponent', () => {
       'testId',
       'testTitle',
       'testArtist',
-      'testImgBig'
+      'testImgBig',
+      null
     );
     httpMock.verify();
   });
@@ -937,7 +937,7 @@ describe('PlaylistComponent', () => {
       fixture.detectChanges();
     }
 
-    it('should load json/explore/:identifiant and set noindex', () => {
+    it('should load json/explore/:identifiant, open to search engines', () => {
       const loadPlaylistSpy = vi
         .spyOn(component, 'loadPlaylist')
         .mockImplementation(() => undefined);
@@ -951,10 +951,26 @@ describe('PlaylistComponent', () => {
       expect(loadPlaylistSpy).toHaveBeenCalledWith(
         environment.URL_SERVER + 'json/explore/annees-80'
       );
+      expect(metaService.updateTag).not.toHaveBeenCalledWith(
+        expect.objectContaining({ name: 'robots' })
+      );
+    });
+
+    it('should set noindex on an unavailable playlist only, until the next page', () => {
+      loadThematique({ introuvable: true } as Playlist);
+      expect(component.isUnavailable()).toBe(true);
       expect(metaService.updateTag).toHaveBeenCalledWith({ name: 'robots', content: 'noindex' });
 
       fixture.destroy();
       expect(metaService.removeTag).toHaveBeenCalledWith('name="robots"');
+    });
+
+    it('should be described as a MusicPlaylist', () => {
+      loadThematique();
+      expect(component.schemaType()).toBe('MusicPlaylist');
+      expect(
+        fixture.nativeElement.querySelector('#playlist-content')?.getAttribute('itemtype')
+      ).toBe('http://schema.org/MusicPlaylist');
     });
 
     it('should not touch the robots tag of other playlists on destroy', () => {
@@ -988,44 +1004,95 @@ describe('PlaylistComponent', () => {
       expect(titleServiceSpy).toHaveBeenCalledWith('The ’80s - Zeffyr Music');
     });
 
-    it('should show the artists and update lines in the header', () => {
+    it('should show the artists in the header', () => {
       loadThematique();
 
       const element: HTMLElement = fixture.nativeElement;
       expect(
         element.querySelector('[data-testid="playlist-thematique-artistes"]')?.textContent?.trim()
       ).toBe('With Kim Carnes, Los Lobos and more');
-      expect(
-        element.querySelector('[data-testid="playlist-thematique-maj"]')?.textContent
-      ).toContain('Updated on');
     });
 
-    it('should hide the update line when the playlist has no date', () => {
+    it('should not announce other artists beside the artist of the month', () => {
       loadThematique({
         ...mockThematiqueData,
-        playlist_thematique: { ...mockThematiqueData.playlist_thematique!, date_maj: 0 },
+        playlist_thematique: {
+          ...mockThematiqueData.playlist_thematique,
+          artiste: 'Jul',
+          artistes: ['Jul'],
+        },
       });
-
-      expect(component.thematiqueMiseAJour()).toBe('');
+      expect(component.thematiqueArtistes()).toBe('');
+      expect(component.thematiqueCover()).toMatchObject({ title: 'Jul' });
     });
 
-    it('should not offer to follow it until thematic playlists replace the top charts', () => {
+    it('should tell a recent update only', () => {
+      const updated = (daysAgo: number | null): Element | null => {
+        const date_maj = daysAgo === null ? 0 : Math.floor(Date.now() / 1000) - daysAgo * 86400;
+        loadThematique({
+          ...mockThematiqueData,
+          playlist_thematique: { ...mockThematiqueData.playlist_thematique, date_maj },
+        });
+        return fixture.nativeElement.querySelector('[data-testid="playlist-updated"]');
+      };
+
+      expect(updated(2)?.textContent).toContain('Recently updated');
+      expect(updated(8)).toBeNull();
+      expect(updated(null)).toBeNull();
+    });
+
+    it('should let a member follow it, with the fields of its cover', () => {
       TestBed.inject(AuthStore).login(
         { pseudo: 'user', idPerso: '42', mail: 'u@test.com', isAdmin: false },
         { darkModeEnabled: false, language: 'en' }
       );
+      const toggleFollow = vi
+        .spyOn(component['userLibraryService'], 'toggleFollow')
+        .mockReturnValue(of({ success: true, isFollowing: true }));
 
       loadThematique();
-      const labels = Array.from(
+      const follow = Array.from(
         fixture.nativeElement.querySelectorAll(
           '.playlist-actions .btn-action'
         ) as NodeListOf<HTMLElement>
-      ).map(button => button.textContent ?? '');
+      ).find(button => button.textContent?.includes(translocoService.translate('suivre')));
+      follow?.click();
 
-      expect(labels.length).toBeGreaterThan(0);
-      expect(labels.some(label => label.includes(translocoService.translate('suivre')))).toBe(
-        false
+      expect(toggleFollow).toHaveBeenCalledWith(
+        '80608',
+        'The ’80s',
+        '',
+        expect.anything(),
+        expect.objectContaining({ identifiant: 'annees-80', pictogramme: 'radiocassette' })
       );
+    });
+
+    it('should not let a member follow a top, replaced by the playlists of Explore', () => {
+      TestBed.inject(AuthStore).login(
+        { pseudo: 'user', idPerso: '42', mail: 'u@test.com', isAdmin: false },
+        { darkModeEnabled: false, language: 'en' }
+      );
+      const followButtons = () =>
+        Array.from(
+          fixture.nativeElement.querySelectorAll(
+            '.playlist-actions .btn-action'
+          ) as NodeListOf<HTMLElement>
+        ).filter(button => button.textContent?.includes(translocoService.translate('suivre')));
+
+      loadThematique({ ...mockPlaylistData, id_perso: '0' });
+      expect(followButtons()).toHaveLength(0);
+
+      loadThematique({ ...mockPlaylistData, id_perso: '0', id_top: '' });
+      expect(followButtons()).toHaveLength(1);
+    });
+
+    it('should describe itself with its tagline when shared', () => {
+      const updateTag = vi.spyOn(component['metaService'], 'updateTag');
+      loadThematique();
+      expect(updateTag).toHaveBeenCalledWith({
+        property: 'og:description',
+        content: component.description(),
+      });
     });
 
     it('should pass the identifiant to the player', () => {

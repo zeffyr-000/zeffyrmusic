@@ -16,8 +16,7 @@ export const routes: Routes = [
     path: 'top/:id',
     loadComponent: () => import('./playlist/playlist.component').then(m => m.PlaylistComponent),
   },
-  // Thematic playlists (API docs/playlists-thematiques.md): hidden while under construction,
-  // no link from the site, noindex
+  // Thematic playlists (API docs/playlists-thematiques.md)
   {
     path: 'explore',
     loadComponent: () => import('./explore/explore.component').then(m => m.ExploreComponent),

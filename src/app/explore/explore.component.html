@@ -1,31 +1,33 @@
-<div id="content-explore" class="card card-body mt-3 border-0 shadow-none">
-  <header class="mb-3">
-    <h1 class="h3 mb-1">{{ 'explore_rubrique' | transloco }}</h1>
-    <p class="text-body-secondary mb-0">{{ 'playlists_promesse' | transloco }}</p>
+<div class="showcase">
+  <header>
+    <h1 class="showcase-title">
+      @if (data(); as data) {
+        {{ 'home_explorer' | transloco: { count: data.playlists.length } }}
+      } @else {
+        {{ 'explore_rubrique' | transloco }}
+      }
+    </h1>
+    <p class="showcase-intro">{{ 'explore_intro' | transloco }}</p>
   </header>
 
   @if (isLoading()) {
     <app-skeleton-card [count]="6" />
-  } @else if (sections(); as sections) {
-    @if (filterTags().length > 0) {
-      <fieldset class="explore-filters mb-3" [attr.aria-label]="'playlists_filtres' | transloco">
+  } @else if (data(); as data) {
+    @if (genres().length > 0) {
+      <fieldset class="explore-filters" [attr.aria-label]="'playlists_filtres' | transloco">
         <button
           type="button"
-          class="btn btn-sm rounded-pill"
-          [class.btn-primary]="!activeTag()"
-          [class.btn-outline-secondary]="activeTag()"
+          class="explore-filter"
           [attr.aria-pressed]="!activeTag()"
           (click)="selectTag(null)"
         >
           {{ 'playlists_toutes' | transloco }}
         </button>
-        @for (tag of filterTags(); track tag.tag) {
+        @for (tag of genres(); track tag.tag) {
           <button
             type="button"
-            class="btn btn-sm rounded-pill"
+            class="explore-filter"
             data-testid="explore-filter"
-            [class.btn-primary]="activeTag() === tag.tag"
-            [class.btn-outline-secondary]="activeTag() !== tag.tag"
             [attr.aria-pressed]="activeTag() === tag.tag"
             (click)="selectTag(tag.tag)"
           >
@@ -36,45 +38,34 @@
     }
 
     @if (activeTag()) {
-      <output class="d-block mb-3 text-body-secondary">
-        {{ 'playlists_resultats' | transloco: { count: filtered().length } }}
-      </output>
-      @if (filtered().length > 0) {
-        <ng-container
-          [ngTemplateOutlet]="grid"
-          [ngTemplateOutletContext]="{ $implicit: filtered() }"
-        />
-      } @else {
-        <div class="empty-state">
-          <span class="material-icons empty-state-icon" aria-hidden="true">search_off</span>
-          <p class="empty-state-text">{{ 'playlists_aucune' | transloco }}</p>
-        </div>
-      }
+      <section class="showcase-section" data-testid="explore-results">
+        @if (activeLabel(); as label) {
+          <h2 class="showcase-section-title">{{ label }}</h2>
+        }
+        <output class="explore-shelf-text">
+          {{ 'playlists_resultats' | transloco: { count: filtered().length } }}
+        </output>
+        @if (filtered().length > 0) {
+          <app-playlist-row class="explore-results" [playlists]="filtered()" taglines wrap />
+        } @else {
+          <div class="empty-state">
+            <span class="material-icons empty-state-icon" aria-hidden="true">search_off</span>
+            <p class="empty-state-text">{{ 'playlists_aucune' | transloco }}</p>
+          </div>
+        }
+      </section>
     } @else {
-      <ng-container
-        [ngTemplateOutlet]="section"
-        [ngTemplateOutletContext]="{
-          $implicit: sections.deSaison,
-          title: 'playlists_section_saison',
-          id: 'saison',
-        }"
-      />
-      <ng-container
-        [ngTemplateOutlet]="section"
-        [ngTemplateOutletContext]="{
-          $implicit: sections.tops,
-          title: 'playlists_section_tops',
-          id: 'tops',
-        }"
-      />
-      <ng-container
-        [ngTemplateOutlet]="section"
-        [ngTemplateOutletContext]="{
-          $implicit: sections.misesAJour,
-          title: 'playlists_section_mises_a_jour',
-          id: 'mises-a-jour',
-        }"
-      />
+      @for (shelf of shelves(); track shelf.id) {
+        <section
+          class="showcase-section"
+          [attr.aria-labelledby]="'explore-' + shelf.id"
+          [attr.data-testid]="'explore-shelf-' + shelf.id"
+        >
+          <h2 [id]="'explore-' + shelf.id" class="showcase-section-title">{{ shelf.title }}</h2>
+          <p class="explore-shelf-text">{{ shelf.text }}</p>
+          <app-playlist-row [playlists]="shelf.playlists" taglines />
+        </section>
+      }
     }
   } @else {
     <div class="empty-state">
@@ -83,55 +74,3 @@
     </div>
   }
 </div>
-
-<ng-template #section let-items let-title="title" let-id="id">
-  @if (items.length > 0) {
-    <section class="mb-4" [attr.data-testid]="'explore-section-' + id">
-      <h2 class="h4">{{ title | transloco }}</h2>
-      <ng-container [ngTemplateOutlet]="grid" [ngTemplateOutletContext]="{ $implicit: items }" />
-    </section>
-  }
-</ng-template>
-
-<ng-template #grid let-items>
-  <div class="row row-cols-md-3 row-cols-sm-2 row-cols-2 row-cols-xl-5">
-    @for (playlist of items; track playlist.identifiant) {
-      <div class="col mb-2">
-        <a
-          class="card h-100"
-          [routerLink]="['/explore', playlist.identifiant]"
-          data-testid="playlist-thematique-card"
-        >
-          @let card = cover(playlist);
-          <app-playlist-cover
-            class="card-img-top"
-            [title]="card.title"
-            [family]="card.family"
-            [pictogram]="card.pictogram"
-            [tone]="card.tone"
-            [rounded]="false"
-            decorative
-          />
-          <div class="card-body">
-            <ng-container
-              [ngTemplateOutlet]="badgeTpl"
-              [ngTemplateOutletContext]="{ $implicit: playlist }"
-            />
-            <h3 class="card-title">{{ text(playlist.titre) }}</h3>
-          </div>
-          <div class="card-footer">
-            <small class="text-body-secondary">{{ text(playlist.accroche) }}</small>
-          </div>
-        </a>
-      </div>
-    }
-  </div>
-</ng-template>
-
-<ng-template #badgeTpl let-playlist>
-  @if (badge(playlist); as badge) {
-    <span class="badge rounded-pill bg-primary mb-1" data-testid="playlist-badge">{{
-      'playlists_badge_' + badge | transloco
-    }}</span>
-  }
-</ng-template>

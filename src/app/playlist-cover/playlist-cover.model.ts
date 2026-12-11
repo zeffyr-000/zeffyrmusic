@@ -1,8 +1,8 @@
 /** Editorial family of a thematic playlist; drives the cover colours. */
 export type CoverFamily = 'genres' | 'eras' | 'moods' | 'activities' | 'moments' | 'artists';
 
-/** Square for the site and app, share for link previews (og:image), story for Instagram/TikTok. */
-export type CoverFormat = 'square' | 'share' | 'story';
+/** Square for the site and app, share for link previews (og:image). */
+export type CoverFormat = 'square' | 'share';
 
 /** One of the three background tones of a family. */
 export type CoverTone = 0 | 1 | 2;
@@ -41,6 +41,8 @@ export interface CoverFamilyPalette {
 /** Everything the cover needs, as delivered by the API for a thematic playlist. */
 export interface PlaylistCoverData {
   readonly title: string;
+  /** Replaces the family name above the title */
+  readonly label?: string | null;
   readonly family: CoverFamily;
   readonly pictogram?: string | null;
   readonly tone?: CoverTone | null;

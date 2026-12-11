@@ -14,18 +14,39 @@ export interface PlaylistThematique {
   tags: string[];
   actualisation: 'flux' | 'rotation' | 'saisonniere';
   affichage: { debut: string; fin: string };
-  /** Start of the next display window of a seasonal playlist (Unix seconds); 0 when none or ongoing */
-  prochain_affichage: number;
   /** Pictogram key of the cover (PICTOGRAMS in playlist-cover) */
   pictogramme: string;
   /** Cover background, one of the three tones of the family: 0, 1 or 2 */
   ton: number;
+  /** Artist of the month, written on its cover; empty for the other playlists */
+  artiste: string;
   artistes: string[];
   nb_titres: number;
   remplace: number[];
-  /** Unix timestamps in seconds; 0 when unset */
-  date_creation: number;
+  /** Last update, in Unix seconds; 0 when unset */
   date_maj: number;
+}
+
+/** Title, tagline and cover fields of a thematic playlist: what a card shows */
+export type PlaylistThematiqueCard = Pick<
+  PlaylistThematique,
+  'identifiant' | 'famille' | 'titre' | 'accroche' | 'pictogramme' | 'ton' | 'artiste'
+>;
+
+/** Shelf of Explore: a title, a sentence and the identifiants of its playlists, in display order */
+export interface PlaylistShelf {
+  identifiant: string;
+  titre: LocalizedText;
+  texte: LocalizedText;
+  playlists: string[];
+}
+
+/** Thematic playlists of the home page (explore in GET home_init); no playlist appears twice */
+export interface HomeExplore {
+  une: PlaylistThematiqueCard | null;
+  aussi: PlaylistThematiqueCard[];
+  rangee: PlaylistThematiqueCard[];
+  nb_playlists: number;
 }
 
 /** Tag of the returned playlists, with how many of them carry it */
@@ -41,6 +62,6 @@ export interface PlaylistThematiqueTag {
 export interface PlaylistsThematiques {
   playlists: PlaylistThematique[];
   tags: PlaylistThematiqueTag[];
-  /** Identifiants of the « De saison » section for the current period */
-  aussi: string[];
+  /** Shelves of Explore today; each playlist is on one shelf only */
+  rayons: PlaylistShelf[];
 }

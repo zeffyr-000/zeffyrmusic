@@ -9,12 +9,16 @@ import { DefaultImageDirective } from '../directives/default-image.directive';
 import { NgbActiveModal, NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { UserDataStore } from '../store/user-data/user-data.store';
 import { UiStore } from '../store/ui/ui.store';
+import { PlaylistThematiqueCard } from '../models/playlist-thematique.model';
+import { PlaylistCoverComponent } from '../playlist-cover/playlist-cover.component';
+import { PlaylistCoverData } from '../playlist-cover/playlist-cover.model';
+import { thematiqueCover } from '../playlist-cover/playlist-cover.utils';
 
 @Component({
   selector: 'app-my-selection',
   templateUrl: './my-selection.component.html',
   styleUrl: './my-selection.component.scss',
-  imports: [RouterLink, DefaultImageDirective, TranslocoPipe],
+  imports: [RouterLink, DefaultImageDirective, PlaylistCoverComponent, TranslocoPipe],
 })
 export class MySelectionComponent implements OnInit {
   private readonly userLibraryService = inject(UserLibraryService);
@@ -36,6 +40,11 @@ export class MySelectionComponent implements OnInit {
     if (isPlatformBrowser(this.platformId)) {
       this.googleAnalyticsService.pageView('/my-selection', this.titleService.getTitle());
     }
+  }
+
+  /** A playlist of Explore has no image: its cover is drawn */
+  thematicCover(playlist: PlaylistThematiqueCard): PlaylistCoverData {
+    return thematiqueCover(playlist, this.translocoService.getActiveLang());
   }
 
   onConfirmDeleteFollow(

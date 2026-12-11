@@ -28,14 +28,11 @@
     <div class="cover-head">
       <div class="cover-family">
         <span class="cover-signature"></span>
-        <span class="cover-family-label">{{ familyKey() | transloco }}</span>
+        <span class="cover-family-label">{{ label() || (familyKey() | transloco) }}</span>
       </div>
       <p class="cover-title" [class.cover-title-large]="titleSize() === 'large'">{{ title() }}</p>
     </div>
-    @if (format() === 'story') {
-      <span class="cover-cta">{{ 'cover_listen_free' | transloco }}</span>
-    }
-    @if (format() !== 'square') {
+    @if (format() === 'share') {
       <img class="cover-brand" [src]="brandUrl" alt="" />
     }
   </div>

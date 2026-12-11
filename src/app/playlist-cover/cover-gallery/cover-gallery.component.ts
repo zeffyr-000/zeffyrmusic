@@ -13,14 +13,13 @@ import {
 import { PlaylistCoverComponent } from '../playlist-cover.component';
 import { COVER_FAMILY_ORDER, toPlaylistCoverData } from '../playlist-cover.utils';
 
-/** Exported image width per format (share 1200 x 630, story 1080 x 1920). */
+/** Exported image width per format (share 1200 x 630). */
 const EXPORT_WIDTH: Readonly<Record<CoverFormat, number>> = {
   square: 1200,
   share: 1200,
-  story: 1080,
 };
 
-const FORMATS: ReadonlySet<CoverFormat> = new Set<CoverFormat>(['square', 'share', 'story']);
+const FORMATS: ReadonlySet<CoverFormat> = new Set<CoverFormat>(['square', 'share']);
 
 interface GalleryItem {
   readonly id: string;

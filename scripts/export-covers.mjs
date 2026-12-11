@@ -3,19 +3,19 @@
 // so the images are drawn by the same PlaylistCoverComponent as the site.
 //
 // Usage (dev server running, `npm start`):
-//   npm run covers:export -- [--base http://localhost:4200] [--formats square,share,story]
+//   npm run covers:export -- [--base http://localhost:4200] [--formats square,share]
 //                            [--lang fr] [--ids annees-80,disco] [--out dist/covers]
 import { chromium } from '@playwright/test';
 import { mkdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-const SIZES = { square: [1200, 1200], share: [1200, 630], story: [1080, 1920] };
+const SIZES = { square: [1200, 1200], share: [1200, 630] };
 const CONCURRENCY = 4;
 
 function readArgs(argv) {
   const args = {
     base: 'http://localhost:4200',
-    formats: 'square,share,story',
+    formats: 'square,share',
     lang: 'fr',
     out: 'dist/covers',
     ids: '',

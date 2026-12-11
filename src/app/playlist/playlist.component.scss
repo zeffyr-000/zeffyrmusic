@@ -64,7 +64,24 @@
 }
 
 #playlist-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-xs) var(--spacing-md);
   margin-top: var(--spacing-md);
+}
+
+.playlist-updated {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--bs-secondary-color);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+
+  .material-icons {
+    font-size: 1.125rem;
+  }
 }
 
 #playlist-image-wrapper {
@@ -198,7 +215,7 @@
   }
 
   #playlist-info {
-    text-align: center;
+    justify-content: center;
     margin-top: var(--spacing-sm);
     margin-left: 0;
   }

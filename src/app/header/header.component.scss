@@ -4,7 +4,9 @@
 
 @import '../../styling/custom';
 
+// Above the player column
 #header-logo {
+  flex: none;
   width: 25%;
 }
 
@@ -26,20 +28,48 @@
   width: 16.666%;
 }
 
+// Explorer and Albums
+.header-link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: var(--radius-full, 9999px);
+  color: var(--showcase-strong);
+  font-weight: 700;
+  transition: color var(--transition-base);
+
+  &.active {
+    color: var(--showcase-link);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--showcase-link);
+    }
+  }
+}
+
 // Dropdown caret hidden globally in _utilities.scss
 
 #header-top {
+  flex-wrap: nowrap;
   width: 100%;
   height: 50%;
 }
 
+// The links and buttons keep their width on one line, the search takes the rest
 #header-nav {
-  width: 41.66666667%;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  width: auto;
   max-height: 50px;
 }
 
 #header-recherche {
-  width: 33.33333333%;
+  flex: 0 1 33.33333333%;
+  min-width: 0;
+  margin-left: auto;
 }
 
 #header-toggle-big {
@@ -139,7 +169,8 @@
   }
 }
 
-@media (max-width: 767.98px) {
+// Same breakpoint as the burger and the signup CTA (d-lg-none)
+@media (max-width: 991.98px) {
   // Single-row flex layout: burger | logo | signup CTA | search (fills the rest).
   // Avoids the wrapping caused by fixed-% grid columns + an extra item.
   #header-top {

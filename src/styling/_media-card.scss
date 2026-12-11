@@ -1,0 +1,159 @@
+// =============================================================================
+// MEDIA CARDS - Albums, artists and playlists on every page outside the showcase ones
+// Same look and hover as the home page, Explore and /albums: a cover and its text, no box.
+//
+//   <div class="media-grid">            list on phones, grid beyond
+//   <div class="media-grid media-row">  swipeable row on phones, grid beyond
+//     <a class="media-card">
+//       <span class="media-cover"> <img appDefaultImage /> </span>   .media-cover--round: artists
+//       <div class="media-text"> .media-title .media-detail </div>
+// =============================================================================
+
+@use 'showcase' as *;
+
+// Colours shared with the showcase pages
+:root {
+  --showcase-surface: #fff;
+  --showcase-strong: #{$text-strong};
+  --showcase-muted: #6b6b6b;
+  // The brand cyan is too light for text on white (2:1)
+  --showcase-link: #0b5f6e;
+}
+
+body[data-bs-theme='dark'] {
+  --showcase-surface: var(--bs-tertiary-bg);
+  --showcase-strong: var(--bs-emphasis-color);
+  --showcase-muted: var(--bs-secondary-color);
+  --showcase-link: var(--bs-primary);
+}
+
+.media-grid {
+  display: grid;
+}
+
+.media-card {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+}
+
+.media-cover {
+  @include album-cover;
+}
+
+.media-cover--round {
+  border-radius: 50%;
+}
+
+.media-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.media-title {
+  margin: 0;
+  color: var(--showcase-strong);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: inherit;
+  overflow-wrap: break-word;
+  transition: color var(--transition-base);
+}
+
+.media-detail {
+  color: var(--showcase-muted);
+  font-size: 0.8125rem;
+}
+
+@media (hover: hover) {
+  .media-card:hover {
+    .media-cover {
+      @include cover-lift;
+    }
+
+    .media-title {
+      @include title-hover;
+    }
+  }
+}
+
+@media (max-width: 575.98px) {
+  .media-row {
+    display: flex;
+    gap: 12px;
+    // Bleeds over the padding of the card that holds it, with room for the shadows
+    margin: 0 calc(-1 * var(--bs-card-spacer-x, 1rem));
+    padding: 4px var(--bs-card-spacer-x, 1rem) 8px;
+    overflow-x: auto;
+    scroll-padding: 0 var(--bs-card-spacer-x, 1rem);
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+
+    .media-card {
+      flex: none;
+      width: 112px;
+      scroll-snap-align: start;
+    }
+  }
+
+  .media-row .media-card,
+  .media-row .media-text {
+    display: block;
+    padding: 0;
+  }
+
+  .media-row .media-text {
+    margin-top: 8px;
+  }
+}
+
+// Same columns as the home page: three beside the player of a tablet, six on a laptop
+@media (min-width: 576px) {
+  .media-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px 16px;
+  }
+
+  .media-card {
+    display: block;
+    padding: 0;
+  }
+
+  .media-text {
+    margin-top: 8px;
+  }
+}
+
+@media (min-width: 960px) {
+  .media-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+// Artists: the name is centred under the round photo
+.media-cover--round + .media-text {
+  @media (min-width: 576px) {
+    text-align: center;
+  }
+
+  .media-row & {
+    text-align: center;
+  }
+}
+
+// --- Placeholder ---
+
+.media-card--skeleton {
+  .media-cover {
+    aspect-ratio: 1;
+    box-shadow: none;
+  }
+
+  .skeleton-line {
+    margin-top: 4px;
+  }
+}

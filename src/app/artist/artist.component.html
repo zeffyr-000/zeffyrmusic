@@ -122,26 +122,25 @@
           }
         </div>
 
-        <div class="row row-cols-xl-5 row-cols-lg-4 row-cols-md-3 row-cols-sm-2 row-cols-2">
+        <div class="media-grid">
           @for (album of sortedAlbums(); track album.id_playlist) {
-            <div class="col m-0 mt-1 mb-1" itemscope itemtype="http://schema.org/MusicAlbum">
-              <a class="card h-100" [routerLink]="'/playlist/' + album.id_playlist" itemprop="url">
-                <img
-                  [src]="album.img_big"
-                  class="card-img-top"
-                  [alt]="album.titre + ' cover'"
-                  itemprop="image"
-                  appDefaultImage
-                />
-                <div class="card-body">
-                  <h5 class="card-title" itemprop="name" data-testid="album-title">
+            <div itemscope itemtype="http://schema.org/MusicAlbum">
+              <a class="media-card" [routerLink]="'/playlist/' + album.id_playlist" itemprop="url">
+                <span class="media-cover">
+                  <img
+                    [src]="album.img_big"
+                    [alt]="album.titre + ' cover'"
+                    itemprop="image"
+                    appDefaultImage
+                  />
+                </span>
+                <div class="media-text">
+                  <h4 class="media-title" itemprop="name" data-testid="album-title">
                     {{ album.titre }}
-                  </h5>
-                </div>
-                <div class="card-footer">
-                  <small class="text-muted" itemprop="datePublished">{{
+                  </h4>
+                  <span class="media-detail" itemprop="datePublished">{{
                     album.year_release
-                  }}</small>
+                  }}</span>
                 </div>
               </a>
             </div>
@@ -152,29 +151,28 @@
       @if (relatedArtists().length > 0) {
         <div class="card-body related-artists-section">
           <h3>{{ 'related_artists' | transloco }}</h3>
-          <div class="row row-cols-xl-5 row-cols-lg-4 row-cols-md-3 row-cols-sm-2 row-cols-2">
+          <div class="media-grid media-row">
             @for (artist of relatedArtists(); track artist.id_artiste) {
-              <div class="col m-0 mt-1 mb-1">
-                <a
-                  class="card h-100 related-artist-card"
-                  [routerLink]="'/artist/' + artist.id_artiste"
-                  [attr.aria-label]="'view_artist_profile' | transloco: { artist: artist.nom }"
-                >
+              <a
+                class="media-card"
+                [routerLink]="'/artist/' + artist.id_artiste"
+                [attr.aria-label]="'view_artist_profile' | transloco: { artist: artist.nom }"
+              >
+                <span class="media-cover media-cover--round">
                   <img
                     [src]="
                       'https://api.deezer.com/artist/' +
                       artist.id_artiste_deezer +
                       '/image?size=big'
                     "
-                    class="card-img-top"
                     [alt]="artist.nom"
                     appDefaultImage
                   />
-                  <div class="card-body">
-                    <h5 class="card-title">{{ artist.nom }}</h5>
-                  </div>
-                </a>
-              </div>
+                </span>
+                <div class="media-text">
+                  <h4 class="media-title">{{ artist.nom }}</h4>
+                </div>
+              </a>
             }
           </div>
         </div>

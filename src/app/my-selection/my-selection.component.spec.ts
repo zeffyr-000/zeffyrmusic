@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MySelectionComponent } from './my-selection.component';
 import { UserLibraryService } from '../services/user-library.service';
 import { TranslocoService } from '@jsverse/transloco';
+import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { getTranslocoTestingProviders } from '../transloco-testing';
 import { AuthGuard } from '../services/auth-guard.service';
@@ -38,6 +39,7 @@ describe('MySelectionComponent', () => {
       imports: [MySelectionComponent],
       providers: [
         getTranslocoTestingProviders(),
+        provideRouter([]),
         { provide: UserLibraryService, useValue: userLibraryServiceMock },
         { provide: AuthGuard, useValue: authGuardMock },
         { provide: NgbModal, useValue: modalServiceMock },
@@ -67,6 +69,36 @@ describe('MySelectionComponent', () => {
     expect(component['titleService'].getTitle()).toBe('My lightbox - Zeffyr Music');
   });
 
+  it('should draw the cover of a playlist of Explore and link to its page', () => {
+    userDataStore.setFollows([
+      {
+        id_playlist: '80608',
+        titre: 'Années 80',
+        thematique: {
+          identifiant: 'annees-80',
+          famille: 'epoques',
+          titre: { fr: 'Années 80', en: 'The ’80s' },
+          accroche: { fr: '', en: '' },
+          pictogramme: 'radiocassette',
+          ton: 2,
+          artiste: '',
+        },
+      },
+      { id_playlist: '2', titre: 'Album', artiste: 'Artiste', url_image: 'b.jpg' },
+    ]);
+    fixture.detectChanges();
+
+    const cards: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('.media-card'));
+    expect(cards.map(card => card.getAttribute('href'))).toEqual([
+      '/explore/annees-80',
+      '/playlist/2',
+    ]);
+    expect(cards.map(card => card.querySelector('app-playlist-cover') !== null)).toEqual([
+      true,
+      false,
+    ]);
+  });
+
   it('should track pageView on init', () => {
     expect(googleAnalyticsServiceMock.pageView).toHaveBeenCalledWith(
       '/my-selection',
@@ -76,7 +108,7 @@ describe('MySelectionComponent', () => {
 
   it('should get follows from userDataStore', () => {
     const followItems = [
-      { id_playlist: '1', titre: 'Test Follow Item', artiste: '', url_image: '', id_top: '' },
+      { id_playlist: '1', titre: 'Test Follow Item', artiste: '', url_image: '' },
     ];
     userDataStore.setFollows(followItems);
     expect(component.userDataStore.follows()).toEqual(followItems);
@@ -123,8 +155,8 @@ describe('MySelectionComponent', () => {
 
   it('should handle multiple follow items', () => {
     const followItems = [
-      { id_playlist: '1', titre: 'Test Follow Item 1', artiste: '', url_image: '', id_top: '' },
-      { id_playlist: '2', titre: 'Test Follow Item 2', artiste: '', url_image: '', id_top: '' },
+      { id_playlist: '1', titre: 'Test Follow Item 1', artiste: '', url_image: '' },
+      { id_playlist: '2', titre: 'Test Follow Item 2', artiste: '', url_image: '' },
     ];
     userDataStore.setFollows(followItems);
     expect(component.userDataStore.follows()).toEqual(followItems);

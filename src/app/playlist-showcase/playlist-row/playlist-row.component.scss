@@ -1,0 +1,116 @@
+// =============================================================================
+// PLAYLIST ROW - Titled covers of the home page and Explore
+// Tokens and container: the host of the page (styling/_showcase.scss)
+// =============================================================================
+
+@use '../../../styling/showcase' as *;
+
+:host {
+  display: block;
+}
+
+.row-covers {
+  display: flex;
+  gap: 10px;
+  // The row bleeds over the 12 px padding of the page
+  margin: 0 -12px;
+  // Room for the shadows, which overflow-x would clip
+  padding: 4px 12px 8px;
+  overflow-x: auto;
+  scroll-padding: 0 12px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.row-item {
+  display: block;
+  flex: none;
+  width: 132px;
+  scroll-snap-align: start;
+}
+
+.row-taglines .row-item {
+  width: 148px;
+}
+
+.row-cover {
+  display: block;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+
+  @include cover-arrow;
+  @include cover-transition;
+}
+
+.row-badge,
+.row-tagline {
+  margin: 8px 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.row-badge {
+  color: var(--showcase-link);
+  font-weight: 700;
+
+  &::first-letter {
+    text-transform: uppercase;
+  }
+
+  + .row-tagline {
+    margin-top: 2px;
+  }
+}
+
+.row-tagline {
+  color: var(--showcase-muted);
+}
+
+.row-wrap {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 12px;
+  margin: 0;
+  padding: 4px 0 0;
+  overflow: visible;
+
+  .row-item {
+    width: auto;
+  }
+}
+
+@media (hover: hover) {
+  .row-item:hover .row-cover {
+    @include cover-lift;
+  }
+}
+
+@container (min-width: 560px) {
+  .row-covers {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin: 12px 0 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .row-taglines {
+    row-gap: 20px;
+  }
+
+  .row-item,
+  .row-taglines .row-item {
+    width: auto;
+  }
+
+  .row-cover {
+    border-radius: 10px;
+  }
+}
+
+@container (min-width: 720px) {
+  .row-covers {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}

@@ -3,9 +3,7 @@
     id="playlist-content"
     class="card panel-profile border-0 h-auto mt-2"
     itemscope
-    [attr.itemtype]="
-      !idTopCharts() ? 'http://schema.org/MusicAlbum' : 'http://schema.org/MusicGroup'
-    "
+    [attr.itemtype]="'http://schema.org/' + schemaType()"
   >
     @if (!isPrivate() && !isUnavailable() && (!isLikePage() || playlist().length > 0)) {
       <div id="playlist-header" class="card-header clearfix border-0">
@@ -20,6 +18,7 @@
             <div id="playlist-image-wrapper" class="col col-4 p-0" data-testid="playlist-cover">
               <app-playlist-cover
                 [title]="cover.title"
+                [label]="cover.label"
                 [family]="cover.family"
                 [pictogram]="cover.pictogram"
                 [tone]="cover.tone"
@@ -97,11 +96,6 @@
                 {{ 'playlists_avec' | transloco: { artistes: thematiqueArtistes() } }}
               </p>
             }
-            @if (thematiqueMiseAJour()) {
-              <p class="small text-body-secondary" data-testid="playlist-thematique-maj">
-                {{ 'playlists_mise_a_jour_le' | transloco: { date: thematiqueMiseAJour() } }}
-              </p>
-            }
 
             <div class="playlist-actions">
               @if (idPlaylist() !== currentIdPlaylistPlaying() || !playerStore.showPauseIcon()) {
@@ -120,12 +114,12 @@
                   {{ 'pause' | transloco }}
                 </button>
               }
-              <!-- Thematic playlists cannot be followed until they replace the top charts -->
+              <!-- Tops can no longer be followed: their Explore playlists replace them -->
               @if (
                 authStore.isAuthenticated() &&
                 idPersoOwner() !== authStore.idPerso() &&
                 idPlaylist() !== '' &&
-                !thematique()
+                !idTopCharts()
               ) {
                 <button
                   type="button"
@@ -207,13 +201,19 @@
             </div>
 
             <div class="row m-t">
-              <div id="playlist-info" class="col-md-6">
+              <div id="playlist-info" class="col-12">
                 <span class="badge rounded-pill bg-primary-subtle text-body-secondary">
                   <strong class="text-primary">{{ playlist().length }}</strong>
                   {{ 'track_count_label' | transloco: { count: playlist().length } }}
                   <span class="mx-1">•</span>
                   {{ sumDurationPlaylist() }}
                 </span>
+                @if (isRecentlyUpdated()) {
+                  <span class="playlist-updated" data-testid="playlist-updated">
+                    <span class="material-icons" aria-hidden="true">update</span>
+                    {{ 'playlists_badge_mise_a_jour' | transloco }}
+                  </span>
+                }
               </div>
             </div>
           </div>

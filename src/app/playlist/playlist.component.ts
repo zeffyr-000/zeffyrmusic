@@ -26,6 +26,7 @@ import { APP_BASE_HREF, isPlatformBrowser } from '@angular/common';
 import { DefaultImageDirective } from '../directives/default-image.directive';
 import { PlaylistCoverComponent } from '../playlist-cover/playlist-cover.component';
 import { coverShareUrl, thematiqueCover } from '../playlist-cover/playlist-cover.utils';
+import { isRecent } from '../playlist-showcase/playlist-showcase.utils';
 import { SkeletonPlaylistComponent } from '../directives/skeleton-playlist/skeleton-playlist.component';
 import { ShareButtons } from 'ngx-sharebuttons/buttons';
 import { LazyLoadImageDirective } from '../directives/lazy-load-image.directive';
@@ -124,6 +125,12 @@ export class PlaylistComponent {
   readonly isLikePage = signal(false);
   /** Catalogue entry when the page is a thematic playlist (/explore/:identifiant) */
   readonly thematique = signal<PlaylistThematique | null>(null);
+  readonly schemaType = computed(() => {
+    if (this.idTopCharts()) {
+      return 'MusicGroup';
+    }
+    return this.thematique() ? 'MusicPlaylist' : 'MusicAlbum';
+  });
   isBrowser: boolean;
   private hasRobotsTag = false;
 
@@ -207,14 +214,14 @@ export class PlaylistComponent {
     return thematique ? thematiqueCover(thematique, this.translocoService.getActiveLang()) : null;
   });
 
-  /** Artists of the "With X, Y, Z and more" line */
-  readonly thematiqueArtistes = computed(() => this.thematique()?.artistes.join(', ') ?? '');
-
-  /** Date of the "Updated on" line */
-  readonly thematiqueMiseAJour = computed(() => {
-    const dateMaj = this.thematique()?.date_maj ?? 0;
-    return dateMaj > 0 ? this.formatDate(dateMaj, { dateStyle: 'long' }) : '';
+  /** Artists of the "With X, Y, Z and more" line; empty for the artist of the month, alone on the playlist */
+  readonly thematiqueArtistes = computed(() => {
+    const thematique = this.thematique();
+    return thematique && !thematique.artiste ? thematique.artistes.join(', ') : '';
   });
+
+  /** Only a recent update is worth telling: an older date would make the playlist look stale */
+  readonly isRecentlyUpdated = computed(() => isRecent(this.thematique()?.date_maj ?? 0));
 
   readonly canRenameTrack = computed(() => this.isOwner() || this.authStore.isAdmin());
 
@@ -246,11 +253,7 @@ export class PlaylistComponent {
   constructor() {
     this.isBrowser = isPlatformBrowser(this.platformId);
 
-    inject(DestroyRef).onDestroy(() => {
-      if (this.hasRobotsTag) {
-        this.metaService.removeTag('name="robots"');
-      }
-    });
+    inject(DestroyRef).onDestroy(() => this.clearNoIndex());
 
     this.activatedRoute.params.pipe(takeUntilDestroyed()).subscribe(() => {
       this.isLoading.set(true);
@@ -347,6 +350,7 @@ export class PlaylistComponent {
   }
 
   initLoad() {
+    this.clearNoIndex();
     if (this.activatedRoute.snapshot.url[0].path === 'like') {
       // Skip loading likes on server — requires auth context
       if (!this.isBrowser) {
@@ -365,7 +369,6 @@ export class PlaylistComponent {
         url = environment.URL_SERVER + 'json/top/' + id;
       } else if (identifiant !== null) {
         url = environment.URL_SERVER + 'json/explore/' + identifiant;
-        this.setNoIndex();
       } else {
         url = '';
       }
@@ -444,6 +447,7 @@ export class PlaylistComponent {
 
         if (data.introuvable) {
           this.showUnavailable();
+          this.setNoIndex();
         } else if (data.est_prive === undefined) {
           this.updatePlaylistState(data);
           this.updateSeoMetadata(data);
@@ -548,6 +552,7 @@ export class PlaylistComponent {
         titre: data.titre || data.title,
         artiste: data.artiste,
         url_image: data.img_big,
+        thematique: data.playlist_thematique ?? null,
       });
     }
   }
@@ -585,6 +590,9 @@ export class PlaylistComponent {
 
   /** Generates OpenGraph description based on playlist type */
   private getOgDescription(data: Playlist): string {
+    if (data.playlist_thematique) {
+      return this.localized(data.playlist_thematique.accroche);
+    }
     if (data.artiste !== undefined && data.titre !== undefined) {
       return (
         this.translocoService.translate('description_partage', {
@@ -639,10 +647,17 @@ export class PlaylistComponent {
     return data.id_top ? `top/${data.id_top}` : `playlist/${this.idPlaylist()}`;
   }
 
-  /** Thematic playlists are hidden while under construction */
+  /** A thematic playlist that is not available answers 200: keep it out of search engines */
   private setNoIndex(): void {
     this.metaService.updateTag({ name: 'robots', content: 'noindex' });
     this.hasRobotsTag = true;
+  }
+
+  private clearNoIndex(): void {
+    if (this.hasRobotsTag) {
+      this.metaService.removeTag('name="robots"');
+      this.hasRobotsTag = false;
+    }
   }
 
   /** Text in the active language */
@@ -670,7 +685,13 @@ export class PlaylistComponent {
     const id = this.idPlaylist();
     if (id) {
       this.userLibraryService
-        .toggleFollow(id, this.titre(), this.artist() ?? '', this.imgBig())
+        .toggleFollow(
+          id,
+          this.titre() || this.title(),
+          this.artist() ?? '',
+          this.imgBig(),
+          this.thematique()
+        )
         .subscribe();
     }
   }

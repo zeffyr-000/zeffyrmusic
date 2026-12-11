@@ -1,0 +1,24 @@
+<div class="row-covers" [class.row-wrap]="wrap()" [class.row-taglines]="taglines()">
+  @for (playlist of cards(); track playlist.id) {
+    <a class="row-item" data-testid="playlist-card" [routerLink]="['/explore', playlist.id]">
+      <span class="row-cover">
+        <app-playlist-cover
+          [title]="playlist.cover.title"
+          [label]="playlist.cover.label"
+          [family]="playlist.cover.family"
+          [pictogram]="playlist.cover.pictogram"
+          [tone]="playlist.cover.tone"
+          decorative
+        />
+      </span>
+      <!-- The cover already shows the title -->
+      <h3 class="visually-hidden">{{ playlist.title }}</h3>
+      @if (playlist.badge) {
+        <p class="row-badge" data-testid="playlist-badge">{{ playlist.badge | transloco }}</p>
+      }
+      @if (taglines()) {
+        <p class="row-tagline">{{ playlist.tagline }}</p>
+      }
+    </a>
+  }
+</div>

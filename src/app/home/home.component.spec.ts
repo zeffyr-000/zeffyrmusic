@@ -4,14 +4,11 @@ import { Meta, Title } from '@angular/platform-browser';
 import { TranslocoService } from '@jsverse/transloco';
 import { GoogleAnalyticsService } from 'ngx-google-analytics';
 import { of, throwError } from 'rxjs';
-import { HomeAlbum } from '../models/album.model';
+import { HomeAlbum, HomeInit } from '../models/album.model';
 import { HomeComponent } from './home.component';
-import { NO_ERRORS_SCHEMA, PLATFORM_ID, StateKey, makeStateKey } from '@angular/core';
+import { NO_ERRORS_SCHEMA, PLATFORM_ID } from '@angular/core';
 import { getTranslocoTestingProviders } from '../transloco-testing';
 import { provideHttpTesting } from '../testing/http-testing';
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const HOME_DATA_KEY = makeStateKey<any>('randomTop');
 
 describe('HomeComponent', () => {
   function runCommonTests() {
@@ -47,6 +44,20 @@ describe('HomeComponent', () => {
       component.ngOnInit();
       expect(component['listTopAlbums']()).toEqual(data.top_albums);
       expect(component['listTop']()).toEqual(data.top);
+    });
+
+    it('should give the home page its thematic playlists and the first six albums', () => {
+      const album = (id: string): HomeAlbum => ({ id, titre: id, description: '', url_image: '' });
+      const explore = { une: null, aussi: [], rangee: [], nb_playlists: 75 };
+      const data: HomeInit = {
+        top: [],
+        top_albums: ['1', '2', '3', '4', '5', '6', '7'].map(album),
+        explore,
+      };
+      vi.spyOn(component['initService'], 'getHomeInit').mockReturnValue(of(data));
+      component.ngOnInit();
+      expect(component.explore()).toEqual(explore);
+      expect(component.homeAlbums().map(a => a.id)).toEqual(['1', '2', '3', '4', '5', '6']);
     });
 
     it('should set isLoading to false after http request error', () => {
@@ -180,45 +191,6 @@ describe('HomeComponent', () => {
       );
       expect(googleAnalyticsService.pageView).toHaveBeenCalledWith('/', 'Test Title');
     });
-
-    it('should use data from TransferState if available in browser', () => {
-      const mockHomeData = {
-        top: [
-          {
-            id: '3',
-            titre: 'TransferState Album',
-            description: 'From TransferState',
-            url_image: '',
-          },
-        ],
-        top_albums: [] as HomeAlbum[],
-      };
-
-      vi.spyOn(component['transferState'], 'get').mockImplementation(
-        <T>(key: StateKey<T>, defaultValue: T) => {
-          if (key === HOME_DATA_KEY) {
-            return mockHomeData as unknown as T;
-          }
-          return defaultValue;
-        }
-      );
-
-      vi.spyOn(component['transferState'], 'remove');
-
-      const initServiceSpy = vi
-        .spyOn(component['initService'], 'getHomeInit')
-        .mockReturnValue(of(mockHomeData));
-
-      component.ngOnInit();
-
-      expect(component['transferState'].get).toHaveBeenCalled();
-
-      expect(component['listTop']()).toHaveLength(1);
-      expect(component['listTop']()[0].titre).toBe('TransferState Album');
-
-      expect(initServiceSpy).toHaveBeenCalled();
-      expect(component['transferState'].remove).toHaveBeenCalledWith(HOME_DATA_KEY);
-    });
   });
 
   describe('Server rendering', () => {
@@ -279,32 +251,6 @@ describe('HomeComponent', () => {
       expect(googleAnalyticsService.pageView).not.toHaveBeenCalled();
     });
 
-    it('should store data in TransferState when on server', () => {
-      const mockHomeData = {
-        top: [{ id: '1', titre: 'Server Data', description: 'For TransferState', url_image: '' }],
-        top_albums: [] as HomeAlbum[],
-      };
-
-      vi.spyOn(component['initService'], 'getHomeInit').mockReturnValue(of(mockHomeData));
-
-      const transferStateSpy = vi.spyOn(component['transferState'], 'set');
-
-      component.ngOnInit();
-
-      expect(transferStateSpy).toHaveBeenCalled();
-
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const REAL_KEY = makeStateKey<any>('randomTop');
-
-      expect(transferStateSpy.mock.calls[transferStateSpy.mock.calls.length - 1][0]).toEqual(
-        REAL_KEY
-      );
-
-      expect(transferStateSpy.mock.calls[transferStateSpy.mock.calls.length - 1][1]).toEqual(
-        mockHomeData.top
-      );
-    });
-
     it('should render empty lists instead of throwing when the API body is malformed', () => {
       vi.spyOn(component['initService'], 'getHomeInit').mockReturnValue(
         of({} as { top: HomeAlbum[]; top_albums: HomeAlbum[] })
@@ -313,7 +259,8 @@ describe('HomeComponent', () => {
       expect(() => component.ngOnInit()).not.toThrow();
 
       expect(component.isLoading()).toBe(false);
-      expect(component.listTopSliced()).toEqual([]);
+      expect(component.homeAlbums()).toEqual([]);
+      expect(component.explore()).toBeNull();
       expect(component.listTop()).toEqual([]);
       expect(component.listTopDecade()).toEqual([]);
       expect(component.listTopAlbums()).toEqual([]);

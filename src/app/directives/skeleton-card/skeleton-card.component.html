@@ -1,16 +1,11 @@
-<div class="row row-cols-2 row-cols-sm-2 row-cols-md-3 row-cols-xl-6" aria-busy="true">
+<div class="media-grid" aria-busy="true">
   <output class="visually-hidden">Loading...</output>
   @for (_ of items; track $index) {
-    <div class="col mb-2">
-      <div class="card h-100">
-        <div class="skeleton-card-img skeleton-pulse"></div>
-        <div class="card-body">
-          <div class="skeleton-line skeleton-line--title skeleton-pulse"></div>
-          <div class="skeleton-line skeleton-line--subtitle skeleton-pulse"></div>
-        </div>
-        <div class="card-footer">
-          <div class="skeleton-line skeleton-line--small skeleton-pulse"></div>
-        </div>
+    <div class="media-card media-card--skeleton">
+      <div class="media-cover skeleton-pulse"></div>
+      <div class="media-text">
+        <div class="skeleton-line skeleton-line--title skeleton-pulse"></div>
+        <div class="skeleton-line skeleton-line--small skeleton-pulse"></div>
       </div>
     </div>
   }

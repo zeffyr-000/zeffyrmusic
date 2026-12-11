@@ -579,13 +579,6 @@
   width: 40%;
 }
 
-// Shared card image placeholder (1:1 aspect ratio)
-.skeleton-card-img {
-  width: 100%;
-  aspect-ratio: 1;
-  border-radius: var(--radius-lg, 8px) var(--radius-lg, 8px) 0 0;
-}
-
 // =============================================================================
 // ADMIN BAR - Dark indicator bar for admin pages
 // =============================================================================
@@ -916,26 +909,6 @@
   }
 }
 
-a.card,
-.card-hover {
-  text-decoration: none;
-  color: inherit;
-  cursor: pointer;
-
-  @media (hover: hover) {
-    &:hover,
-    &:focus-within {
-      box-shadow: var(--shadow-card-hover);
-      border-color: rgba(var(--bs-primary-rgb), 0.3);
-    }
-  }
-
-  &:focus-visible {
-    outline: 2px solid rgb(var(--bs-primary-rgb));
-    outline-offset: 2px;
-  }
-}
-
 // Card header (clean background)
 .card-header {
   background-color: transparent;
@@ -1018,91 +991,15 @@ a.card,
   color: rgb(var(--bs-success-rgb));
 }
 
-// Card image (responsive with aspect ratio)
-.card-img-top {
-  min-height: 13.3vw;
-  object-fit: cover;
-  transition: transform var(--transition-slow);
-
-  // Subtle zoom effect on hover (contained within card overflow:hidden)
-  a.card:hover &,
-  a.card:focus-within &,
-  .card-hover:hover & {
-    transform: scale(1.03);
-  }
-}
-
 // Respect user preference for reduced motion
 @media (prefers-reduced-motion: reduce) {
   .card,
-  a.card,
-  .card-hover,
-  .card-img-top,
-  .card-see-all,
   .btn-action {
     transition: none;
   }
 
-  .card-img-top,
   .btn-action {
     transform: none !important;
-  }
-}
-
-// Card title styling
-.card-title {
-  font-weight: 600;
-  font-size: var(--text-base);
-  margin-bottom: var(--spacing-xs);
-  color: var(--bs-body-color);
-  line-height: 1.3;
-}
-
-// Card text (description)
-.card-text {
-  color: var(--bs-secondary-color);
-  font-size: var(--text-sm);
-  line-height: 1.5;
-}
-
-// Card footer (seamless with body)
-.card-footer {
-  background-color: transparent;
-  border-top: none;
-  padding: 0 var(--spacing-md) var(--spacing-md);
-
-  small {
-    color: var(--bs-secondary-color);
-    font-size: var(--text-xs);
-    line-height: 1.4;
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-}
-
-// "See all" card style
-.card-see-all {
-  border: 1px solid var(--bs-border-color);
-  background: transparent;
-  transition: all var(--transition-base);
-
-  &:hover {
-    border-color: rgb(var(--bs-primary-rgb));
-    background: rgba(var(--bs-primary-rgb), 0.02);
-
-    .material-icons,
-    span {
-      color: rgb(var(--bs-primary-rgb));
-    }
-  }
-
-  .material-icons {
-    font-size: var(--icon-size-xl);
-    margin-bottom: var(--spacing-sm);
-    transition: color var(--transition-base);
   }
 }
 
