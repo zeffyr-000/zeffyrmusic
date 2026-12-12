@@ -10,6 +10,7 @@ import { NgbActiveModal, NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { UserDataStore } from '../store/user-data/user-data.store';
 import { UiStore } from '../store/ui/ui.store';
 import { PlaylistThematiqueCard } from '../models/playlist-thematique.model';
+import { FollowItem } from '../models/follow.model';
 import { PlaylistCoverComponent } from '../playlist-cover/playlist-cover.component';
 import { PlaylistCoverData } from '../playlist-cover/playlist-cover.model';
 import { thematiqueCover } from '../playlist-cover/playlist-cover.utils';
@@ -45,6 +46,16 @@ export class MySelectionComponent implements OnInit {
   /** A playlist of Explore has no image: its cover is drawn */
   thematicCover(playlist: PlaylistThematiqueCard): PlaylistCoverData {
     return thematiqueCover(playlist, this.translocoService.getActiveLang());
+  }
+
+  /** Name of a playlist of Explore as the API serves it, in the active language (« Remonter le temps : 2003 ») */
+  followTitle(follow: FollowItem): string {
+    if (!follow.thematique) {
+      return follow.titre;
+    }
+    return this.translocoService.getActiveLang() === 'en'
+      ? follow.thematique.titre.en
+      : follow.thematique.titre.fr;
   }
 
   onConfirmDeleteFollow(
