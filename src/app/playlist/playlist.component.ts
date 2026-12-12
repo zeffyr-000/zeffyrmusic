@@ -411,14 +411,16 @@ export class PlaylistComponent {
     let title: string;
 
     if (data.playlist_thematique) {
-      const { titre, date_maj } = data.playlist_thematique;
-      title =
-        date_maj > 0
-          ? this.translocoService.translate('title_playlist_thematique', {
-              title: this.localized(titre),
-              month: this.formatDate(date_maj, { month: 'long', year: 'numeric' }),
-            })
-          : this.localized(titre) + ' - Zeffyr Music';
+      // No date: next to the name, a month read as the subject of the playlist ("The ’80s – December 2026")
+      const { titre, artiste } = data.playlist_thematique;
+      title = artiste
+        ? this.translocoService.translate('title_playlist_thematique_artiste', {
+            title: this.localized(titre),
+            artist: artiste,
+          })
+        : this.translocoService.translate('title_playlist_thematique', {
+            title: this.localized(titre),
+          });
     } else if (data.id_top !== undefined) {
       if (data.decade) {
         title = this.translocoService.translate('title_top_decade', { title: data.title });
@@ -663,12 +665,6 @@ export class PlaylistComponent {
   /** Text in the active language */
   private localized(value: LocalizedText): string {
     return this.translocoService.getActiveLang() === 'en' ? value.en : value.fr;
-  }
-
-  private formatDate(timestamp: number, options: Intl.DateTimeFormatOptions): string {
-    return new Intl.DateTimeFormat(this.translocoService.getActiveLang(), options).format(
-      new Date(timestamp * 1000)
-    );
   }
 
   /** Tracks page view in Google Analytics */

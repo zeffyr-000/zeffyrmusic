@@ -42,7 +42,7 @@
             }
           </span>
           <div class="media-text">
-            <p class="media-title">{{ playlist.titre }}</p>
+            <p class="media-title">{{ followTitle(playlist) }}</p>
             @if (playlist.artiste !== '') {
               <span class="media-detail">{{ playlist.artiste }}</span>
             }
@@ -54,7 +54,7 @@
           (click)="
             onConfirmDeleteFollow(
               playlist.id_playlist,
-              playlist.titre,
+              followTitle(playlist),
               playlist.artiste ?? '',
               contentModalConfirmDelete
             )

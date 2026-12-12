@@ -1,5 +1,6 @@
 // =============================================================================
-// TOP ALBUMS PAGE - The ranking: a list on phones, a grid of covers beyond
+// TOP ALBUMS PAGE - The ranking: a grid of covers, two columns on phones
+// (a numbered list read as a list of tracks: users feedback of 12/12/2026)
 // Mobile first. Tokens, container and shared classes: styling/_showcase.scss
 // =============================================================================
 
@@ -9,6 +10,8 @@
 
 .albums {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 12px;
   margin: 12px 0 0;
   padding: 0;
   list-style: none;
@@ -16,21 +19,22 @@
 
 .album {
   display: grid;
-  grid-template-columns: 1.5rem 56px minmax(0, 1fr);
-  grid-template-areas: 'rank cover text';
-  align-items: center;
-  gap: 12px;
-  padding: 6px 0;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'cover cover'
+    'rank text';
+  align-items: start;
+  gap: 8px;
 }
 
 .album-rank {
   grid-area: rank;
+  min-width: 1ch;
   color: var(--showcase-muted);
   font-size: 0.9375rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   line-height: 1.35;
-  text-align: center;
 }
 
 .album-cover {
@@ -77,21 +81,6 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 24px 16px;
     margin-top: 20px;
-  }
-
-  .album {
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-areas:
-      'cover cover'
-      'rank text';
-    align-items: start;
-    gap: 8px;
-    padding: 0;
-  }
-
-  .album-rank {
-    min-width: 1ch;
-    text-align: left;
   }
 }
 
