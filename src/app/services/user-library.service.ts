@@ -4,6 +4,7 @@ import { Observable, tap, catchError, of, map } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { UserPlaylist } from '../models/playlist.model';
 import { FollowItem } from '../models/follow.model';
+import { PlaylistThematiqueCard } from '../models/playlist-thematique.model';
 import { UserVideo } from '../models/video.model';
 import { Artist } from '../models/artist.model';
 import { UserDataStore } from '../store/user-data/user-data.store';
@@ -85,7 +86,8 @@ export class UserLibraryService {
     idPlaylist: string,
     title = '',
     artist = '',
-    urlImage = ''
+    urlImage = '',
+    thematique: PlaylistThematiqueCard | null = null
   ): Observable<{ success: boolean; isFollowing: boolean }> {
     return this.http
       .get<{
@@ -101,6 +103,7 @@ export class UserLibraryService {
                 titre: title,
                 artiste: artist,
                 url_image: urlImage,
+                thematique,
               });
             } else {
               this.userDataStore.removeFollow(idPlaylist);

@@ -35,31 +35,29 @@
     </div>
 
     @if (isLoading1()) {
-      <app-skeleton-card [count]="4" />
+      <app-skeleton-card [count]="6" />
     } @else if (listArtists()?.length === 0) {
       <div class="empty-state">
         <span class="material-icons" aria-hidden="true">search_off</span>
         <p>{{ 'no_artist_found' | transloco }}</p>
       </div>
     } @else {
-      <div class="row row-cols-xl-5 row-cols-lg-4 row-cols-md-3 row-cols-sm-2 row-cols-2">
+      <div class="media-grid media-row">
         @for (artist of listArtists() | slice: 0 : limitArtist(); track artist.id_artiste) {
-          <div class="col mb-3">
-            <a class="card artist-card h-100" routerLink="/artist/{{ artist.id_artiste }}">
+          <a class="media-card" routerLink="/artist/{{ artist.id_artiste }}">
+            <span class="media-cover media-cover--round">
               <img
                 [src]="
                   'https://api.deezer.com/artist/' + artist.id_artiste_deezer + '/image?size=big'
                 "
-                class="card-img-top"
                 [alt]="artist.artiste"
                 appDefaultImage
               />
-              <div class="card-body">
-                <h5 class="card-title">{{ artist.artiste }}</h5>
-                <span class="card-subtitle">{{ 'artiste' | transloco }}</span>
-              </div>
-            </a>
-          </div>
+            </span>
+            <div class="media-text">
+              <h3 class="media-title">{{ artist.artiste }}</h3>
+            </div>
+          </a>
         }
       </div>
     }
@@ -83,34 +81,27 @@
     </div>
 
     @if (isLoading1()) {
-      <app-skeleton-card [count]="4" />
+      <app-skeleton-card [count]="6" />
     } @else if (listAlbums()?.length === 0) {
       <div class="empty-state">
         <span class="material-icons" aria-hidden="true">search_off</span>
         <p>{{ 'no_album_found' | transloco }}</p>
       </div>
     } @else {
-      <div class="row row-cols-xl-5 row-cols-lg-4 row-cols-md-3 row-cols-sm-2 row-cols-2">
+      <div class="media-grid">
         @for (album of listAlbums() | slice: 0 : limitAlbum(); track album.id_playlist) {
-          <div class="col mb-3">
-            <a class="card album-card h-100" routerLink="/playlist/{{ album.id_playlist }}">
-              <img
-                [src]="album.url_image"
-                class="card-img-top"
-                [alt]="album.titre"
-                appDefaultImage
-              />
-              <div class="card-body">
-                <h5 class="card-title">{{ album.titre }}</h5>
-                @if (album.artiste) {
-                  <span class="card-subtitle">{{ album.artiste }}</span>
-                }
-              </div>
-              <div class="card-footer">
-                <small class="text-muted">{{ album.year_release }}</small>
-              </div>
-            </a>
-          </div>
+          <a class="media-card" routerLink="/playlist/{{ album.id_playlist }}">
+            <span class="media-cover">
+              <img [src]="album.url_image" [alt]="album.titre" appDefaultImage />
+            </span>
+            <div class="media-text">
+              <h3 class="media-title">{{ album.titre }}</h3>
+              @if (album.artiste) {
+                <span class="media-detail">{{ album.artiste }}</span>
+              }
+              <span class="media-detail">{{ album.year_release }}</span>
+            </div>
+          </a>
         }
       </div>
     }

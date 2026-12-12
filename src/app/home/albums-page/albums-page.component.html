@@ -1,0 +1,46 @@
+<div class="showcase">
+  <header>
+    <h1 class="showcase-title">{{ 'albums_titre' | transloco }}</h1>
+    <p class="showcase-intro">{{ 'albums_intro' | transloco }}</p>
+  </header>
+
+  @if (isLoading()) {
+    <app-skeleton-card [count]="6" />
+  } @else if (albums().length > 0) {
+    <ol class="albums" itemscope itemtype="https://schema.org/ItemList">
+      @for (album of albums(); track album.id_playlist ?? $index; let i = $index) {
+        <li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+          <a
+            class="album"
+            itemprop="url"
+            data-testid="top-album"
+            [routerLink]="['/playlist', album.id_playlist ?? album.id]"
+          >
+            <span class="album-rank" itemprop="position">{{ i + 1 }}</span>
+            <span class="album-cover">
+              <img
+                itemprop="image"
+                alt=""
+                [src]="album.url_image"
+                [attr.fetchpriority]="i === 0 ? 'high' : null"
+                [attr.loading]="i < eagerImages ? null : 'lazy'"
+                appDefaultImage
+              />
+            </span>
+            <span class="album-text">
+              <span class="album-title" itemprop="name">{{ album.titre }}</span>
+              @if (album.artiste) {
+                <span class="album-artist">{{ album.artiste }}</span>
+              }
+            </span>
+          </a>
+        </li>
+      }
+    </ol>
+  } @else {
+    <div class="empty-state">
+      <span class="material-icons empty-state-icon" aria-hidden="true">album</span>
+      <p class="empty-state-text">{{ 'albums_indisponibles' | transloco }}</p>
+    </div>
+  }
+</div>

@@ -1,16 +1,8 @@
-import {
-  Component,
-  DestroyRef,
-  OnInit,
-  PLATFORM_ID,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
-import { NgTemplateOutlet, isPlatformBrowser } from '@angular/common';
+import { Component, OnInit, PLATFORM_ID, computed, inject, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Meta, Title } from '@angular/platform-browser';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { GoogleAnalyticsService } from 'ngx-google-analytics';
 import { map } from 'rxjs';
@@ -22,36 +14,27 @@ import {
 } from '../models/playlist-thematique.model';
 import { PlaylistThematiqueService } from '../services/playlist-thematique.service';
 import { SeoService } from '../services/seo.service';
-import { PlaylistCoverComponent } from '../playlist-cover/playlist-cover.component';
-import { PlaylistCoverData } from '../playlist-cover/playlist-cover.model';
-import { thematiqueCover } from '../playlist-cover/playlist-cover.utils';
+import {
+  PlaylistRowComponent,
+  RowPlaylist,
+} from '../playlist-showcase/playlist-row/playlist-row.component';
+import { isRecent, localized } from '../playlist-showcase/playlist-showcase.utils';
 import { SkeletonCardComponent } from '../directives/skeleton-card/skeleton-card.component';
 
-const DAY = 86400;
-const NEW_DAYS = 30;
-const UPDATED_DAYS = 7;
-const SOON_DAYS = 30;
-
-export type PlaylistBadge = 'bientot' | 'nouveau' | 'mise_a_jour';
-
-/** Sections of /explore; each playlist appears in one section at most */
-export interface PlaylistSections {
-  deSaison: PlaylistThematique[];
-  tops: PlaylistThematique[];
-  misesAJour: PlaylistThematique[];
+/** Shelf ready to display in the active language */
+export interface ExploreShelf {
+  readonly id: string;
+  readonly title: string;
+  readonly text: string;
+  readonly playlists: RowPlaylist[];
 }
 
+/** Explore: the playlists by shelf, or those of a genre. Out of season, the API leaves the seasonal ones out. */
 @Component({
   selector: 'app-explore',
   templateUrl: './explore.component.html',
   styleUrl: './explore.component.scss',
-  imports: [
-    RouterLink,
-    NgTemplateOutlet,
-    PlaylistCoverComponent,
-    SkeletonCardComponent,
-    TranslocoPipe,
-  ],
+  imports: [PlaylistRowComponent, SkeletonCardComponent, TranslocoPipe],
 })
 export class ExploreComponent implements OnInit {
   private readonly platformId = inject(PLATFORM_ID);
@@ -66,7 +49,6 @@ export class ExploreComponent implements OnInit {
 
   readonly isLoading = signal(true);
   readonly data = signal<PlaylistsThematiques | null>(null);
-  private readonly now = Math.floor(Date.now() / 1000);
 
   private readonly lang = toSignal(this.translocoService.langChanges$, {
     initialValue: this.translocoService.getActiveLang(),
@@ -77,21 +59,36 @@ export class ExploreComponent implements OnInit {
     initialValue: this.route.snapshot.queryParamMap.get('tag'),
   });
 
-  readonly filterTags = computed(() => (this.data()?.tags ?? []).filter(tag => tag.filtre_affiche));
+  /** The shelves already sort by mood and activity; the other tags still work in the URL */
+  readonly genres = computed(() =>
+    (this.data()?.tags ?? []).filter(tag => tag.filtre_affiche && tag.type === 'genre')
+  );
 
-  readonly filtered = computed(() => {
+  readonly activeLabel = computed(() => {
+    const tag = this.data()?.tags.find(t => t.tag === this.activeTag());
+    return tag ? this.text(tag.libelle) : '';
+  });
+
+  readonly filtered = computed<RowPlaylist[]>(() => {
     const tag = this.activeTag();
-    return tag ? (this.data()?.playlists ?? []).filter(p => p.tags.includes(tag)) : [];
+    return tag
+      ? (this.data()?.playlists ?? []).filter(p => p.tags.includes(tag)).map(p => this.withBadge(p))
+      : [];
   });
 
-  readonly sections = computed(() => {
+  readonly shelves = computed<ExploreShelf[]>(() => {
     const data = this.data();
-    return data ? this.buildSections(data) : null;
+    const byId = new Map(data?.playlists.map(p => [p.identifiant, p]));
+    return (data?.rayons ?? []).map(shelf => ({
+      id: shelf.identifiant,
+      title: this.text(shelf.titre),
+      text: this.text(shelf.texte),
+      playlists: shelf.playlists
+        .map(id => byId.get(id))
+        .filter((p): p is PlaylistThematique => p !== undefined)
+        .map(p => this.withBadge(p)),
+    }));
   });
-
-  constructor() {
-    inject(DestroyRef).onDestroy(() => this.metaService.removeTag('name="robots"'));
-  }
 
   ngOnInit(): void {
     this.updateSeoMetadata();
@@ -99,7 +96,8 @@ export class ExploreComponent implements OnInit {
     this.playlistThematiqueService.getPlaylists().subscribe({
       next: data => {
         // A 200 with an unexpected body (PHP error, maintenance) must not break SSR
-        this.data.set(Array.isArray(data?.playlists) ? data : null);
+        const isValid = Array.isArray(data?.rayons) && data.playlists?.length > 0;
+        this.data.set(isValid ? data : null);
         this.isLoading.set(false);
       },
       error: () => this.isLoading.set(false),
@@ -112,12 +110,7 @@ export class ExploreComponent implements OnInit {
 
   /** Text in the active language */
   text(value: LocalizedText): string {
-    return this.lang() === 'en' ? value.en : value.fr;
-  }
-
-  /** Cover of a playlist card, drawn from its catalogue fields in the active language */
-  cover(playlist: PlaylistThematique): PlaylistCoverData {
-    return thematiqueCover(playlist, this.lang());
+    return localized(value, this.lang());
   }
 
   /** Selects a tag, or clears the filter when it is already selected */
@@ -126,52 +119,21 @@ export class ExploreComponent implements OnInit {
     void this.router.navigate([], { relativeTo: this.route, queryParams: { tag: next } });
   }
 
-  /** A seasonal playlist whose window opens within SOON_DAYS comes first: it is also recently updated */
-  badge(playlist: PlaylistThematique): PlaylistBadge | null {
-    const soon = playlist.prochain_affichage - this.now;
-    if (playlist.prochain_affichage > 0 && soon > 0 && soon <= SOON_DAYS * DAY) {
-      return 'bientot';
-    }
-    if (playlist.date_creation > 0 && this.now - playlist.date_creation < NEW_DAYS * DAY) {
-      return 'nouveau';
-    }
-    if (playlist.date_maj > 0 && this.now - playlist.date_maj < UPDATED_DAYS * DAY) {
-      return 'mise_a_jour';
-    }
-    return null;
+  /** Translation key of the badge, told for a week only; empty otherwise */
+  badge(playlist: PlaylistThematique): string {
+    return isRecent(playlist.date_maj) ? 'playlists_badge_mise_a_jour' : '';
   }
 
-  /**
-   * Seasonal selection of the period, then the monthly feeds, then the rest by last update.
-   * The featured playlist of the day belongs to the home page. Seasonal playlists outside
-   * their period are only reachable through the filters and their own page.
-   */
-  private buildSections(data: PlaylistsThematiques): PlaylistSections {
-    const byId = new Map(data.playlists.map(p => [p.identifiant, p]));
-    const seasonal = new Set(data.aussi);
-    const rest = data.playlists.filter(
-      p => !seasonal.has(p.identifiant) && p.actualisation !== 'saisonniere'
-    );
-
-    return {
-      deSaison: data.aussi
-        .map(id => byId.get(id))
-        .filter((p): p is PlaylistThematique => p !== undefined),
-      tops: rest.filter(p => p.actualisation === 'flux'),
-      misesAJour: rest
-        .filter(p => p.actualisation !== 'flux')
-        .sort((a, b) => b.date_maj - a.date_maj),
-    };
+  private withBadge(playlist: PlaylistThematique): RowPlaylist {
+    return { ...playlist, badge: this.badge(playlist) };
   }
 
-  /** Hidden while under construction: noindex, no link from the site */
   private updateSeoMetadata(): void {
     this.titleService.setTitle(this.translocoService.translate('title_explore'));
     this.metaService.updateTag({
       name: 'description',
       content: this.translocoService.translate('meta_description_explore') || '',
     });
-    this.metaService.updateTag({ name: 'robots', content: 'noindex' });
     this.seoService.updateCanonicalUrl(`${environment.URL_BASE}explore`);
   }
 }

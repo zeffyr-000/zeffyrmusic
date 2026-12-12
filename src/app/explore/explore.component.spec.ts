@@ -8,6 +8,7 @@ import type { MockedObject } from 'vitest';
 import { ExploreComponent } from './explore.component';
 import { PlaylistThematiqueService } from '../services/playlist-thematique.service';
 import {
+  PlaylistShelf,
   PlaylistThematique,
   PlaylistsThematiques,
   PlaylistThematiqueTag,
@@ -29,13 +30,12 @@ function playlist(overrides: Partial<PlaylistThematique>): PlaylistThematique {
     tags: ['pop'],
     actualisation: 'rotation',
     affichage: { debut: '', fin: '' },
-    prochain_affichage: 0,
+    artiste: '',
     pictogramme: 'guitare-electrique',
     ton: 1,
     artistes: [],
     nb_titres: 50,
     remplace: [],
-    date_creation: 0,
     date_maj: NOW - 20 * DAY,
     ...overrides,
   };
@@ -52,21 +52,34 @@ function tag(overrides: Partial<PlaylistThematiqueTag>): PlaylistThematiqueTag {
   };
 }
 
+function shelf(identifiant: string, playlists: string[]): PlaylistShelf {
+  return {
+    identifiant,
+    titre: { fr: `Rayon ${identifiant}`, en: `Shelf ${identifiant}` },
+    texte: { fr: 'Phrase', en: 'Sentence' },
+    playlists,
+  };
+}
+
 const DATA: PlaylistsThematiques = {
   playlists: [
     playlist({ identifiant: 'ca-cartonne', actualisation: 'flux', tags: ['pop', 'rap'] }),
     playlist({ identifiant: 'pop-rock', date_maj: NOW - 20 * DAY }),
     playlist({ identifiant: 'annees-80', date_maj: NOW - 2 * DAY, tags: ['annees-80'] }),
     playlist({ identifiant: 'noel', actualisation: 'saisonniere', tags: ['fetes'] }),
-    playlist({ identifiant: 'ete', actualisation: 'saisonniere', tags: ['fetes', 'pop'] }),
+    playlist({ identifiant: 'ete', actualisation: 'saisonniere', tags: ['fetes', 'pop', 'chill'] }),
     playlist({ identifiant: 'tout-frais', actualisation: 'flux' }),
   ],
   tags: [
     tag({ tag: 'pop', nombre: 3 }),
     tag({ tag: 'rap', libelle: { fr: 'Rap', en: 'Rap' } }),
+    tag({ tag: 'chill', libelle: { fr: 'Chill', en: 'Chilled' }, type: 'humeur' }),
     tag({ tag: 'annees-80', filtre_affiche: false }),
   ],
-  aussi: ['tout-frais'],
+  rayons: [
+    shelf('actu', ['tout-frais', 'ca-cartonne']),
+    shelf('decennies', ['annees-80', 'inconnue']),
+  ],
 };
 
 describe('ExploreComponent', () => {
@@ -107,62 +120,43 @@ describe('ExploreComponent', () => {
     fixture.detectChanges();
   }
 
-  function testIds(selector: string): string[] {
-    return Array.from(
-      fixture.nativeElement.querySelectorAll(selector) as NodeListOf<HTMLElement>
-    ).map(element => element.getAttribute('href') ?? '');
-  }
+  const element = (): HTMLElement => fixture.nativeElement;
+  const hrefs = (selector: string): (string | null)[] =>
+    Array.from(element().querySelectorAll(selector), link => link.getAttribute('href'));
 
-  it('should split the playlists into sections, each playlist at most once', async () => {
+  it('should show the shelves in the order of the API, without any featured panel', async () => {
     await setup();
 
-    const sections = component.sections();
-    expect(sections?.deSaison.map(p => p.identifiant)).toEqual(['tout-frais']);
-    expect(sections?.tops.map(p => p.identifiant)).toEqual(['ca-cartonne']);
-    // Most recent first; seasonal playlists outside their period are left out
-    expect(sections?.misesAJour.map(p => p.identifiant)).toEqual(['annees-80', 'pop-rock']);
     expect(component.isLoading()).toBe(false);
-  });
-
-  it('should render the sections and link the cards to /explore/:identifiant', async () => {
-    await setup();
-
-    const element: HTMLElement = fixture.nativeElement;
-    expect(element.querySelector('[data-testid="explore-section-saison"]')).not.toBeNull();
-    expect(element.querySelector('[data-testid="explore-section-tops"]')).not.toBeNull();
-    expect(testIds('[data-testid="playlist-thematique-card"]')).toEqual([
+    expect(element().querySelector('[data-testid=featured-playlist]')).toBeNull();
+    expect(
+      Array.from(element().querySelectorAll('[data-testid^=explore-shelf-] h2'), h2 =>
+        h2.textContent?.trim()
+      )
+    ).toEqual(['Shelf actu', 'Shelf decennies']);
+    expect(hrefs('[data-testid=explore-shelf-actu] a')).toEqual([
       '/explore/tout-frais',
       '/explore/ca-cartonne',
-      '/explore/annees-80',
-      '/explore/pop-rock',
     ]);
   });
 
-  it('should draw each card cover from the catalogue fields, hidden from screen readers', async () => {
+  it('should skip a shelf playlist that the API does not serve', async () => {
     await setup();
 
-    const covers = Array.from(
-      fixture.nativeElement.querySelectorAll(
-        '[data-testid="playlist-thematique-card"] app-playlist-cover'
-      ) as NodeListOf<HTMLElement>
-    );
-    expect(covers).toHaveLength(4);
-    expect(covers[0].classList).toContain('card-img-top');
-    expect(covers[0].classList).toContain('cover-flat');
-    expect(covers[0].getAttribute('aria-hidden')).toBe('true');
-    expect(covers[0].querySelector('.cover-title')?.textContent?.trim()).toBe('Pop Rock');
-    expect(covers[0].querySelector('.cover-pictogram')).not.toBeNull();
-    expect(
-      fixture.nativeElement.querySelector('[data-testid="playlist-thematique-card"] img')
-    ).toBeNull();
+    expect(hrefs('[data-testid=explore-shelf-decennies] a')).toEqual(['/explore/annees-80']);
   });
 
-  it('should offer only the tags flagged as filters', async () => {
+  it('should write the whole tagline of each playlist', async () => {
     await setup();
 
-    const filters = fixture.nativeElement.querySelectorAll('[data-testid="explore-filter"]');
-    expect(component.filterTags().map(t => t.tag)).toEqual(['pop', 'rap']);
-    expect(filters).toHaveLength(2);
+    expect(element().querySelectorAll('.row-tagline')).toHaveLength(3);
+  });
+
+  it('should offer only the genres as filters', async () => {
+    await setup();
+
+    expect(component.genres().map(t => t.tag)).toEqual(['pop', 'rap']);
+    expect(element().querySelectorAll('[data-testid="explore-filter"]')).toHaveLength(2);
   });
 
   it('should show every playlist with the tag of the URL, seasonal ones included', async () => {
@@ -174,10 +168,16 @@ describe('ExploreComponent', () => {
       'ete',
       'tout-frais',
     ]);
-    expect(
-      fixture.nativeElement.querySelector('[data-testid="explore-section-saison"]')
-    ).toBeNull();
-    expect(testIds('[data-testid="playlist-thematique-card"]')).toHaveLength(4);
+    expect(element().querySelector('[data-testid^=explore-shelf-]')).toBeNull();
+    expect(element().querySelector('[data-testid=explore-results] h2')?.textContent).toBe('Pop');
+    expect(hrefs('[data-testid=explore-results] a')).toHaveLength(4);
+  });
+
+  it('should keep the addresses of the other tags working', async () => {
+    await setup(of(DATA), 'chill');
+
+    expect(component.filtered().map(p => p.identifiant)).toEqual(['ete']);
+    expect(component.activeLabel()).toBe('Chilled');
   });
 
   it('should follow the tag when the query parameter changes', async () => {
@@ -220,31 +220,18 @@ describe('ExploreComponent', () => {
     );
   });
 
-  it('should badge new playlists first, then recently updated ones', async () => {
+  it('should label the playlists updated in the last week', async () => {
     await setup();
 
-    expect(component.badge(playlist({ date_creation: NOW - 5 * DAY, date_maj: NOW }))).toBe(
-      'nouveau'
-    );
-    expect(component.badge(playlist({ date_creation: NOW - 40 * DAY, date_maj: NOW - DAY }))).toBe(
-      'mise_a_jour'
-    );
-    expect(component.badge(playlist({ date_maj: NOW - 10 * DAY }))).toBeNull();
-    expect(component.badge(playlist({ date_maj: 0 }))).toBeNull();
+    expect(component.badge(playlist({ date_maj: NOW - DAY }))).toBe('playlists_badge_mise_a_jour');
+    expect(component.badge(playlist({ date_maj: NOW - 10 * DAY }))).toBe('');
+    expect(component.badge(playlist({ date_maj: 0 }))).toBe('');
   });
 
-  it('should badge seasonal playlists whose window opens within 30 days', async () => {
+  it('should name the page', async () => {
     await setup();
 
-    expect(component.badge(playlist({ prochain_affichage: NOW + 10 * DAY, date_maj: NOW }))).toBe(
-      'bientot'
-    );
-    expect(component.badge(playlist({ prochain_affichage: NOW + 40 * DAY, date_maj: NOW }))).toBe(
-      'mise_a_jour'
-    );
-    expect(
-      component.badge(playlist({ prochain_affichage: NOW - DAY, date_maj: NOW - 20 * DAY }))
-    ).toBeNull();
+    expect(element().querySelector('h1')?.textContent).toContain('Explore the 6 playlists');
   });
 
   it('should display texts in the active language', async () => {
@@ -253,27 +240,24 @@ describe('ExploreComponent', () => {
     expect(component.text({ fr: 'Années 80', en: 'The ’80s' })).toBe('The ’80s');
   });
 
-  it('should set the SEO metadata with noindex and remove it on destroy', async () => {
+  it('should set the SEO metadata and stay open to search engines', async () => {
     await setup();
 
     expect(TestBed.inject(Title).getTitle()).toBe(
       'Explore: a playlist for every moment - Zeffyr Music'
     );
-    expect(meta.updateTag).toHaveBeenCalledWith({ name: 'robots', content: 'noindex' });
+    expect(meta.updateTag).not.toHaveBeenCalledWith(expect.objectContaining({ name: 'robots' }));
     expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
       `${environment.URL_BASE}explore`
     );
     expect(googleAnalytics.pageView).toHaveBeenCalledWith('/explore', expect.any(String));
-
-    fixture.destroy();
-    expect(meta.removeTag).toHaveBeenCalledWith('name="robots"');
   });
 
   it('should show the unavailable state when the request fails', async () => {
     await setup(throwError(() => new Error('500')));
 
     expect(component.isLoading()).toBe(false);
-    expect(component.sections()).toBeNull();
+    expect(component.shelves()).toEqual([]);
     expect(fixture.nativeElement.querySelector('.empty-state')).not.toBeNull();
   });
 
@@ -281,6 +265,6 @@ describe('ExploreComponent', () => {
     await setup(of({} as PlaylistsThematiques));
 
     expect(component.data()).toBeNull();
-    expect(component.filterTags()).toEqual([]);
+    expect(component.genres()).toEqual([]);
   });
 });

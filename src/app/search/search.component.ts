@@ -26,6 +26,9 @@ import {
 import { UserLibraryService } from '../services/user-library.service';
 import { AuthStore, QueueStore } from '../store';
 
+/** Artists and albums shown before « Show all »: one full row of a laptop */
+const CARDS_PER_ROW = 6;
+
 @Component({
   selector: 'app-search',
   templateUrl: './search.component.html',
@@ -65,10 +68,10 @@ export class SearchComponent implements OnInit, OnDestroy {
   readonly isLoading3 = signal(false);
 
   readonly listArtists = signal<ArtistResult[] | undefined>(undefined);
-  readonly limitArtist = signal(5);
+  readonly limitArtist = signal(CARDS_PER_ROW);
 
   readonly listAlbums = signal<Album[] | undefined>(undefined);
-  readonly limitAlbum = signal(5);
+  readonly limitAlbum = signal(CARDS_PER_ROW);
 
   readonly listTracks = signal<Video[] | undefined>(undefined);
   readonly limitTrack = signal(5);
@@ -102,10 +105,10 @@ export class SearchComponent implements OnInit, OnDestroy {
           this.updateSearchMeta();
 
           this.listArtists.set(data.artist ?? []);
-          this.limitArtist.set(5);
+          this.limitArtist.set(CARDS_PER_ROW);
 
           this.listAlbums.set(data.playlist ?? []);
-          this.limitAlbum.set(5);
+          this.limitAlbum.set(CARDS_PER_ROW);
 
           if (this.isBrowser) {
             this.googleAnalyticsService.pageView(

@@ -9,7 +9,7 @@ import { isOnProtectedRoute } from '../utils';
 import { UserPlaylist } from '../models/playlist.model';
 import { UserVideo, Video } from '../models/video.model';
 import { FollowItem } from '../models/follow.model';
-import { HomeAlbum } from '../models/album.model';
+import { HomeInit } from '../models/album.model';
 import { AuthStore } from '../store';
 import { UserDataStore } from '../store/user-data/user-data.store';
 import { QueueStore } from '../store/queue/queue.store';
@@ -30,12 +30,14 @@ export interface PingResponse {
   liste_playlist: UserPlaylist[];
   liste_suivi: FollowItem[];
   like_video: UserVideo[];
+  /** Featured playlist of the home page, loaded in the queue at startup */
   liste_video: Video[];
+  thematique?: string;
   tab_index: number[];
   tab_video: string[];
 }
 
-const HOME_KEY = makeStateKey<{ top: HomeAlbum[]; top_albums: HomeAlbum[] }>('homeData');
+const HOME_KEY = makeStateKey<HomeInit>('homeData');
 const PING_KEY = makeStateKey<PingResponse>('pingData');
 
 /**
@@ -125,6 +127,7 @@ export class InitService {
       follows: listFollow,
       likedVideos: listLikeVideo,
       initialVideos: data.liste_video,
+      initialThematique: data.thematique,
       initialTabIndex: data.tab_index,
     });
 
@@ -175,21 +178,19 @@ export class InitService {
     }
   }
 
-  getHomeInit(): Observable<{ top: HomeAlbum[]; top_albums: HomeAlbum[] }> {
+  getHomeInit(): Observable<HomeInit> {
     const storedValue = this.transferState.get(HOME_KEY, null);
     if (storedValue && this.isBrowser) {
       this.transferState.remove(HOME_KEY);
       return of(storedValue);
     }
 
-    return this.httpClient
-      .get<{ top: HomeAlbum[]; top_albums: HomeAlbum[] }>(environment.URL_SERVER + 'home_init')
-      .pipe(
-        tap(response => {
-          if (!this.isBrowser) {
-            this.transferState.set(HOME_KEY, response);
-          }
-        })
-      );
+    return this.httpClient.get<HomeInit>(environment.URL_SERVER + 'home_init').pipe(
+      tap(response => {
+        if (!this.isBrowser) {
+          this.transferState.set(HOME_KEY, response);
+        }
+      })
+    );
   }
 }

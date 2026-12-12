@@ -34,6 +34,7 @@ export const UserDataStore = signalStore(
       follows: FollowItem[];
       likedVideos: UserVideo[];
       initialVideos?: Video[];
+      initialThematique?: string;
       initialTabIndex?: number[];
     }): void {
       patchState(store, {
@@ -41,6 +42,7 @@ export const UserDataStore = signalStore(
         follows: data.follows ?? [],
         likedVideos: data.likedVideos ?? [],
         initialVideos: data.initialVideos ?? [],
+        initialThematique: data.initialThematique ?? '',
         initialTabIndex: data.initialTabIndex ?? [],
         loading: false,
         error: null,

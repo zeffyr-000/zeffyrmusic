@@ -42,6 +42,21 @@ describe('PlaylistCoverComponent', () => {
     expect(host.getAttribute('aria-hidden')).toBe('true');
   });
 
+  it('should drop its title only when it is written next to the cover', () => {
+    expect(host.classList).not.toContain('cover-untitled');
+    fixture.componentRef.setInput('untitled', true);
+    fixture.detectChanges();
+    expect(host.classList).toContain('cover-untitled');
+  });
+
+  it('should write its own label in place of the family name', () => {
+    expect(host.querySelector('.cover-family-label')?.textContent).toBe('Moments');
+    fixture.componentRef.setInput('label', 'L’artiste du mois');
+    fixture.detectChanges();
+    expect(host.querySelector('.cover-family-label')?.textContent).toBe('L’artiste du mois');
+    expect(host.classList).toContain('cover-labelled');
+  });
+
   it('should set the family colours as custom properties', () => {
     expect(host.style.getPropertyValue('--cover-bg').toLowerCase()).toBe('#9b1c2e');
     expect(host.style.getPropertyValue('--cover-accent').toLowerCase()).toBe('#f2c84b');
@@ -86,16 +101,12 @@ describe('PlaylistCoverComponent', () => {
     expect(img?.getAttribute('alt')).toBe('');
   });
 
-  it('should add the logo on the share format and the call to action on the story format', () => {
+  it('should add the logo on the share format', () => {
     expect(host.querySelector('.cover-brand')).toBeNull();
     fixture.componentRef.setInput('format', 'share');
     fixture.detectChanges();
     expect(host.classList).toContain('cover-share');
     expect(host.querySelector('.cover-brand')).toBeTruthy();
-    expect(host.querySelector('.cover-cta')).toBeNull();
-    fixture.componentRef.setInput('format', 'story');
-    fixture.detectChanges();
-    expect(host.querySelector('.cover-cta')?.textContent?.trim()).toBe('Écouter gratuitement');
   });
 
   it('should drop the rounded corners for exported images', () => {

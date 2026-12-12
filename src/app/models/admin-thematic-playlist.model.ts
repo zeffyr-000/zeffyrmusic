@@ -33,7 +33,6 @@ export interface ThematicPlaylistApi {
   titre: string;
   actualisation: 'flux' | 'rotation' | 'saisonniere';
   hebdomadaire: boolean;
-  publiee: boolean;
   id_playlist: number;
   titres: number;
   date_maj: number;

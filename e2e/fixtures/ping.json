@@ -4,5 +4,28 @@
   "pseudo": null,
   "url_image": null,
   "dark_mode": false,
-  "langue": "fr"
+  "langue": "fr",
+  "thematique": "noel-en-chansons",
+  "liste_video": [
+    {
+      "id_video": "0",
+      "id_playlist": "80639",
+      "key": "rNp4aBz9Jww",
+      "titre": "All I Want for Christmas Is You",
+      "artiste": "Mariah Carey",
+      "ordre": "0",
+      "duree": "200"
+    },
+    {
+      "id_video": "1",
+      "id_playlist": "80639",
+      "key": "1qYz7rfgLWE",
+      "titre": "Rockin' Around The Christmas Tree",
+      "artiste": "Brenda Lee",
+      "ordre": "1",
+      "duree": "200"
+    }
+  ],
+  "tab_video": ["rNp4aBz9Jww", "1qYz7rfgLWE"],
+  "tab_index": [0, 1]
 }

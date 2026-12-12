@@ -59,6 +59,12 @@ import { firstValueFrom } from 'rxjs';
   ],
 })
 export class HeaderComponent {
+  /** Always at hand, from the header on large screens and the menu on the others */
+  readonly mainLinks = [
+    { url: '/explore', label: 'explore_rubrique', icon: 'explore' },
+    { url: '/albums', label: 'albums', icon: 'album' },
+  ];
+
   private readonly modalService = inject(NgbModal);
   private readonly platformId = inject(PLATFORM_ID);
   readonly authStore = inject(AuthStore);

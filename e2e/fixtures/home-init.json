@@ -54,5 +54,87 @@
       "description": "Deuxième album test",
       "artiste": "Artiste Test 2"
     }
-  ]
+  ],
+  "explore": {
+    "une": {
+      "identifiant": "noel-en-chansons",
+      "famille": "moments",
+      "titre": {
+        "fr": "Noël en chansons",
+        "en": "Christmas in Song"
+      },
+      "accroche": {
+        "fr": "Noël en chansons",
+        "en": "Christmas in Song"
+      },
+      "pictogramme": "sapin",
+      "ton": 0,
+      "artiste": ""
+    },
+    "aussi": [
+      {
+        "identifiant": "tout-frais",
+        "famille": "genres",
+        "titre": {
+          "fr": "Tout frais",
+          "en": "Fresh Out"
+        },
+        "accroche": {
+          "fr": "Tout frais",
+          "en": "Fresh Out"
+        },
+        "pictogramme": "pousse",
+        "ton": 1,
+        "artiste": ""
+      },
+      {
+        "identifiant": "saint-valentin",
+        "famille": "moments",
+        "titre": {
+          "fr": "Saint-Valentin",
+          "en": "Valentine’s Day"
+        },
+        "accroche": {
+          "fr": "Saint-Valentin",
+          "en": "Valentine’s Day"
+        },
+        "pictogramme": "",
+        "ton": 1,
+        "artiste": ""
+      }
+    ],
+    "rangee": [
+      {
+        "identifiant": "ca-cartonne",
+        "famille": "genres",
+        "titre": {
+          "fr": "Ça cartonne",
+          "en": "Big Right Now"
+        },
+        "accroche": {
+          "fr": "Ça cartonne",
+          "en": "Big Right Now"
+        },
+        "pictogramme": "fusee",
+        "ton": 0,
+        "artiste": ""
+      },
+      {
+        "identifiant": "annees-80",
+        "famille": "epoques",
+        "titre": {
+          "fr": "Années 80",
+          "en": "The ’80s"
+        },
+        "accroche": {
+          "fr": "Années 80",
+          "en": "The ’80s"
+        },
+        "pictogramme": "",
+        "ton": 0,
+        "artiste": ""
+      }
+    ],
+    "nb_playlists": 75
+  }
 }

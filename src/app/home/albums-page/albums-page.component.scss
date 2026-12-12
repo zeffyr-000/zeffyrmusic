@@ -1,0 +1,102 @@
+// =============================================================================
+// TOP ALBUMS PAGE - The ranking: a list on phones, a grid of covers beyond
+// Mobile first. Tokens, container and shared classes: styling/_showcase.scss
+// =============================================================================
+
+@use '../../../styling/showcase' as *;
+
+@include page;
+
+.albums {
+  display: grid;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.album {
+  display: grid;
+  grid-template-columns: 1.5rem 56px minmax(0, 1fr);
+  grid-template-areas: 'rank cover text';
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+}
+
+.album-rank {
+  grid-area: rank;
+  color: var(--showcase-muted);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.album-cover {
+  grid-area: cover;
+
+  @include album-cover;
+}
+
+.album-text {
+  display: flex;
+  grid-area: text;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.album-title {
+  color: var(--showcase-strong);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  overflow-wrap: break-word;
+  transition: color var(--transition-base);
+}
+
+.album-artist {
+  color: var(--showcase-muted);
+  font-size: 0.8125rem;
+}
+
+@media (hover: hover) {
+  .album:hover {
+    .album-cover {
+      @include cover-lift;
+    }
+
+    .album-title {
+      @include title-hover;
+    }
+  }
+}
+
+@container (min-width: 560px) {
+  .albums {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px 16px;
+    margin-top: 20px;
+  }
+
+  .album {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'cover cover'
+      'rank text';
+    align-items: start;
+    gap: 8px;
+    padding: 0;
+  }
+
+  .album-rank {
+    min-width: 1ch;
+    text-align: left;
+  }
+}
+
+@container (min-width: 720px) {
+  .albums {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}

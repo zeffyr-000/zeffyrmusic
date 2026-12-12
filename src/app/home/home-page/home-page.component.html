@@ -1,0 +1,106 @@
+<div class="showcase">
+  @if (authStore.isAuthenticated()) {
+    <div class="home-top">
+      <h1 class="home-title">
+        {{ 'home_bonjour' | transloco: { pseudo: authStore.pseudo() } }}
+      </h1>
+      <nav class="home-library" [attr.aria-label]="'home_bibliotheque' | transloco">
+        <a routerLink="/like">
+          <span class="material-icons" aria-hidden="true">favorite</span
+          >{{ 'home_likes' | transloco }}
+        </a>
+        <a routerLink="/my-selection">
+          <span class="material-icons" aria-hidden="true">library_music</span
+          >{{ 'ma_selection' | transloco }}
+        </a>
+        <a routerLink="/my-playlists">
+          <span class="material-icons" aria-hidden="true">queue_music</span
+          >{{ 'mes_playlists' | transloco }}
+        </a>
+      </nav>
+    </div>
+  } @else {
+    <h1 class="home-title home-top">{{ 'home_h1' | transloco }}</h1>
+  }
+
+  @if (isLoading()) {
+    <app-skeleton-card [count]="6" />
+  } @else {
+    @if (explore()?.une; as une) {
+      <app-playlist-highlights [featured]="une" [current]="explore()?.aussi ?? []" />
+    }
+
+    @if (families().length > 0) {
+      <section class="showcase-section" aria-labelledby="home-families-title">
+        <div class="home-section-head">
+          <h2 id="home-families-title" class="showcase-section-title">
+            {{ 'playlists_promesse' | transloco }}
+          </h2>
+          <a class="home-more home-more-families" routerLink="/explore">
+            {{ 'home_explorer' | transloco: { count: explore()?.nb_playlists } }}
+            <span class="material-icons" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+        <app-playlist-row
+          class="home-families"
+          data-testid="home-families"
+          [playlists]="families()"
+        />
+      </section>
+    }
+
+    @if (albums().length > 0) {
+      <section
+        class="showcase-section"
+        aria-labelledby="home-albums-title"
+        data-testid="album-section"
+      >
+        <div class="home-section-head">
+          <div class="home-section-heading">
+            <h2 id="home-albums-title" class="showcase-section-title">
+              {{ 'top_albums' | transloco }}
+            </h2>
+            <span class="home-section-detail">{{ 'home_albums_source' | transloco }}</span>
+          </div>
+          <a class="home-more" routerLink="/albums">
+            {{ 'home_voir_albums' | transloco }}
+            <span class="material-icons" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+        <div class="home-albums">
+          @for (album of albums(); track album.id_playlist ?? $index) {
+            <a
+              class="home-album"
+              data-testid="home-album"
+              [routerLink]="['/playlist', album.id_playlist ?? album.id]"
+            >
+              <span class="home-album-cover">
+                <img [src]="album.url_image" alt="" loading="lazy" appDefaultImage />
+              </span>
+              <span class="home-album-rank">{{ $index + 1 }}</span>
+              <span class="home-album-title">{{ album.titre }}</span>
+              <span class="home-album-artist">{{ album.artiste }}</span>
+            </a>
+          }
+        </div>
+      </section>
+    }
+  }
+
+  @if (!authStore.isAuthenticated()) {
+    <section class="home-about" aria-labelledby="home-about-title" data-testid="home-about">
+      <h2 id="home-about-title" class="showcase-section-title">{{ 'home_apropos' | transloco }}</h2>
+      <ul class="home-about-list">
+        @for (point of about; track point.key) {
+          <li class="home-about-item">
+            <span class="material-icons" aria-hidden="true">{{ point.icon }}</span>
+            <div>
+              <h3 class="home-about-title">{{ point.key | transloco }}</h3>
+              <p class="home-about-text">{{ point.key + '_texte' | transloco }}</p>
+            </div>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</div>
