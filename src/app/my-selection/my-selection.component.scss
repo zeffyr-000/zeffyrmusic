@@ -22,29 +22,25 @@
   }
 }
 
-// Card (global .media-card) and its remove button: beside the text on phones, on the cover beyond
+// Card (global .media-card) and its remove button, on the cover
 .selection-item {
   position: relative;
-  display: flex;
-  align-items: center;
-
-  .media-card {
-    flex: 1;
-    min-width: 0;
-  }
 }
 
 .btn-remove {
+  position: absolute;
+  top: 6px;
+  right: 6px;
   display: flex;
-  flex: none;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   border: 0;
   border-radius: var(--radius-full);
-  background: none;
-  color: var(--showcase-muted);
+  background: var(--showcase-surface);
+  box-shadow: var(--shadow-md);
+  color: var(--showcase-strong);
   transition:
     background-color var(--transition-fast),
     color var(--transition-fast);
@@ -62,19 +58,9 @@
 }
 
 @media (min-width: 576px) {
-  .selection-item {
-    display: block;
-  }
-
   .btn-remove {
-    position: absolute;
-    top: 6px;
-    right: 6px;
     width: 32px;
     height: 32px;
-    background: var(--showcase-surface);
-    box-shadow: var(--shadow-md);
-    color: var(--showcase-strong);
   }
 }
 

@@ -97,6 +97,11 @@ describe('MySelectionComponent', () => {
       true,
       false,
     ]);
+    // The name served by the API, in the active language, not the French one of the playlist row
+    expect(cards.map(card => card.querySelector('.media-title')?.textContent?.trim())).toEqual([
+      'The ’80s',
+      'Album',
+    ]);
   });
 
   it('should track pageView on init', () => {

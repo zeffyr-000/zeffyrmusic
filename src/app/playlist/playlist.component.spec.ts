@@ -89,10 +89,6 @@ const mockThematiqueData = {
   },
 } as unknown as Playlist;
 
-const THEMATIQUE_MONTH = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric' }).format(
-  new Date(1795729109 * 1000)
-);
-
 interface PlaylistTestMocks {
   activatedRouteMock: MockedObject<ActivatedRoute>;
   metaServiceMock: { updateTag: Mock; removeTag: Mock };
@@ -986,22 +982,43 @@ describe('PlaylistComponent', () => {
       expect(component.thematique()?.identifiant).toBe('annees-80');
       expect(component.title()).toBe('The ’80s');
       expect(component.description()).toBe('Synths and giant choruses');
-      expect(titleServiceSpy).toHaveBeenCalledWith(`The ’80s – ${THEMATIQUE_MONTH} - Zeffyr Music`);
+      expect(titleServiceSpy).toHaveBeenCalledWith('The ’80s Playlist - Zeffyr Music');
       expect(metaService.updateTag).toHaveBeenCalledWith({
         name: 'description',
         content: 'Synths and giant choruses',
       });
     });
 
-    it('should leave the month out of the title when the playlist has no update date', () => {
+    it('should title the page in French without the update month', () => {
       const titleServiceSpy = vi.spyOn(titleService, 'setTitle');
+      translocoService.setActiveLang('fr');
+
+      loadThematique();
+
+      expect(titleServiceSpy).toHaveBeenCalledWith('Playlist Années 80 - Zeffyr Music');
+      expect(metaService.updateTag).toHaveBeenCalledWith({
+        property: 'og:title',
+        content: 'Playlist Années 80 - Zeffyr Music',
+      });
+    });
+
+    it('should name the artist of the month in the title', () => {
+      const titleServiceSpy = vi.spyOn(titleService, 'setTitle');
+      translocoService.setActiveLang('fr');
 
       loadThematique({
         ...mockThematiqueData,
-        playlist_thematique: { ...mockThematiqueData.playlist_thematique, date_maj: 0 },
+        playlist_thematique: {
+          ...mockThematiqueData.playlist_thematique,
+          identifiant: 'l-artiste-du-mois',
+          titre: { fr: 'L’artiste du mois', en: 'Artist of the Month' },
+          artiste: 'Jul',
+        },
       });
 
-      expect(titleServiceSpy).toHaveBeenCalledWith('The ’80s - Zeffyr Music');
+      expect(titleServiceSpy).toHaveBeenCalledWith(
+        'Playlist L’artiste du mois : Jul - Zeffyr Music'
+      );
     });
 
     it('should show the artists in the header', () => {
