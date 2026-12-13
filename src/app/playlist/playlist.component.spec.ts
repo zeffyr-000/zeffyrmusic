@@ -982,7 +982,7 @@ describe('PlaylistComponent', () => {
       expect(component.thematique()?.identifiant).toBe('annees-80');
       expect(component.title()).toBe('The ’80s');
       expect(component.description()).toBe('Synths and giant choruses');
-      expect(titleServiceSpy).toHaveBeenCalledWith('The ’80s Playlist - Zeffyr Music');
+      expect(titleServiceSpy).toHaveBeenCalledWith('The ’80s - Playlist | Zeffyr Music');
       expect(metaService.updateTag).toHaveBeenCalledWith({
         name: 'description',
         content: 'Synths and giant choruses',
@@ -995,10 +995,10 @@ describe('PlaylistComponent', () => {
 
       loadThematique();
 
-      expect(titleServiceSpy).toHaveBeenCalledWith('Playlist Années 80 - Zeffyr Music');
+      expect(titleServiceSpy).toHaveBeenCalledWith('Années 80 - Playlist | Zeffyr Music');
       expect(metaService.updateTag).toHaveBeenCalledWith({
         property: 'og:title',
-        content: 'Playlist Années 80 - Zeffyr Music',
+        content: 'Années 80 - Playlist | Zeffyr Music',
       });
     });
 
@@ -1017,7 +1017,7 @@ describe('PlaylistComponent', () => {
       });
 
       expect(titleServiceSpy).toHaveBeenCalledWith(
-        'Playlist L’artiste du mois : Jul - Zeffyr Music'
+        'L’artiste du mois : Jul - Playlist | Zeffyr Music'
       );
     });
 
