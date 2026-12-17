@@ -197,7 +197,7 @@ export class SearchComponent implements OnInit, OnDestroy {
   }
 
   addVideoInEndCurrentList(video: Video): void {
-    this.playerService.addInCurrentList([video], null);
+    this.playerService.addInCurrentList([video]);
   }
 
   moreTracks() {

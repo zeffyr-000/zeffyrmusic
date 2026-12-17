@@ -86,6 +86,6 @@ export class PlaylistHighlightsComponent {
 
   private run(videos: Video[]): void {
     const idPlaylist = videos[0]?.id_playlist ?? null;
-    this.playerService.runPlaylist(videos, 0, null, idPlaylist, this.featured().identifiant);
+    this.playerService.runPlaylist(videos, 0, idPlaylist, this.featured().identifiant);
   }
 }

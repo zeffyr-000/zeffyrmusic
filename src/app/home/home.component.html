@@ -1,57 +1,5 @@
 @if (page === 'home') {
   <app-home-page [explore]="explore()" [albums]="homeAlbums()" [isLoading]="isLoading()" />
-} @else if (page === 'top') {
-  <div
-    class="card card-body mt-3 border-0 shadow-none"
-    id="content-top-top"
-    itemscope
-    itemtype="http://schema.org/MusicPlaylist"
-  >
-    @if (isLoading()) {
-      <app-skeleton-card [count]="6" />
-    } @else {
-      <h1 class="h3" itemprop="name">{{ 'hits_by_decade' | transloco }}</h1>
-      <ng-container
-        [ngTemplateOutlet]="charts"
-        [ngTemplateOutletContext]="{ $implicit: listTopDecade() }"
-      />
-
-      <h1 class="mt-4 h3" itemprop="name">{{ 'top_charts' | transloco }}</h1>
-      <ng-container
-        [ngTemplateOutlet]="charts"
-        [ngTemplateOutletContext]="{ $implicit: listTop() }"
-      />
-    }
-  </div>
 } @else {
   <app-albums-page [albums]="listTopAlbums()" [isLoading]="isLoading()" />
 }
-
-<ng-template #charts let-list>
-  <div class="media-grid">
-    @for (chart of list; track chart.id; let i = $index) {
-      <div itemprop="track" itemscope itemtype="http://schema.org/MusicRecording">
-        <a
-          class="media-card"
-          routerLink="/top/{{ chart.id }}"
-          itemprop="url"
-          data-testid="top-chart-card"
-        >
-          <span class="media-cover">
-            <img
-              src="{{ chart.url_image }}"
-              alt="{{ chart.titre }}"
-              itemprop="image"
-              [attr.loading]="i < 6 ? null : 'lazy'"
-              appDefaultImage
-            />
-          </span>
-          <div class="media-text">
-            <h2 class="media-title" itemprop="name">{{ chart.titre }}</h2>
-            <span class="media-detail" itemprop="description">{{ chart.description }}</span>
-          </div>
-        </a>
-      </div>
-    }
-  </div>
-</ng-template>

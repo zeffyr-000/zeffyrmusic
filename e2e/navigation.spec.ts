@@ -24,14 +24,6 @@ test.describe('Navigation', () => {
     await expect(page).toHaveURL(/\/explore\/noel-en-chansons$/);
   });
 
-  test('clicking a top chart card navigates to playlist', async ({ page }) => {
-    await page.goto('/top');
-    const card = page.getByTestId('top-chart-card').first();
-    await expect(card).toBeVisible();
-    await card.click();
-    await expect(page).toHaveURL(/\/top\/\d+/);
-  });
-
   test('the home page leads to the top albums, and an album opens', async ({ page }) => {
     await page.goto('/');
     await page

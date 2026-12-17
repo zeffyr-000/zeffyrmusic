@@ -1,10 +1,8 @@
 {
   "debut_title": "Zeffyr Music",
   "meta_description_home": "Listen to millions of tracks for free, without ads: playlists for every moment, refreshed every month, and the top albums.",
-  "meta_description_top": "Discover the Top Charts of ZeffyrMusic and listen to the hits of the moment for free. Explore the best songs and albums streaming right now!",
   "meta_description_albums": "The 50 albums of the moment, from new releases to classics. Stream them for free.",
   "title_home": "Listen to Free Music Without Ads - ZeffyrMusic",
-  "title_top": "Top Charts - ZeffyrMusic | Listen to the Hits of the Moment",
   "title_albums": "Top 50 Albums Right Now - ZeffyrMusic",
 
   "inscription": "Registration",
@@ -146,10 +144,8 @@
   "back_current_playlist": "Back to current playlist",
 
   "title_artist": "{{artist}} - Albums, Songs and More | Zeffyr Music",
-  "title_top_element": "{{title}} - The Must-Haves of the Moment | Zeffyr Music",
   "title_album_artist": "{{title}} ({{year}}): The album by {{artist}} – {count, plural, =1 {# track} other {# tracks}} to listen to",
   "title_album": "{{title}} ({{year}}) – {count, plural, =1 {# track} other {#tracks}} to listen to",
-  "title_top_decade": "{{title}} - The Must-Haves of the decade | Zeffyr Music",
 
   "description_partage": "I just listened to the album {{album}} of {{artiste}} on ZeffyrMusic.",
   "description_partage_playlist": "Come listen to my playlist {{playlist}} on ZeffyrMusic.",
@@ -157,7 +153,6 @@
 
   "description_album_artist": "Discover '{{title}}', the album by {{artist}} released in {{year}}. Enjoy {count, plural, =1 {one captivating track} other {# captivating tracks}}. Listen for free on Zeffyr Music!",
   "description_album": "Discover '{{title}}', released in {{year}}. Enjoy {count, plural, =1 {one captivating track} other {# captivating tracks}}. Listen for free on Zeffyr Music!",
-  "description_top": "Discover \"{title}\", {description}. Enjoy {count, plural, =1 {one must-hear track} other {# must-hear tracks}}. Listen now!",
   "description_playlist": "Discover the playlist \"{title}\". Enjoy {count, plural, =1 {one carefully selected track} other {# carefully selected tracks}}. Listen now!",
   "description_artist_bio": "Discover {artist}, {description}. Explore {count, plural, =0 {no albums available} =1 {one album available} other {# albums available}}. Listen now!",
   "description_artist": "Discover {artist}. Explore {count, plural, =0 {no albums available} =1 {one album available} other {# albums available}}. Listen now!",
@@ -211,8 +206,6 @@
   "page_not_found": "Page not found",
   "page_not_found_description": "The page you're looking for doesn't exist or has been moved.",
   "generic_error": "An error occurred, please try again later.",
-  "hits_by_decade": "Hits by decade",
-  "top_charts": "Top Charts",
   "cover_family_genres": "Genres",
   "cover_family_eras": "Eras",
   "cover_family_moods": "Moods",

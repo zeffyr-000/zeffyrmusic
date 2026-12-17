@@ -41,7 +41,6 @@ const mockPlaylistData = {
   title: 'title',
   description: 'description',
   est_suivi: false,
-  id_top: '1',
   img_big: 'img_big',
   liste_video: ['1', '2', '3'],
   str_index: [1, 2, 3],
@@ -171,7 +170,7 @@ describe('PlaylistComponent', () => {
   beforeEach(async () => {
     ({ activatedRouteMock, userLibraryServiceMock } = await configurePlaylistTestBed(
       'browser',
-      'top'
+      'playlist'
     ));
   });
 
@@ -223,22 +222,6 @@ describe('PlaylistComponent', () => {
     activatedRouteMock.snapshot.url[0].path = 'like';
     component.initLoad();
     expect(loadLikeSpy).toHaveBeenCalled();
-  });
-
-  it('should call loadPlaylist with correct url when url path is not "like"', () => {
-    const loadPlaylistSpy = vi.spyOn(component, 'loadPlaylist');
-    component.idPlaylist.set(null);
-
-    // Mock ActivatedRoute
-    const activatedRoute = fixture.debugElement.injector.get(ActivatedRoute);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    activatedRoute.snapshot.url = [{ path: 'top' }] as any;
-    activatedRoute.snapshot.paramMap.get = value => (value === 'id_playlist' ? null : '1');
-
-    fixture.detectChanges(); // Initialise le composant
-
-    component.initLoad();
-    expect(loadPlaylistSpy).toHaveBeenCalledWith(environment.URL_SERVER + 'json/top/1');
   });
 
   it('should call loadPlaylist with correct url when url path is playlist', () => {
@@ -331,9 +314,7 @@ describe('PlaylistComponent', () => {
     expect(component.isPrivate()).toBe(false);
     expect(component.idPlaylist()).toEqual(mockPlaylistData.id_playlist);
     // Check other properties in the same way
-    expect(titleServiceSpy).toHaveBeenCalledWith(
-      'title - The Must-Haves of the Moment | Zeffyr Music'
-    );
+    expect(titleServiceSpy).toHaveBeenCalledWith('title');
     //expect(metaService.updateTag).toHaveBeenCalledWith({ property: 'og:description', content: 'description_partage_playlist' });
     expect(googleAnalyticsServiceSpy).toHaveBeenCalledWith(
       '/' + activatedRoute.snapshot.url.join('/'),
@@ -598,7 +579,6 @@ describe('PlaylistComponent', () => {
     expect(playerService.runPlaylist).toHaveBeenCalledWith(
       playlistData,
       0,
-      null,
       'test-playlist-id',
       null
     );
@@ -610,7 +590,7 @@ describe('PlaylistComponent', () => {
 
     component.addInCurrentList();
 
-    expect(playerService.addInCurrentList).toHaveBeenCalledWith(playlistData, null, null);
+    expect(playerService.addInCurrentList).toHaveBeenCalledWith(playlistData, null);
   });
 
   it('should disable play and add-to-list buttons when playlist is empty', () => {
@@ -683,7 +663,7 @@ describe('PlaylistComponent', () => {
 
     component.addVideoInEndCurrentList(videoData);
 
-    expect(playerService.addInCurrentList).toHaveBeenCalledWith([videoData], null, null);
+    expect(playerService.addInCurrentList).toHaveBeenCalledWith([videoData], null);
   });
 
   it.each([
@@ -706,37 +686,7 @@ describe('PlaylistComponent', () => {
     expect(playerService.onPlayPause).toHaveBeenCalled();
   });
 
-  it('should generate top description when id_top is defined', () => {
-    const data: Playlist = {
-      id_playlist: '1',
-      id_perso: '1',
-      description: 'description',
-      est_suivi: false,
-      id_top: '1',
-      title: 'Top Title',
-      img_big: 'img_big',
-      liste_video: ['1', '2', '3'],
-      str_index: [1, 2, 3],
-      tab_video: [
-        {
-          id_video: '1',
-          artiste: 'Artiste 1',
-          artists: [],
-          duree: '100',
-          id_playlist: '1',
-          key: 'XXX-XXX',
-          ordre: '1',
-          titre: 'Titre 1',
-          titre_album: 'Titre album 1',
-        },
-      ],
-    };
-    expect(component.getMetaDescription(data)).toBe(
-      'Discover "{title}", {description}. Enjoy {count, plural, =1 {one must-hear track} other {# must-hear tracks}}. Listen now!'
-    );
-  });
-
-  it('should generate playlist description when neither id_top nor artiste and titre are defined', () => {
+  it('should generate playlist description when neither artiste nor titre are defined', () => {
     const data: Playlist = {
       id_playlist: '1',
       id_perso: '1',
@@ -794,19 +744,6 @@ describe('PlaylistComponent', () => {
     const title = component.getMetaTitle(data);
 
     expect(title).toBe('Test Title');
-  });
-
-  it('should return correct title for a top with decade', () => {
-    const data: Playlist = {
-      id_playlist: '1',
-      id_top: '80s',
-      title: '80s',
-      decade: true,
-    } as Playlist;
-
-    const result = component.getMetaTitle(data);
-
-    expect(result).toBe('80s - The Must-Haves of the decade | Zeffyr Music');
   });
 
   it('should return correct title for an album with artist', () => {
@@ -1084,7 +1021,7 @@ describe('PlaylistComponent', () => {
       );
     });
 
-    it('should not let a member follow a top, replaced by the playlists of Explore', () => {
+    it('should let a member follow a catalogue playlist', () => {
       TestBed.inject(AuthStore).login(
         { pseudo: 'user', idPerso: '42', mail: 'u@test.com', isAdmin: false },
         { darkModeEnabled: false, language: 'en' }
@@ -1097,9 +1034,6 @@ describe('PlaylistComponent', () => {
         ).filter(button => button.textContent?.includes(translocoService.translate('suivre')));
 
       loadThematique({ ...mockPlaylistData, id_perso: '0' });
-      expect(followButtons()).toHaveLength(0);
-
-      loadThematique({ ...mockPlaylistData, id_perso: '0', id_top: '' });
       expect(followButtons()).toHaveLength(1);
     });
 
@@ -1121,13 +1055,11 @@ describe('PlaylistComponent', () => {
       expect(playerService.runPlaylist).toHaveBeenCalledWith(
         mockThematiqueData.tab_video,
         1,
-        null,
         '80608',
         'annees-80'
       );
       expect(playerService.addInCurrentList).toHaveBeenCalledWith(
         mockThematiqueData.tab_video,
-        null,
         'annees-80'
       );
     });
@@ -1403,7 +1335,6 @@ describe('PlaylistComponent', () => {
     /** Puts the component in the "catalogue album" state (see isAlbum) */
     const setUpAlbum = () => {
       component.isLikePage.set(false);
-      component.idTopCharts.set(null);
       component.artist.set('Some Artist');
       component.idPersoOwner.set('0');
     };
@@ -1438,13 +1369,6 @@ describe('PlaylistComponent', () => {
       expect(component.canReportAlbum()).toBe(false);
     });
 
-    it('should not allow reporting on a top chart', () => {
-      login();
-      component.idTopCharts.set('1');
-
-      expect(component.canReportAlbum()).toBe(false);
-    });
-
     it('should not allow reporting on a user playlist', () => {
       login();
       component.idPersoOwner.set('5');
@@ -1452,9 +1376,7 @@ describe('PlaylistComponent', () => {
       expect(component.canReportAlbum()).toBe(false);
     });
 
-    it('should hide the actions menu for an anonymous visitor on a top chart', () => {
-      component.idTopCharts.set('1');
-
+    it('should hide the actions menu for an anonymous visitor on an album', () => {
       expect(component.hasActionsMenu()).toBe(false);
     });
 
@@ -1544,9 +1466,7 @@ describe('PlaylistComponent (Server context)', () => {
 
     component.loadPlaylist(environment.URL_SERVER + 'json/playlist/1');
 
-    expect(titleServiceSpy).toHaveBeenCalledWith(
-      'title - The Must-Haves of the Moment | Zeffyr Music'
-    );
+    expect(titleServiceSpy).toHaveBeenCalledWith('title');
 
     expectOgMetaTags(metaServiceSpy);
 
@@ -1557,31 +1477,6 @@ describe('PlaylistComponent (Server context)', () => {
     expect(component.title()).toEqual('title');
     expect(component.description()).toEqual('description');
     expect(component.imgBig()).toEqual('img_big');
-  });
-
-  it('should set meta tags and title correctly when loadPlaylist is called in server context not id top', () => {
-    const titleServiceSpy = vi.spyOn(titleService, 'setTitle');
-    const metaServiceSpy = metaService.updateTag as Mock;
-    const googleAnalyticsServiceSpy = vi.spyOn(googleAnalyticsService, 'pageView');
-
-    expect(TestBed.inject(PLATFORM_ID)).toBe('server');
-
-    const httpClient = TestBed.inject(HttpClient);
-    vi.spyOn(httpClient, 'get').mockReturnValue(
-      of({
-        ...mockPlaylistData,
-        id_top: undefined as unknown as string,
-        titre: undefined as unknown as string,
-      })
-    );
-
-    component.loadPlaylist(environment.URL_SERVER + 'json/playlist/1');
-
-    expect(titleServiceSpy).toHaveBeenCalledWith('title');
-
-    expectOgMetaTags(metaServiceSpy);
-
-    expect(googleAnalyticsServiceSpy).not.toHaveBeenCalled();
   });
 
   it('should set the canonical URL of a thematic playlist in server context', () => {

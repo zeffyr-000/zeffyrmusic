@@ -15,9 +15,8 @@ export interface Album {
 /** Sort order of an artist's albums: release date (API order) or popularity. */
 export type AlbumSort = 'date' | 'popularity';
 
-/** GET home_init: the home page, /top and /albums */
+/** GET home_init: the home page and /albums */
 export interface HomeInit {
-  top: HomeAlbum[];
   top_albums: HomeAlbum[];
   explore?: HomeExplore;
 }
@@ -29,5 +28,4 @@ export interface HomeAlbum {
   artiste?: string;
   description: string;
   url_image: string;
-  decade?: boolean;
 }

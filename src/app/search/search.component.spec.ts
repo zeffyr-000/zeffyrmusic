@@ -251,7 +251,7 @@ describe('SearchComponent', () => {
   it('should call playerService.addInCurrentList on addVideoInEndCurrentList', () => {
     const video = searchResults2.tab_video[0];
     component.addVideoInEndCurrentList(video);
-    expect(playerService.addInCurrentList).toHaveBeenCalledWith([video], null);
+    expect(playerService.addInCurrentList).toHaveBeenCalledWith([video]);
   });
 
   it('should set limitTrack to listTracks length on moreTracks', () => {

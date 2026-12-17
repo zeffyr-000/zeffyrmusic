@@ -13,29 +13,13 @@ import { provideHttpTesting } from '../testing/http-testing';
 describe('HomeComponent', () => {
   function runCommonTests() {
     it('should set isLoading to false after http request', () => {
-      vi.spyOn(component['initService'], 'getHomeInit').mockReturnValue(
-        of({ top: [], top_albums: [] })
-      );
+      vi.spyOn(component['initService'], 'getHomeInit').mockReturnValue(of({ top_albums: [] }));
       component.ngOnInit();
       expect(component.isLoading()).toBe(false);
     });
 
-    it('should set listTopAlbums and listTop after http request', () => {
-      const data: { top: HomeAlbum[]; top_albums: HomeAlbum[] } = {
-        top: [
-          {
-            id: '1',
-            titre: 'Titre Album',
-            description: 'Description Album',
-            url_image: '',
-          },
-          {
-            id: '2',
-            titre: 'Titre Album 2',
-            description: 'Description Album 2',
-            url_image: '',
-          },
-        ],
+    it('should set listTopAlbums after http request', () => {
+      const data: HomeInit = {
         top_albums: [
           { id: '2', titre: 'Titre Album 2', description: 'Description Album 2', url_image: '' },
         ],
@@ -43,14 +27,12 @@ describe('HomeComponent', () => {
       vi.spyOn(component['initService'], 'getHomeInit').mockReturnValue(of(data));
       component.ngOnInit();
       expect(component['listTopAlbums']()).toEqual(data.top_albums);
-      expect(component['listTop']()).toEqual(data.top);
     });
 
     it('should give the home page its thematic playlists and the first six albums', () => {
       const album = (id: string): HomeAlbum => ({ id, titre: id, description: '', url_image: '' });
       const explore = { une: null, aussi: [], rangee: [], nb_playlists: 75 };
       const data: HomeInit = {
-        top: [],
         top_albums: ['1', '2', '3', '4', '5', '6', '7'].map(album),
         explore,
       };
@@ -69,65 +51,12 @@ describe('HomeComponent', () => {
     });
 
     it.each([
-      ['top', 'top'],
       ['albums', 'albums'],
-      ['not-top-or-albums', 'home'],
+      ['not-albums', 'home'],
     ])('should set page correctly when url segment is "%s"', (segment, expectedPage) => {
       route.snapshot.url = [new UrlSegment(segment, {})];
       component.ngOnInit();
       expect(component['page']).toEqual(expectedPage);
-    });
-
-    it('should correctly filter and sort albums by decade', () => {
-      const data: { top: HomeAlbum[]; top_albums: HomeAlbum[] } = {
-        top: [
-          {
-            id: '3',
-            titre: 'Album sans décennie',
-            description: 'Album sans propriété decade',
-            url_image: '',
-          },
-          {
-            id: '2',
-            titre: 'Album 90s',
-            description: 'Album années 90',
-            url_image: '',
-            decade: true,
-          },
-          {
-            id: '1',
-            titre: 'Album 80s',
-            description: 'Album années 80',
-            url_image: '',
-            decade: true,
-          },
-          {
-            id: '4',
-            titre: 'Album 2000s',
-            description: 'Album années 2000',
-            url_image: '',
-            decade: true,
-          },
-        ],
-        top_albums: [],
-      };
-
-      vi.spyOn(component['initService'], 'getHomeInit').mockReturnValue(of(data));
-
-      component.ngOnInit();
-
-      expect(component['listTopDecade']()).toHaveLength(3);
-
-      expect(component['listTopDecade']()[0].id).toBe('1');
-      expect(component['listTopDecade']()[1].id).toBe('2');
-      expect(component['listTopDecade']()[2].id).toBe('4');
-
-      const albumSansDecade = component['listTopDecade']().find(album => album.id === '3');
-      expect(albumSansDecade).toBeUndefined();
-
-      expect(component['listTopDecade']()[0].titre).toBe('Album 80s');
-      expect(component['listTopDecade']()[1].titre).toBe('Album 90s');
-      expect(component['listTopDecade']()[2].titre).toBe('Album 2000s');
     });
   }
 
@@ -177,9 +106,7 @@ describe('HomeComponent', () => {
     runCommonTests();
 
     it('should set title and meta tags on init in browser', () => {
-      vi.spyOn(component['initService'], 'getHomeInit').mockReturnValue(
-        of({ top: [], top_albums: [] })
-      );
+      vi.spyOn(component['initService'], 'getHomeInit').mockReturnValue(of({ top_albums: [] }));
       component.ngOnInit();
       expect(titleService.setTitle).toHaveBeenCalledWith(
         'Écoutez de la Musique Gratuite et Sans Pub - ZeffyrMusic'
@@ -235,9 +162,7 @@ describe('HomeComponent', () => {
     runCommonTests();
 
     it('should set title and meta tags on init in server but not call GA', () => {
-      vi.spyOn(component['initService'], 'getHomeInit').mockReturnValue(
-        of({ top: [], top_albums: [] })
-      );
+      vi.spyOn(component['initService'], 'getHomeInit').mockReturnValue(of({ top_albums: [] }));
       component.ngOnInit();
       expect(titleService.setTitle).toHaveBeenCalledWith(
         'Écoutez de la Musique Gratuite et Sans Pub - ZeffyrMusic'
@@ -252,17 +177,13 @@ describe('HomeComponent', () => {
     });
 
     it('should render empty lists instead of throwing when the API body is malformed', () => {
-      vi.spyOn(component['initService'], 'getHomeInit').mockReturnValue(
-        of({} as { top: HomeAlbum[]; top_albums: HomeAlbum[] })
-      );
+      vi.spyOn(component['initService'], 'getHomeInit').mockReturnValue(of({} as HomeInit));
 
       expect(() => component.ngOnInit()).not.toThrow();
 
       expect(component.isLoading()).toBe(false);
       expect(component.homeAlbums()).toEqual([]);
       expect(component.explore()).toBeNull();
-      expect(component.listTop()).toEqual([]);
-      expect(component.listTopDecade()).toEqual([]);
       expect(component.listTopAlbums()).toEqual([]);
     });
   });

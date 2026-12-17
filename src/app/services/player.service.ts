@@ -164,7 +164,7 @@ export class PlayerService implements OnDestroy {
   }
 
   removeToPlaylist(index: number) {
-    this.queueStore.setSource(null, null);
+    this.queueStore.setSource(null);
 
     const tabIndex = this.queueStore.tabIndex();
     const currentIndex = this.queueStore.currentIndex();
@@ -202,19 +202,11 @@ export class PlayerService implements OnDestroy {
     this.uiStore.openAddVideoModal({ key, artist, title, duration: durationNum });
   }
 
-  addInCurrentList(
-    playlist: Video[],
-    idTopCharts: string | null = '',
-    identifiantThematique: string | null = null
-  ) {
+  addInCurrentList(playlist: Video[], identifiantThematique: string | null = null) {
     if (this.queueStore.items().length === 0) {
-      this.queueStore.setSource(
-        playlist[0]?.id_playlist ?? null,
-        idTopCharts,
-        identifiantThematique
-      );
+      this.queueStore.setSource(playlist[0]?.id_playlist ?? null, identifiantThematique);
     } else {
-      this.queueStore.setSource(null, null);
+      this.queueStore.setSource(null);
     }
     this.queueStore.addToQueue(playlist);
   }
@@ -226,7 +218,6 @@ export class PlayerService implements OnDestroy {
   runPlaylist(
     playlist: Video[],
     index: number,
-    idTopCharts: string | null = '',
     playlistId: string | null = null,
     identifiantThematique: string | null = null
   ) {
@@ -235,7 +226,7 @@ export class PlayerService implements OnDestroy {
     }
 
     const sourcePlaylistId = playlistId ?? playlist[0]?.id_playlist ?? null;
-    this.queueStore.setQueue(playlist, sourcePlaylistId, idTopCharts, identifiantThematique);
+    this.queueStore.setQueue(playlist, sourcePlaylistId, identifiantThematique);
 
     this.lecture(index, true);
   }

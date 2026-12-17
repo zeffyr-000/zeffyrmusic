@@ -6,14 +6,9 @@ import { environment } from 'src/environments/environment';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
-  { path: 'top', component: HomeComponent },
   { path: 'albums', component: HomeComponent },
   {
     path: 'playlist/:id_playlist',
-    loadComponent: () => import('./playlist/playlist.component').then(m => m.PlaylistComponent),
-  },
-  {
-    path: 'top/:id',
     loadComponent: () => import('./playlist/playlist.component').then(m => m.PlaylistComponent),
   },
   // Thematic playlists (API docs/playlists-thematiques.md)

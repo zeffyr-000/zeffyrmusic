@@ -2,7 +2,7 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { environment } from '../../environments/environment';
 import { InitService, PingResponse } from './init.service';
-import { HomeAlbum } from '../models/album.model';
+import { HomeInit } from '../models/album.model';
 import { getTranslocoTestingProviders } from '../transloco-testing';
 import { makeStateKey, PLATFORM_ID, TransferState } from '@angular/core';
 import { AuthStore } from '../store';
@@ -36,15 +36,7 @@ describe('InitService', () => {
     tab_video: [],
   };
 
-  const mockHomeData = {
-    top: [
-      {
-        id: '1',
-        titre: 'Album 1',
-        description: 'Description 1',
-        url_image: 'image1.jpg',
-      },
-    ],
+  const mockHomeData: HomeInit = {
     top_albums: [{ id: '2', titre: 'Album 2', description: 'Artiste 2', url_image: 'image2.jpg' }],
   };
 
@@ -199,13 +191,13 @@ describe('InitService', () => {
     });
 
     describe('getHomeInit', () => {
-      const HOME_KEY = makeStateKey<{ top: HomeAlbum[]; top_albums: HomeAlbum[] }>('homeData');
+      const HOME_KEY = makeStateKey<HomeInit>('homeData');
 
       it('should use cached data from TransferState and remove it', () => {
         vi.spyOn(transferState, 'get').mockReturnValue(mockHomeData);
         const removeSpy = vi.spyOn(transferState, 'remove');
 
-        let result: { top: HomeAlbum[]; top_albums: HomeAlbum[] } | undefined;
+        let result: HomeInit | undefined;
         service.getHomeInit().subscribe(data => {
           result = data;
         });
@@ -220,7 +212,7 @@ describe('InitService', () => {
       it('should make HTTP request when no cached data exists', () => {
         vi.spyOn(transferState, 'get').mockReturnValue(null);
 
-        let result: { top: HomeAlbum[]; top_albums: HomeAlbum[] } | undefined;
+        let result: HomeInit | undefined;
         service.getHomeInit().subscribe(data => {
           result = data;
         });
@@ -379,13 +371,13 @@ describe('InitService', () => {
     });
 
     describe('getHomeInit', () => {
-      const HOME_KEY = makeStateKey<{ top: HomeAlbum[]; top_albums: HomeAlbum[] }>('homeData');
+      const HOME_KEY = makeStateKey<HomeInit>('homeData');
 
       it('should store data in TransferState when on server', () => {
         vi.spyOn(transferState, 'get').mockReturnValue(null);
         const setSpy = vi.spyOn(transferState, 'set');
 
-        let result: { top: HomeAlbum[]; top_albums: HomeAlbum[] } | undefined;
+        let result: HomeInit | undefined;
         service.getHomeInit().subscribe(data => {
           result = data;
         });

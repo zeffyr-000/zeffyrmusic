@@ -171,9 +171,7 @@ export class AppComponent implements OnInit {
     if (this.queueStore.sourceThematique()) {
       return `/explore/${this.queueStore.sourceThematique()}`;
     }
-    return this.queueStore.sourceTopChartsId()
-      ? `/top/${this.queueStore.sourceTopChartsId()}`
-      : `/playlist/${this.queueStore.sourcePlaylistId()}`;
+    return `/playlist/${this.queueStore.sourcePlaylistId()}`;
   }
 
   /** The playlist is already on screen: on its own page, or on the home page when it is the featured one */

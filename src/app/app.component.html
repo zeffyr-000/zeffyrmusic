@@ -2,9 +2,7 @@
 <app-header id="header" class="navbar navbar-inverse fixed-top"></app-header>
 <app-control-bar />
 
-@if (
-  (queueStore.sourceTopChartsId() || queueStore.sourcePlaylistId()) && !isRedirectingToCurrentUrl()
-) {
+@if (queueStore.sourcePlaylistId() && !isRedirectingToCurrentUrl()) {
   <a
     class="back-to-playlist-banner"
     [attr.aria-label]="'back_current_playlist' | transloco"
