@@ -12,7 +12,6 @@ export interface QueueState {
   tabIndexOriginal: number[];
   isShuffled: boolean;
   sourcePlaylistId: string | null;
-  sourceTopChartsId: string | null;
   /** Thematic playlist identifiant, for the link back to /explore/:identifiant */
   sourceThematique: string | null;
 }
@@ -24,6 +23,5 @@ export const initialQueueState: QueueState = {
   tabIndexOriginal: [],
   isShuffled: false,
   sourcePlaylistId: null,
-  sourceTopChartsId: null,
   sourceThematique: null,
 };

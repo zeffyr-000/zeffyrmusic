@@ -18,7 +18,7 @@ test.describe('SEO', () => {
   });
 
   test('playlist page title contains playlist name', async ({ page }) => {
-    await page.goto('/top/1');
+    await page.goto('/playlist/1');
     await expect(page).toHaveTitle(/La Hit List/);
   });
 });

@@ -18,7 +18,6 @@ const fixtureMap: Record<string, string> = {
   'json/explore': 'explore.json',
   'json/playlist/1': 'playlist-1.json',
   'json/playlist/private-1': 'playlist-private.json',
-  'json/top/1': 'playlist-1.json',
   'fullsearch1/': 'search-rock-1.json',
   'fullsearch2/': 'search-rock-2.json',
 };

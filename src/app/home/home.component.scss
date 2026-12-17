@@ -1,9 +1,0 @@
-// =============================================================================
-// HOME COMPONENT - Container of /top (the home page and /albums have their own component)
-// =============================================================================
-
-// Prevents flex stretch from #content
-#content-top-top {
-  height: auto;
-  flex: none;
-}

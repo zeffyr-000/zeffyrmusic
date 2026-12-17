@@ -123,22 +123,15 @@ describe('QueueStore', () => {
       expect(store.tabIndex()).toEqual([0, 1]);
     });
 
-    it('should set topChartsId', () => {
-      store.setQueue([mockVideo1], null, 'top-charts-1');
-
-      expect(store.sourceTopChartsId()).toBe('top-charts-1');
-      expect(store.sourceThematique()).toBeNull();
-    });
-
     it('should set the thematic playlist identifiant', () => {
-      store.setQueue([mockVideo1], '80608', null, 'annees-80');
+      store.setQueue([mockVideo1], '80608', 'annees-80');
 
       expect(store.sourcePlaylistId()).toBe('80608');
       expect(store.sourceThematique()).toBe('annees-80');
     });
 
     it('should set and clear the thematic source with setSource', () => {
-      store.setSource('80608', null, 'annees-80');
+      store.setSource('80608', 'annees-80');
       expect(store.sourceThematique()).toBe('annees-80');
 
       store.setSource(null);

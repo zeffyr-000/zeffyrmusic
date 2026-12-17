@@ -98,13 +98,7 @@ describe('PlaylistHighlightsComponent', () => {
     expect(text('.cta')).toContain('Écouter');
 
     playButton().click();
-    expect(playerService.runPlaylist).toHaveBeenCalledWith(
-      VIDEOS,
-      0,
-      null,
-      '80639',
-      'noel-en-chansons'
-    );
+    expect(playerService.runPlaylist).toHaveBeenCalledWith(VIDEOS, 0, '80639', 'noel-en-chansons');
     expect(playlistService.getPlaylist).not.toHaveBeenCalled();
   });
 
@@ -154,7 +148,7 @@ describe('PlaylistHighlightsComponent', () => {
 
   it('should not offer to pause another playlist', () => {
     preload();
-    TestBed.inject(QueueStore).setQueue([{ key: 'k9' }] as Video[], '1', null, 'disco');
+    TestBed.inject(QueueStore).setQueue([{ key: 'k9' }] as Video[], '1', 'disco');
     TestBed.inject(PlayerStore).play();
     render();
     expect(text('.cta')).toContain('Écouter');

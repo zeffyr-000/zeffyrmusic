@@ -4,7 +4,7 @@ import { mockApiRoutes } from './helpers/mock-api';
 test.describe('Playlist page — La Hit List', () => {
   test.beforeEach(async ({ page }) => {
     await mockApiRoutes(page);
-    await page.goto('/top/1');
+    await page.goto('/playlist/1');
   });
 
   test('has the correct page title', async ({ page }) => {

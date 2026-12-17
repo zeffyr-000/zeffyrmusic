@@ -115,7 +115,6 @@ export class PlaylistComponent {
     () => this.imgBigRaw() || `${environment.URL_ASSETS}assets/img/default.jpg`
   );
   readonly hasCustomImg = computed(() => !!this.imgBigRaw());
-  readonly idTopCharts = signal<string | null>(null);
   readonly idPersoOwner = signal('');
   readonly title = signal('');
   readonly titre = signal('');
@@ -125,12 +124,7 @@ export class PlaylistComponent {
   readonly isLikePage = signal(false);
   /** Catalogue entry when the page is a thematic playlist (/explore/:identifiant) */
   readonly thematique = signal<PlaylistThematique | null>(null);
-  readonly schemaType = computed(() => {
-    if (this.idTopCharts()) {
-      return 'MusicGroup';
-    }
-    return this.thematique() ? 'MusicPlaylist' : 'MusicAlbum';
-  });
+  readonly schemaType = computed(() => (this.thematique() ? 'MusicPlaylist' : 'MusicAlbum'));
   isBrowser: boolean;
   private hasRobotsTag = false;
 
@@ -227,11 +221,11 @@ export class PlaylistComponent {
 
   readonly isReorderable = computed(() => this.isLikePage() || this.isOwner());
 
-  /** True when the playlist is an album (has artist, not a top chart, not likes, not a user playlist) */
+  /** True when the playlist is an album (has artist, not likes, not a user playlist) */
   readonly isAlbum = computed(() => {
     const ownerId = this.idPersoOwner();
     const isUserPlaylist = !!ownerId && ownerId !== '0';
-    return !this.isLikePage() && !this.idTopCharts() && !!this.artist() && !isUserPlaylist;
+    return !this.isLikePage() && !!this.artist() && !isUserPlaylist;
   });
 
   /** Reporting is offered on catalogue albums to signed-in users only */
@@ -359,14 +353,11 @@ export class PlaylistComponent {
       this.loadLike();
     } else {
       const idPlaylist = this.activatedRoute.snapshot.paramMap.get('id_playlist');
-      const id = this.activatedRoute.snapshot.paramMap.get('id');
       const identifiant = this.activatedRoute.snapshot.paramMap.get('identifiant');
 
       let url: string;
       if (idPlaylist !== null) {
         url = environment.URL_SERVER + 'json/playlist/' + idPlaylist;
-      } else if (this.activatedRoute.snapshot.url[0].path === 'top') {
-        url = environment.URL_SERVER + 'json/top/' + id;
       } else if (identifiant !== null) {
         url = environment.URL_SERVER + 'json/explore/' + identifiant;
       } else {
@@ -382,12 +373,6 @@ export class PlaylistComponent {
 
     if (data.playlist_thematique) {
       description = this.localized(data.playlist_thematique.accroche);
-    } else if (data.id_top !== undefined) {
-      description = this.translocoService.translate('description_top', {
-        title: data.title,
-        count: data.tab_video?.length || 0,
-        description: data.description,
-      });
     } else if (data.artiste !== undefined && data.titre !== undefined) {
       description = this.translocoService.translate(
         data.artiste ? 'description_album_artist' : 'description_album',
@@ -421,12 +406,6 @@ export class PlaylistComponent {
         : this.translocoService.translate('title_playlist_thematique', {
             title: this.localized(titre),
           });
-    } else if (data.id_top !== undefined) {
-      if (data.decade) {
-        title = this.translocoService.translate('title_top_decade', { title: data.title });
-      } else {
-        title = this.translocoService.translate('title_top_element', { title: data.title });
-      }
     } else if (data.artiste !== undefined && data.titre !== undefined) {
       title = this.translocoService.translate(data.artiste ? 'title_album_artist' : 'title_album', {
         title: data.titre,
@@ -521,7 +500,6 @@ export class PlaylistComponent {
     this.idPlaylist.set('');
     this.playlist.set([]);
     this.imgBigRaw.set('');
-    this.idTopCharts.set(null);
     this.title.set('');
     this.titre.set('');
     this.description.set('');
@@ -538,7 +516,6 @@ export class PlaylistComponent {
     this.idPlaylist.set(data.id_playlist);
     this.playlist.set(data.tab_video);
     this.imgBigRaw.set(data.img_big || '');
-    this.idTopCharts.set(data.id_top || null);
     const thematique = data.playlist_thematique ?? null;
     this.thematique.set(thematique);
     this.title.set(thematique ? this.localized(thematique.titre) : data.title);
@@ -646,7 +623,7 @@ export class PlaylistComponent {
     if (data.playlist_thematique) {
       return `explore/${data.playlist_thematique.identifiant}`;
     }
-    return data.id_top ? `top/${data.id_top}` : `playlist/${this.idPlaylist()}`;
+    return `playlist/${this.idPlaylist()}`;
   }
 
   /** A thematic playlist that is not available answers 200: keep it out of search engines */
@@ -696,7 +673,6 @@ export class PlaylistComponent {
     this.playerService.runPlaylist(
       this.playlist(),
       index,
-      this.idTopCharts(),
       this.idPlaylist(),
       this.thematique()?.identifiant ?? null
     );
@@ -707,11 +683,7 @@ export class PlaylistComponent {
   }
 
   addInCurrentList() {
-    this.playerService.addInCurrentList(
-      this.playlist(),
-      this.idTopCharts(),
-      this.thematique()?.identifiant ?? null
-    );
+    this.playerService.addInCurrentList(this.playlist(), this.thematique()?.identifiant ?? null);
   }
 
   addVideo(key: string, artist: string, title: string, duration: string | number) {
@@ -732,11 +704,7 @@ export class PlaylistComponent {
   }
 
   addVideoInEndCurrentList(video: Video) {
-    this.playerService.addInCurrentList(
-      [video],
-      this.idTopCharts(),
-      this.thematique()?.identifiant ?? null
-    );
+    this.playerService.addInCurrentList([video], this.thematique()?.identifiant ?? null);
   }
 
   /** Handles track reorder via drag-and-drop */

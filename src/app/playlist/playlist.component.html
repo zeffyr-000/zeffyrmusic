@@ -36,7 +36,7 @@
                 appDefaultImage
                 itemprop="image"
               />
-              @if (isOwner() && !idTopCharts()) {
+              @if (isOwner()) {
                 <div class="thumbnail-overlay rounded">
                   <button
                     type="button"
@@ -72,7 +72,7 @@
           }
 
           <div id="playlist-header-title" class="col col-8 p-0">
-            @if (idTopCharts() === null && titre() !== '') {
+            @if (titre() !== '') {
               <h1 class="m-t-0 h3" itemprop="name" data-testid="playlist-title">{{ titre() }}</h1>
             }
             @if (titre() === '') {
@@ -114,12 +114,10 @@
                   {{ 'pause' | transloco }}
                 </button>
               }
-              <!-- Tops can no longer be followed: their Explore playlists replace them -->
               @if (
                 authStore.isAuthenticated() &&
                 idPersoOwner() !== authStore.idPerso() &&
-                idPlaylist() !== '' &&
-                !idTopCharts()
+                idPlaylist() !== ''
               ) {
                 <button
                   type="button"

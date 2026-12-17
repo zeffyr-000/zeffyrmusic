@@ -7,8 +7,6 @@ export interface Playlist {
   title: string;
   description: string;
   est_suivi: boolean;
-  id_top?: string;
-  decade?: boolean;
   img_big: string;
   og_image?: string;
   liste_video: string[];
