@@ -104,6 +104,38 @@ describe('MySelectionComponent', () => {
     ]);
   });
 
+  it('should write on the cover only the artist of the month, which the card does not name', () => {
+    const thematique = {
+      identifiant: 'annees-80',
+      famille: 'epoques',
+      titre: { fr: 'Années 80', en: 'The ’80s' },
+      accroche: { fr: '', en: '' },
+      pictogramme: 'radiocassette',
+      ton: 2,
+      artiste: '',
+    };
+    userDataStore.setFollows([
+      { id_playlist: '1', titre: 'Années 80', thematique },
+      {
+        id_playlist: '2',
+        titre: 'L’artiste du mois',
+        thematique: {
+          ...thematique,
+          identifiant: 'l-artiste-du-mois',
+          titre: { fr: 'L’artiste du mois', en: 'Artist of the Month' },
+          artiste: 'Jul',
+        },
+      },
+    ]);
+    fixture.detectChanges();
+
+    const covers: HTMLElement[] = Array.from(
+      fixture.nativeElement.querySelectorAll('app-playlist-cover')
+    );
+    expect(covers.map(cover => cover.classList.contains('cover-untitled'))).toEqual([true, false]);
+    expect(covers[1].querySelector('.cover-title')?.textContent).toBe('Jul');
+  });
+
   it('should track pageView on init', () => {
     expect(googleAnalyticsServiceMock.pageView).toHaveBeenCalledWith(
       '/my-selection',

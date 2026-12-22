@@ -3,11 +3,9 @@
     <a class="row-item" data-testid="playlist-card" [routerLink]="['/explore', playlist.id]">
       <span class="row-cover">
         <app-playlist-cover
+          [playlistId]="playlist.cover.id"
           [title]="playlist.cover.title"
           [label]="playlist.cover.label"
-          [family]="playlist.cover.family"
-          [pictogram]="playlist.cover.pictogram"
-          [tone]="playlist.cover.tone"
           decorative
         />
       </span>

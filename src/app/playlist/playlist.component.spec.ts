@@ -1070,6 +1070,7 @@ describe('PlaylistComponent', () => {
       const element: HTMLElement = fixture.nativeElement;
       const cover = element.querySelector('[data-testid="playlist-cover"] app-playlist-cover');
       expect(cover?.querySelector('.cover-title')?.textContent?.trim()).toBe('The ’80s');
+      expect(cover?.classList).toContain('cover-untitled');
       expect(cover?.getAttribute('aria-hidden')).toBe('true');
       expect(element.querySelector('[data-testid="playlist-image"]')).toBeNull();
       expect(metaService.updateTag).toHaveBeenCalledWith({
@@ -1088,6 +1089,25 @@ describe('PlaylistComponent', () => {
         name: 'twitter:card',
         content: 'summary_large_image',
       });
+    });
+
+    it('should keep the artist of the month on the cover, as the header does not name it', () => {
+      loadThematique({
+        ...mockThematiqueData,
+        playlist_thematique: {
+          ...mockThematiqueData.playlist_thematique,
+          identifiant: 'l-artiste-du-mois',
+          titre: { fr: 'L’artiste du mois', en: 'Artist of the Month' },
+          artiste: 'Jul',
+        },
+      });
+
+      const cover: HTMLElement = fixture.nativeElement.querySelector(
+        '[data-testid="playlist-cover"] app-playlist-cover'
+      );
+      expect(cover.classList).not.toContain('cover-untitled');
+      expect(cover.querySelector('.cover-label')?.textContent).toBe('Artist of the Month');
+      expect(cover.querySelector('.cover-title')?.textContent).toBe('Jul');
     });
 
     it('should drop the share image size of a thematic playlist on a regular one', () => {

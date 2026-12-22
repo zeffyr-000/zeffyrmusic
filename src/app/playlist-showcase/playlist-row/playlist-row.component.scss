@@ -85,6 +85,10 @@
   }
 }
 
+.row-item:active .row-cover {
+  @include cover-press;
+}
+
 @container (min-width: 560px) {
   .row-covers {
     display: grid;

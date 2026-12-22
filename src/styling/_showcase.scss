@@ -105,7 +105,7 @@ $text-strong: #2c2c2c;
 
 $arrow: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%232c2c2c' d='M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z'/%3E%3C/svg%3E";
 
-/// Arrow of a cover that opens a page, hidden until cover-lift. The pictogram holds the other corner
+/// Arrow of a cover that opens a page, hidden until cover-lift
 @mixin cover-arrow {
   position: relative;
 
@@ -138,8 +138,10 @@ $arrow: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0
   }
 }
 
-/// Every clickable cover lifts on hover, like the cards of the site
+/// Every clickable cover lifts on hover, like the cards of the site. A drawn cover also brightens
 @mixin cover-lift {
+  --cover-overlay: rgb(255 255 255 / 10%);
+
   transform: translateY(-4px);
   box-shadow: var(--shadow-md);
 
@@ -151,6 +153,11 @@ $arrow: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0
     opacity: 1;
     transform: none;
   }
+}
+
+/// A drawn cover darkens while it is pressed
+@mixin cover-press {
+  --cover-overlay: rgb(0 0 0 / 18%);
 }
 
 @mixin title-hover {

@@ -12,13 +12,12 @@
       [routerLink]="['/explore', une.id]"
     >
       <app-playlist-cover
+        [playlistId]="une.cover.id"
         [title]="une.cover.title"
         [label]="une.cover.label"
-        [family]="une.cover.family"
-        [pictogram]="une.cover.pictogram"
-        [tone]="une.cover.tone"
         decorative
         untitled
+        priority
       />
     </a>
     <div class="featured-text">
@@ -54,11 +53,9 @@
           >
             <app-playlist-cover
               class="current-cover"
+              [playlistId]="playlist.cover.id"
               [title]="playlist.cover.title"
               [label]="playlist.cover.label"
-              [family]="playlist.cover.family"
-              [pictogram]="playlist.cover.pictogram"
-              [tone]="playlist.cover.tone"
               decorative
             />
             <span class="current-title">{{ playlist.title }}</span>

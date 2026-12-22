@@ -1,89 +1,69 @@
 import { Component, booleanAttribute, computed, input } from '@angular/core';
-import { TranslocoPipe } from '@jsverse/transloco';
 import { environment } from 'src/environments/environment';
-import { CoverFamily, CoverFormat, CoverTone } from './playlist-cover.model';
+import { CoverFormat } from './playlist-cover.model';
 import {
-  COVER_FAMILIES,
-  coverBackground,
-  coverLongestWord,
-  coverMotif,
+  COVER_ONE_LINE_MAX,
+  coverArtwork,
+  coverArtworkUrl,
+  coverShareTitleSize,
+  coverTitle,
   coverTitleSize,
-  coverTone,
-  coverVisual,
-  findPictogram,
-  shapeClasses,
 } from './playlist-cover.utils';
 
-/** Shape ready to bind: its colours are CSS classes resolved against the family palette. */
-interface DrawnShape {
-  readonly d: string;
-  readonly classes: string;
-  readonly strokeWidth: number | null;
-}
-
 /**
- * Cover of a thematic playlist, drawn by the site from the catalogue data
- * (title, family, pictogram, tone). Fluid: it fills the width of its container
- * and adapts its content to the rendered size through container queries.
+ * Cover of a thematic playlist: its drawing (assets/covers/art), with the title written over it.
+ * Fluid: it fills the width of its container, and drops the title under 100 px.
  */
 @Component({
   selector: 'app-playlist-cover',
   templateUrl: './playlist-cover.component.html',
   styleUrl: './playlist-cover.component.scss',
-  imports: [TranslocoPipe],
   host: {
     '[class.cover-square]': "format() === 'square'",
     '[class.cover-share]': "format() === 'share'",
     '[class.cover-flat]': '!rounded()',
     '[class.cover-untitled]': 'untitled()',
-    '[class.cover-labelled]': '!!label()',
-    '[style.--cover-bg]': 'background()',
-    '[style.--cover-accent]': 'palette().accent',
-    '[style.--cover-deep]': 'palette().deep',
-    '[style.--cover-longest]': 'longestWord()',
+    '[class.cover-two-lines]': 'twoLines()',
+    '[class.cover-wide-fade]': '!!artwork().wideFade',
+    '[style.--cover-text]': 'artwork().text',
+    '[style.--cover-shade]': 'artwork().shade',
+    '[style.--cover-strength]': "artwork().strength + '%'",
+    '[style.--cover-panel]': 'artwork().panel',
+    '[style.--cover-title-size]': "titleSize() + 'cqw'",
     '[attr.role]': "decorative() ? null : 'img'",
     '[attr.aria-label]': 'decorative() ? null : title()',
     '[attr.aria-hidden]': "decorative() ? 'true' : null",
   },
 })
 export class PlaylistCoverComponent {
-  // Inputs
+  /** Playlist identifiant: names its drawing and its colours */
+  readonly playlistId = input.required<string>();
   readonly title = input.required<string>();
-  /** Replaces the family name above the title, and stays readable on small covers */
+  /** Written above the title, and stays readable on small covers */
   readonly label = input<string | null | undefined>(null);
-  readonly family = input.required<CoverFamily>();
-  readonly pictogram = input<string | null | undefined>(null);
-  readonly tone = input<CoverTone | null | undefined>(null);
-  readonly imageUrl = input<string | null | undefined>(null);
   readonly format = input<CoverFormat>('square');
-  /** True when the title is already written next to the cover (cards, lists). */
+  /** True when the title is already written next to the cover, or given to screen readers by the card. */
   readonly decorative = input(false, { transform: booleanAttribute });
-  /** Square cover without its title, pictogram centred: only for the featured playlist, whose title is written beside it. */
+  /** The drawing alone, for a cover whose title (and artist of the month) is written beside it. */
   readonly untitled = input(false, { transform: booleanAttribute });
-  /** False for exported images (share): square corners. */
+  /** Loads the drawing at once: for the main cover of a page. */
+  readonly priority = input(false, { transform: booleanAttribute });
+  /** False for exported images: square corners. */
   readonly rounded = input(true, { transform: booleanAttribute });
 
-  /** Light logo printed on the share format. */
-  readonly brandUrl = `${environment.URL_ASSETS}assets/img/logo_light.png`;
-
-  // Computed
-  readonly palette = computed(() => COVER_FAMILIES[this.family()]);
-  readonly background = computed(() =>
-    coverBackground(this.family(), coverTone(this.title(), this.tone()))
+  readonly artwork = computed(() => coverArtwork(this.playlistId()));
+  readonly artworkUrl = computed(() => coverArtworkUrl(this.playlistId()));
+  readonly writtenTitle = computed(() => coverTitle(this.title()));
+  readonly titleSize = computed(() =>
+    this.format() === 'share'
+      ? coverShareTitleSize(this.writtenTitle())
+      : coverTitleSize(this.writtenTitle())
   );
-  readonly visual = computed(() =>
-    coverVisual({ pictogram: this.pictogram(), imageUrl: this.imageUrl() })
-  );
-  readonly motif = computed(() => coverMotif(this.title()));
-  readonly titleSize = computed(() => coverTitleSize(this.title()));
-  readonly longestWord = computed(() => coverLongestWord(this.title()));
-  readonly familyKey = computed(() => `cover_family_${this.family()}`);
-  readonly pictogramTransform = computed(() => findPictogram(this.pictogram())?.transform ?? null);
-  readonly shapes = computed<readonly DrawnShape[]>(() =>
-    (findPictogram(this.pictogram())?.shapes ?? []).map(shape => ({
-      d: shape.d,
-      classes: shapeClasses(shape.fill, shape.stroke),
-      strokeWidth: shape.strokeWidth ?? null,
-    }))
+  /** A label counts as a line: the gradient must reach it. */
+  readonly twoLines = computed(() => !!this.label() || this.title().length > COVER_ONE_LINE_MAX);
+  /** Logo of the share format, dark on a light panel. */
+  readonly brandUrl = computed(
+    () =>
+      `${environment.URL_ASSETS}assets/covers/logo_${this.artwork().lightPanel ? 'dark' : 'light'}.png`
   );
 }

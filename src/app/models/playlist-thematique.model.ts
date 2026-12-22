@@ -14,9 +14,8 @@ export interface PlaylistThematique {
   tags: string[];
   actualisation: 'flux' | 'rotation' | 'saisonniere';
   affichage: { debut: string; fin: string };
-  /** Pictogram key of the cover (PICTOGRAMS in playlist-cover) */
+  /** No longer drawn, like `ton`: the cover is found by `identifiant` (playlist-cover) */
   pictogramme: string;
-  /** Cover background, one of the three tones of the family: 0, 1 or 2 */
   ton: number;
   /** Artist of the month, written on its cover; empty for the other playlists */
   artiste: string;
