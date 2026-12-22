@@ -241,6 +241,11 @@ a {
   }
 }
 
+.featured:has(.featured-link:active) .featured-cover,
+.current-item:active .current-cover {
+  @include cover-press;
+}
+
 // --- Content column of a tablet or a small laptop ---
 
 @container (min-width: 560px) {
@@ -257,7 +262,7 @@ a {
       var(--showcase-surface) 55%
     );
 
-    // Brand signature before « Featured », as on the covers
+    // Brand signature before « Featured »
     .eyebrow::before {
       flex: none;
       width: 24px;

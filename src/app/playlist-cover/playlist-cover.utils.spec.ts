@@ -1,149 +1,81 @@
+import { existsSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { environment } from 'src/environments/environment';
-import { PICTOGRAMS } from './playlist-cover.pictograms';
+import { COVER_ARTWORKS } from './playlist-cover.artworks';
+import catalog from './playlist-cover.catalog.json';
 import {
-  COVER_FAMILIES,
-  COVER_FAMILY_ORDER,
-  coverBackground,
-  coverLongestWord,
-  coverMotif,
-  coverTitleSize,
-  coverTone,
-  coverVisual,
-  findPictogram,
-  shapeClasses,
-  stableHash,
+  coverArtwork,
+  coverArtworkUrl,
+  coverShareTitleSize,
   coverShareUrl,
+  coverTitle,
+  coverTitleSize,
   thematiqueCover,
-  toPlaylistCoverData,
 } from './playlist-cover.utils';
 
 describe('playlist cover utils', () => {
-  it('should keep the six families in the filters order', () => {
-    expect(COVER_FAMILY_ORDER).toEqual([
-      'genres',
-      'eras',
-      'moods',
-      'activities',
-      'moments',
-      'artists',
-    ]);
-    expect(Object.keys(COVER_FAMILIES)).toHaveLength(6);
+  it('should ship the colours, the drawing and the share image of every playlist', () => {
+    const ids = catalog.map(row => row.id);
+    expect(Object.keys(COVER_ARTWORKS).sort()).toEqual([...ids].sort());
+    const missing = ids.filter(
+      id =>
+        !existsSync(`src/assets/covers/art/${id}.svg`) ||
+        !existsSync(`src/assets/covers/share/${id}.png`)
+    );
+    expect(missing).toEqual([]);
   });
 
-  it('should ship the 93 validated pictograms, each drawable in 8 shapes or less', () => {
-    const entries = Object.values(PICTOGRAMS);
-    expect(entries).toHaveLength(93);
-    for (const pictogram of entries) {
-      expect(pictogram.shapes.length).toBeGreaterThan(0);
-      expect(pictogram.shapes.length).toBeLessThanOrEqual(8);
-    }
+  it('should keep a readable title when the colours are missing', () => {
+    expect(coverArtwork('unknown')).toMatchObject({ text: '#fff', shade: '#1c1c1c' });
   });
 
-  it('should use the tone given by the catalogue', () => {
-    expect(coverTone('Années 80', 2)).toBe(2);
-    expect(coverTone('Années 80', 0)).toBe(0);
+  it('should find the drawing by identifiant', () => {
+    expect(coverArtworkUrl('disco')).toBe(`${environment.URL_ASSETS}assets/covers/art/disco.svg`);
   });
 
-  it('should derive a stable tone when the catalogue gives none', () => {
-    const tone = coverTone('Nouvelle playlist', null);
-    expect([0, 1, 2]).toContain(tone);
-    expect(coverTone('Nouvelle playlist', undefined)).toBe(tone);
-    expect(stableHash('abc')).toBe(stableHash('abc'));
+  it('should keep the punctuation with the word before it', () => {
+    expect(coverTitle('Rap : le top')).toBe('Rap\u00a0: le top');
+    expect(coverTitle('Enfin vendredi !')).toBe('Enfin vendredi\u00a0!');
+    expect(coverTitle('Pop rock')).toBe('Pop rock');
   });
 
-  it('should pick the background among the family tones', () => {
-    expect(coverBackground('moments', 0)).toBe('#9B1C2E');
-    expect(coverBackground('genres', 2)).toBe('#275DA0');
+  it('should write short titles large and shrink the others to fit', () => {
+    expect(coverTitleSize('Disco')).toBe(11.6);
+    expect(coverTitleSize('Musiques de films')).toBeCloseTo(10.15, 2);
+    expect(coverTitleSize('Les poids lourds du rap')).toBe(11.2);
+    expect(coverTitleSize('Tubes sans lendemain')).toBeLessThanOrEqual(11.2);
   });
 
-  it('should use the large title up to 14 characters', () => {
-    expect(coverTitleSize('Dimanche matin')).toBe('large');
-    expect(coverTitleSize('Noël en chansons')).toBe('medium');
-    expect(coverTitleSize('  Disco  ')).toBe('large');
+  it('should keep a decade on one line of the share format', () => {
+    expect(coverShareTitleSize('Disco')).toBe(10);
+    expect(coverShareTitleSize('Années 2000')).toBeCloseTo(7.51, 2);
+    expect(coverShareTitleSize('Pop du moment')).toBe(10);
   });
 
-  it('should measure the longest word of a title', () => {
-    expect(coverLongestWord('Concentration')).toBe(13);
-    expect(coverLongestWord('Les poids lourds du rap')).toBe(6);
-    expect(coverLongestWord('')).toBe(1);
-  });
-
-  it('should find pictograms by key and ignore unknown keys', () => {
-    expect(findPictogram('sapin')?.name).toBe('sapin');
-    expect(findPictogram('unknown')).toBeNull();
-    expect(findPictogram(null)).toBeNull();
-    expect(findPictogram('')).toBeNull();
-  });
-
-  it('should prefer the photo, then the pictogram, then the motif', () => {
-    expect(coverVisual({ pictogram: 'sapin', imageUrl: 'https://x/y.jpg' })).toBe('photo');
-    expect(coverVisual({ pictogram: 'sapin', imageUrl: null })).toBe('pictogram');
-    expect(coverVisual({ pictogram: 'unknown' })).toBe('motif');
-  });
-
-  it('should pick a stable motif', () => {
-    expect(coverMotif('Nouvelle playlist')).toBe(coverMotif('Nouvelle playlist'));
-  });
-
-  it('should turn shape roles into paint classes', () => {
-    expect(shapeClasses('accent')).toBe('fill-accent');
-    expect(shapeClasses('none', 'deep')).toBe('fill-none stroke-deep');
-    expect(shapeClasses('light', 'light')).toBe('fill-light stroke-light');
-  });
-
-  it('should map the API fields to the cover data', () => {
-    expect(
-      toPlaylistCoverData({
-        titre: 'Années 80',
-        famille: 'epoques',
-        pictogramme: 'cassette',
-        ton: 0,
-      })
-    ).toEqual({
-      title: 'Années 80',
-      family: 'eras',
-      pictogram: 'cassette',
-      tone: 0,
-      imageUrl: null,
-    });
-  });
-
-  it('should use the English title when the visitor reads in English', () => {
-    const api = {
-      titre: 'Noël en chansons',
-      titre_en: 'Christmas in Song',
-      famille: 'moments',
-    } as const;
-    expect(toPlaylistCoverData(api, 'en').title).toBe('Christmas in Song');
-    expect(toPlaylistCoverData(api, 'fr').title).toBe('Noël en chansons');
-    expect(toPlaylistCoverData({ titre: 'Zen', famille: 'humeurs' }, 'en').title).toBe('Zen');
-  });
-
-  it('should ignore an out-of-range tone from the API', () => {
-    const data = toPlaylistCoverData({ titre: 'Zen', famille: 'humeurs', ton: 7 });
-    expect(data.tone).toBeNull();
-    expect(data.pictogram).toBeNull();
-  });
-
-  it('should draw a thematic playlist from json/explore in the active language', () => {
+  it('should draw a thematic playlist in the active language', () => {
     const playlist = {
+      identifiant: 'annees-80',
       titre: { fr: 'Années 80', en: 'The ’80s' },
-      famille: 'epoques',
-      pictogramme: 'radiocassette',
-      ton: 2,
+      artiste: '',
+    };
+    expect(thematiqueCover(playlist, 'en')).toEqual({ id: 'annees-80', title: 'The ’80s' });
+    expect(thematiqueCover(playlist, 'fr')).toEqual({ id: 'annees-80', title: 'Années 80' });
+  });
+
+  it('should write the artist of the month in place of the title, which moves above', () => {
+    const playlist = {
+      identifiant: 'l-artiste-du-mois',
+      titre: { fr: 'L’artiste du mois', en: 'Artist of the Month' },
+      artiste: 'Jul',
     };
     expect(thematiqueCover(playlist, 'en')).toEqual({
-      title: 'The ’80s',
-      family: 'eras',
-      pictogram: 'radiocassette',
-      tone: 2,
-      imageUrl: null,
+      id: 'l-artiste-du-mois',
+      title: 'Jul',
+      label: 'Artist of the Month',
     });
-    expect(thematiqueCover(playlist, 'fr').title).toBe('Années 80');
   });
 
-  it('should point og:image to the share image of the playlist', () => {
+  it('should give the absolute URL of the share image', () => {
     expect(coverShareUrl('annees-80')).toBe(
       `${environment.URL_BASE}assets/covers/share/annees-80.png`
     );

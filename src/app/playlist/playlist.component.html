@@ -17,12 +17,12 @@
           } @else if (thematiqueCover(); as cover) {
             <div id="playlist-image-wrapper" class="col col-4 p-0" data-testid="playlist-cover">
               <app-playlist-cover
+                [playlistId]="cover.id"
                 [title]="cover.title"
                 [label]="cover.label"
-                [family]="cover.family"
-                [pictogram]="cover.pictogram"
-                [tone]="cover.tone"
                 decorative
+                [untitled]="!cover.label"
+                priority
               />
             </div>
           } @else if (imgBig()) {

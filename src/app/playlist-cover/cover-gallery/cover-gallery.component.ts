@@ -4,14 +4,8 @@ import { Meta } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 import catalog from '../playlist-cover.catalog.json';
-import {
-  CatalogPlaylistApi,
-  CoverFamily,
-  CoverFormat,
-  PlaylistCoverData,
-} from '../playlist-cover.model';
+import { CatalogPlaylistApi, CoverFormat, PlaylistCoverData } from '../playlist-cover.model';
 import { PlaylistCoverComponent } from '../playlist-cover.component';
-import { COVER_FAMILY_ORDER, toPlaylistCoverData } from '../playlist-cover.utils';
 
 /** Exported image width per format (share 1200 x 630). */
 const EXPORT_WIDTH: Readonly<Record<CoverFormat, number>> = {
@@ -21,21 +15,11 @@ const EXPORT_WIDTH: Readonly<Record<CoverFormat, number>> = {
 
 const FORMATS: ReadonlySet<CoverFormat> = new Set<CoverFormat>(['square', 'share']);
 
-interface GalleryItem {
-  readonly id: string;
-  readonly cover: PlaylistCoverData;
-}
-
-interface GalleryFamily {
-  readonly family: CoverFamily;
-  readonly items: readonly GalleryItem[];
-}
-
 /**
- * Development tool: every catalogue cover, by family, in one format and size
- * (`/covers?format=share&size=320&lang=en`, `&photo=<url>` to preview photos).
- * With `?id=<playlist>` it renders a
- * single cover at export size, which `scripts/export-covers.mjs` screenshots.
+ * Development tool: every catalogue cover in one format and size
+ * (`/covers?format=share&size=320&lang=en`).
+ * With `?id=<playlist>` it renders a single cover at export size, which
+ * `scripts/export-covers.mjs` screenshots.
  */
 @Component({
   selector: 'app-cover-gallery',
@@ -58,26 +42,16 @@ export class CoverGalleryComponent {
   readonly size = computed(() => Number(this.params().get('size')) || 180);
   readonly lang = computed(() => (this.params().get('lang') === 'en' ? 'en' : 'fr'));
   readonly exportId = computed(() => this.params().get('id'));
-  /** Optional photo applied to every cover, to preview the photo treatment. */
-  readonly photo = computed(() => this.params().get('photo'));
   readonly exportWidth = computed(() => EXPORT_WIDTH[this.format()]);
 
-  readonly families = computed<readonly GalleryFamily[]>(() =>
-    COVER_FAMILY_ORDER.map(family => ({
-      family,
-      items: this.items().filter(item => item.cover.family === family),
-    }))
-  );
-
-  readonly exported = computed(
-    () => this.items().find(item => item.id === this.exportId()) ?? null
-  );
-
-  private readonly items = computed<readonly GalleryItem[]>(() =>
+  readonly covers = computed<readonly PlaylistCoverData[]>(() =>
     (catalog as CatalogPlaylistApi[]).map(row => ({
       id: row.id,
-      cover: toPlaylistCoverData(row, this.lang()),
+      title: this.lang() === 'en' ? row.titre_en : row.titre,
     }))
+  );
+  readonly exported = computed(
+    () => this.covers().find(cover => cover.id === this.exportId()) ?? null
   );
 
   constructor() {

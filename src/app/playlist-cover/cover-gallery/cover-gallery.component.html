@@ -1,36 +1,26 @@
-@if (exported(); as item) {
+@if (exported(); as cover) {
   <div class="cover-export" data-testid="cover-export">
     <app-playlist-cover
       [style.width.px]="exportWidth()"
-      [title]="item.cover.title"
-      [family]="item.cover.family"
-      [pictogram]="item.cover.pictogram"
-      [tone]="item.cover.tone"
-      [imageUrl]="photo()"
+      [playlistId]="cover.id"
+      [title]="cover.title"
       [format]="format()"
       [rounded]="false"
+      priority
     />
   </div>
 } @else {
   <div class="cover-gallery">
-    <h1 class="h3">Vignettes des playlists thématiques</h1>
-    @for (group of families(); track group.family) {
-      <section class="cover-gallery-family" [attr.aria-label]="group.family">
-        <h2 class="h5">{{ group.family }} · {{ group.items.length }}</h2>
-        <div class="cover-gallery-grid">
-          @for (item of group.items; track item.id) {
-            <app-playlist-cover
-              [style.width.px]="size()"
-              [title]="item.cover.title"
-              [family]="item.cover.family"
-              [pictogram]="item.cover.pictogram"
-              [tone]="item.cover.tone"
-              [imageUrl]="photo()"
-              [format]="format()"
-            />
-          }
-        </div>
-      </section>
-    }
+    <h1 class="h3">Vignettes des playlists thématiques · {{ covers().length }}</h1>
+    <div class="cover-gallery-grid">
+      @for (cover of covers(); track cover.id) {
+        <app-playlist-cover
+          [style.width.px]="size()"
+          [playlistId]="cover.id"
+          [title]="cover.title"
+          [format]="format()"
+        />
+      }
+    </div>
   </div>
 }

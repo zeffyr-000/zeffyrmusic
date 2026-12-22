@@ -1,23 +1,19 @@
-// Playlist cover: every length is a share of the cover width (cqw), so one
-// template stays sharp from a 40 px list thumbnail to a 1200 px share image.
-// Values come from the charter validated by the board on 4 Dec 2026.
-
-@use '../../styling/custom' as *;
-
-// ZeffyrMusic signature: the cyan stroke before the family name
-$signature: $blue;
-$halo: rgb(255 255 255 / 8%);
-
-// Caps a title size so that its longest word fits the caption width on one line
-// (Nunito ExtraBold: at most 0.56 em per character on long words).
-@function fit($size, $caption) {
-  @return min(#{$size}, calc(#{$caption} / (var(--cover-longest, 10) * 0.56)));
-}
+// Playlist cover: a drawing with the title over it. Every length is a share of the
+// cover width (cqw), so one template serves a 44 px thumbnail and a 1200 px image.
+// Charter of 22 Dec 2026: docs/PLAYLIST_COVERS.md
 
 :host {
+  --cover-fade: 42%;
+  --cover-plateau: 15%;
+
   display: block;
   container-type: inline-size;
-  color: #fff;
+  color: var(--cover-text);
+}
+
+:host(.cover-two-lines) {
+  --cover-fade: 52%;
+  --cover-plateau: 24%;
 }
 
 .cover {
@@ -26,311 +22,119 @@ $halo: rgb(255 255 255 / 8%);
   isolation: isolate;
   aspect-ratio: 1;
   border-radius: max(4px, 3cqw);
-  background: var(--cover-bg);
+  background: var(--cover-shade);
+
+  // Hairline that detaches dark drawings from a dark page. The card sets --cover-overlay
+  // on hover and press (styling/_showcase.scss): the drawing itself never moves.
+  &::after {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--cover-overlay, transparent);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 10%);
+    content: '';
+    pointer-events: none;
+    transition: background-color var(--transition-fast);
+  }
 }
 
-.cover-has-pictogram {
-  background: radial-gradient(circle at 65% 34%, $halo 0 37%, transparent 37.5%), var(--cover-bg);
-}
-
-.cover-pictogram {
+.cover-artwork {
   position: absolute;
-  top: 4cqw;
-  right: 5cqw;
-  width: 60cqw;
-  height: 60cqw;
-  overflow: visible;
-}
-
-// Pictogram colours: each shape carries a fill (and optional stroke) role.
-.fill-accent {
-  fill: var(--cover-accent);
-}
-
-.fill-light {
-  fill: #fff;
-}
-
-.fill-deep {
-  fill: var(--cover-deep);
-}
-
-.fill-background {
-  fill: var(--cover-bg);
-}
-
-.fill-none {
-  fill: none;
-}
-
-.stroke-accent {
-  stroke: var(--cover-accent);
-}
-
-.stroke-light {
-  stroke: #fff;
-}
-
-.stroke-deep {
-  stroke: var(--cover-deep);
-}
-
-.stroke-background {
-  stroke: var(--cover-bg);
-}
-
-.cover-photo {
-  position: absolute;
-  top: 0;
-  left: 0;
+  inset: 0;
   width: 100%;
-  height: 64%;
-  object-fit: cover;
-  filter: grayscale(1) contrast(1.05);
-  mix-blend-mode: luminosity;
-  mask-image: linear-gradient(#000 66%, transparent);
+  height: 100%;
 }
 
 .cover-caption {
   position: absolute;
-  right: 6cqw;
-  bottom: 6cqw;
-  left: 6cqw;
+  inset: 0;
   display: flex;
   flex-direction: column;
-}
-
-.cover-head {
-  display: flex;
-  flex-direction: column;
-  gap: 2.6cqw;
-}
-
-.cover-family {
-  display: flex;
-  align-items: center;
-  gap: max(4px, 2.5cqw);
-  font-size: max(10px, 4cqw);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.cover-signature {
-  flex: none;
-  width: max(10px, 7.5cqw);
-  height: max(3px, 1.9cqw);
-  border-radius: 9999px;
-  background: $signature;
+  justify-content: flex-end;
+  padding: 0 4cqw 6.5cqw 7cqw;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--cover-shade) var(--cover-strength), transparent),
+    color-mix(in srgb, var(--cover-shade) calc(var(--cover-strength) * 0.86), transparent)
+      var(--cover-plateau),
+    transparent var(--cover-fade)
+  );
 }
 
 .cover-title {
-  display: -webkit-box;
   margin: 0;
-  overflow: hidden;
-  font-size: fit(9.6cqw, 88cqw);
+  font-size: var(--cover-title-size);
   font-weight: 800;
-  line-height: 1.04;
-  letter-spacing: -0.01em;
+  line-height: 1.02;
+  letter-spacing: -0.015em;
   text-wrap: balance;
-  overflow-wrap: break-word;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
 }
 
-.cover-title-large {
-  font-size: fit(11.8cqw, 88cqw);
+.cover-label {
+  margin-bottom: 1.8cqw;
+  font-size: max(10px, 6.6cqw);
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
 }
 
-.cover-brand {
-  display: block;
-  align-self: flex-start;
-  width: auto;
+// The title is written beside the cover
+:host(.cover-untitled) .cover-caption {
+  display: none;
 }
 
-// Square, 100 to 159 px: title only, one size. A label of its own stays, smaller.
-@container (max-width: 159.98px) {
-  :host(.cover-square) .cover-family-label {
-    display: none;
-  }
-
-  :host(.cover-square.cover-labelled) {
-    .cover-family {
-      gap: 4px;
-      font-size: max(9px, 6.2cqw);
-      letter-spacing: 0.02em;
-      white-space: nowrap;
-    }
-
-    .cover-family-label {
-      display: inline;
-    }
-  }
-
-  :host(.cover-square) .cover-title {
-    font-size: max(13px, fit(11.5cqw, 88cqw));
-  }
-}
-
-// The title is written next to the cover: pictogram centred, no title.
-@mixin untitled {
-  .cover-has-pictogram {
-    background: radial-gradient(circle at 50% 46%, $halo 0 36%, transparent 36.5%), var(--cover-bg);
-  }
-
-  .cover-pictogram {
-    top: 6cqw;
-    right: 13cqw;
-    width: 74cqw;
-    height: 74cqw;
-  }
-
-  .cover-title {
-    display: none;
-  }
-}
-
-:host(.cover-square.cover-untitled) {
-  @include untitled;
-}
-
-// Square, under 100 px: pictogram and signature only.
 @container (max-width: 99.98px) {
-  :host(.cover-square) {
-    @include untitled;
-  }
-
-  :host(.cover-square.cover-labelled) .cover-family-label {
+  :host(.cover-square) .cover-caption {
     display: none;
-  }
-
-  :host(.cover-square) .cover-photo {
-    height: 100%;
-    mask-image: none;
   }
 }
 
-// Share, 1200 x 630: lengths below are shares of the width (height = 52.5 %).
+// Share, 1200 x 630: the title on a plain panel, the whole drawing on the right
 :host(.cover-share) {
   .cover {
     aspect-ratio: 1200 / 630;
     border-radius: max(4px, 1.575cqw);
+    background: var(--cover-panel);
+
+    &::after {
+      content: none;
+    }
   }
 
-  .cover-has-pictogram {
-    background:
-      radial-gradient(circle at 73.5% 50%, $halo 0 31.5%, transparent 32%), var(--cover-bg);
-  }
-
-  .cover-pictogram {
-    top: 3.675cqw;
-    right: 4cqw;
-    width: 45.15cqw;
-    height: 45.15cqw;
-  }
-
-  .cover-photo {
-    right: 0;
+  .cover-artwork {
     left: auto;
-    width: 54%;
-    height: 100%;
-    mask-image: linear-gradient(to right, transparent, #000 38%);
+    width: 52.5cqw;
   }
 
   .cover-caption {
-    top: 4.725cqw;
-    right: auto;
-    bottom: 4.725cqw;
-    left: 4.725cqw;
-    width: 46cqw;
-    justify-content: space-between;
-  }
-
-  .cover-head {
-    gap: 1.575cqw;
-  }
-
-  .cover-family {
-    gap: max(4px, 1.3125cqw);
-    font-size: 3.15cqw;
-  }
-
-  .cover-signature {
-    width: max(10px, 6.825cqw);
-    height: max(3px, 1.68cqw);
+    justify-content: flex-start;
+    padding: 4.83cqw 49.67cqw 0 5.33cqw;
+    background: linear-gradient(
+      to right,
+      var(--cover-panel) 50.4%,
+      color-mix(in srgb, var(--cover-panel) 69%, transparent) 54.2%,
+      color-mix(in srgb, var(--cover-panel) 28%, transparent) 58.8%,
+      transparent 63.7%
+    );
   }
 
   .cover-title {
-    font-size: fit(7.35cqw, 46cqw);
-  }
-
-  .cover-title-large {
-    font-size: fit(9.1875cqw, 46cqw);
+    letter-spacing: -0.02em;
   }
 
   .cover-brand {
-    height: 5.775cqw;
+    position: absolute;
+    bottom: 4.17cqw;
+    left: 4.67cqw;
+    width: 21.92cqw;
   }
 }
 
-// Fallback motifs, used until a new playlist gets its pictogram.
-.cover-motif-sun {
-  background:
-    radial-gradient(circle at 76% 26%, var(--cover-accent) 0 19%, transparent 19.5%),
-    var(--cover-bg);
+:host(.cover-share.cover-wide-fade) .cover-caption {
+  background: linear-gradient(to right, var(--cover-panel) 59.4%, transparent 72.5%);
 }
 
-.cover-motif-rings {
-  background:
-    radial-gradient(
-      circle at 82% 20%,
-      var(--cover-accent) 0 4%,
-      transparent 4.5% 9%,
-      var(--cover-accent) 9.5% 13%,
-      transparent 13.5% 18%,
-      var(--cover-accent) 18.5% 22%,
-      transparent 22.5% 27%,
-      var(--cover-accent) 27.5% 30%,
-      transparent 30.5%
-    ),
-    var(--cover-bg);
-}
-
-.cover-motif-slope {
-  background: linear-gradient(62deg, transparent 0 72%, var(--cover-accent) 72%), var(--cover-bg);
-}
-
-.cover-motif-stripes {
-  background:
-    linear-gradient(
-      62deg,
-      transparent 0 72%,
-      var(--cover-accent) 72% 77%,
-      transparent 77% 81%,
-      var(--cover-accent) 81% 86%,
-      transparent 86% 90%,
-      var(--cover-accent) 90% 95%,
-      transparent 95%
-    ),
-    var(--cover-bg);
-}
-
-.cover-motif-crescent {
-  background:
-    radial-gradient(circle at 68% 20%, var(--cover-bg) 0 15%, transparent 15.5%),
-    radial-gradient(circle at 76% 26%, var(--cover-accent) 0 19%, transparent 19.5%),
-    var(--cover-bg);
-}
-
-.cover-motif-dots {
-  background:
-    linear-gradient(62deg, var(--cover-bg) 0 70%, transparent 70%),
-    radial-gradient(circle, var(--cover-accent) 0 2.5px, transparent 3px) 0 0 / 14px 14px,
-    var(--cover-bg);
-}
-
-// Exported images (share): square corners, whatever the format.
+// Exported images: square corners
 :host(.cover-flat) .cover {
   border-radius: 0;
 }

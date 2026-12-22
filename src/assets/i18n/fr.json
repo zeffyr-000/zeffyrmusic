@@ -206,12 +206,6 @@
   "page_not_found": "Page non trouvée",
   "page_not_found_description": "La page que vous cherchez n'existe pas ou a été déplacée.",
   "generic_error": "Une erreur s'est produite. Veuillez réessayer plus tard.",
-  "cover_family_genres": "Genres",
-  "cover_family_eras": "Époques",
-  "cover_family_moods": "Humeurs",
-  "cover_family_activities": "Activités",
-  "cover_family_moments": "Moments",
-  "cover_family_artists": "Artistes",
   "visibility": "Visibilité",
 
   "error_invalid_parameter": "Paramètre invalide",

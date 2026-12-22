@@ -82,6 +82,10 @@ body[data-bs-theme='dark'] {
   }
 }
 
+.media-card:active .media-cover {
+  @include cover-press;
+}
+
 @media (max-width: 575.98px) {
   .media-row {
     display: flex;

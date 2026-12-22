@@ -6,7 +6,7 @@ import { environment } from 'src/environments/environment';
 import { PlaylistThematiqueCard } from '../../models/playlist-thematique.model';
 import { Video } from '../../models/video.model';
 import { PlaylistCoverComponent } from '../../playlist-cover/playlist-cover.component';
-import { COVER_FAMILIES } from '../../playlist-cover/playlist-cover.utils';
+import { coverArtwork } from '../../playlist-cover/playlist-cover.utils';
 import { PlayerService } from '../../services/player.service';
 import { PlaylistService } from '../../services/playlist.service';
 import { PlayerStore } from '../../store/player/player.store';
@@ -40,7 +40,7 @@ export class PlaylistHighlightsComponent {
 
   readonly featuredCard = computed(() => {
     const card = showcaseCard(this.featured(), this.lang());
-    return { ...card, tint: COVER_FAMILIES[card.cover.family].tones[0] };
+    return { ...card, tint: coverArtwork(card.id).panel };
   });
   readonly currentCards = computed(() =>
     this.current().map(playlist => showcaseCard(playlist, this.lang()))
