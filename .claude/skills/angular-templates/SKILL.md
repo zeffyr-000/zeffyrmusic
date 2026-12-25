@@ -49,8 +49,6 @@ Always call signals as functions in templates:
 ```html
 @if (isLoading()) { <app-skeleton-card [count]="6" />
 <!-- card grids -->
-<app-skeleton-list [count]="8" />
-<!-- track lists -->
 <app-skeleton-artist [count]="6" />
 <!-- artist profile -->
 <app-skeleton-playlist [count]="8" />

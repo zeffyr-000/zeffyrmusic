@@ -27,7 +27,7 @@ Music streaming app — Angular 22, SSR, zoneless, OnPush, @ngrx/signals.
 ## Architecture
 - 5 Signal Stores: AuthStore, PlayerStore, QueueStore, UserDataStore, UiStore
 - 19 Services: HTTP calls + business logic only (no state)
-- 4 Skeleton components: skeleton-card, skeleton-list, skeleton-artist, skeleton-playlist
+- 3 Skeleton components: skeleton-card, skeleton-artist, skeleton-playlist
 - Empty state pattern: .empty-state + .empty-state-icon + .empty-state-text
 - Modal alert system: .modal-alert + variants (-danger, -success, -warning, -info)
 - Design system: CSS custom properties in _custom.scss (:root)

@@ -5,13 +5,6 @@ export interface Artist {
   label: string;
 }
 
-export interface ArtistResult {
-  artist: string;
-  artiste?: string;
-  id_artiste: string;
-  id_artiste_deezer: string;
-}
-
 export interface RelatedArtist {
   id_artiste: number;
   nom: string;

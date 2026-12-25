@@ -2,15 +2,14 @@ import { HttpClient } from '@angular/common/http';
 import { PLATFORM_ID, makeStateKey, TransferState, inject, Service } from '@angular/core';
 import { Observable, of, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
-import {
-  SearchBarResponse,
-  SearchResults1,
-  SearchResults2,
-  SearchResults3,
-} from '../models/search.model';
+import { SearchResults, SearchSuggestion } from '../models/search.model';
 import { isPlatformServer } from '@angular/common';
 
-const SEARCH1_KEY = (query: string) => makeStateKey<SearchResults1>(`search1-${query}`);
+const SEARCH_KEY = (query: string) => makeStateKey<SearchResults>(`search-${query}`);
+
+// In the query string, not in the path: Apache answers 404 to an encoded slash (« ac/dc ») before the API runs
+const searchUrl = (endpoint: string, query: string) =>
+  `${environment.URL_SERVER}${endpoint}?q=${encodeURIComponent(query)}`;
 
 @Service()
 export class SearchService {
@@ -18,8 +17,8 @@ export class SearchService {
   private readonly httpClient = inject(HttpClient);
   private readonly transferState = inject(TransferState);
 
-  fullSearch1(query: string): Observable<SearchResults1> {
-    const key = SEARCH1_KEY(query);
+  search(query: string): Observable<SearchResults> {
+    const key = SEARCH_KEY(query);
     const storedValue = this.transferState.get(key, null);
 
     if (storedValue && !isPlatformServer(this.platformId)) {
@@ -27,39 +26,24 @@ export class SearchService {
       return of(storedValue);
     }
 
-    return this.httpClient
-      .get<SearchResults1>(environment.URL_SERVER + 'fullsearch1/' + encodeURIComponent(query))
-      .pipe(
-        tap(data => {
-          if (isPlatformServer(this.platformId)) {
-            this.transferState.set(key, data);
-          }
-        })
-      );
-  }
-
-  fullSearch2(query: string): Observable<SearchResults2> {
-    if (isPlatformServer(this.platformId)) {
-      return of({ tab_video: [] });
-    }
-
-    return this.httpClient.get<SearchResults2>(
-      environment.URL_SERVER + 'fullsearch2/' + encodeURIComponent(query)
+    return this.httpClient.get<SearchResults>(searchUrl('json/search', query)).pipe(
+      tap(data => {
+        if (isPlatformServer(this.platformId)) {
+          this.transferState.set(key, data);
+        }
+      })
     );
   }
 
-  fullSearch3(query: string): Observable<SearchResults3> {
-    if (isPlatformServer(this.platformId)) {
-      return of({ tab_extra: [] });
-    }
-    return this.httpClient.get<SearchResults3>(
-      environment.URL_SERVER + 'fullsearch3/' + encodeURIComponent(query)
-    );
+  /** The same page completed by YouTube, whose searches are counted: only for weak results, and never on the server */
+  searchYoutube(query: string): Observable<SearchResults> {
+    return this.httpClient.get<SearchResults>(searchUrl('json/search/youtube', query));
   }
 
-  searchBar(query: string): Observable<SearchBarResponse> {
-    return this.httpClient.get<SearchBarResponse>(
-      environment.URL_SERVER + 'recherche2?q=' + encodeURIComponent(query)
+  /** lang: playlists are found by their title in this language */
+  suggestions(query: string, lang: string): Observable<SearchSuggestion[]> {
+    return this.httpClient.get<SearchSuggestion[]>(
+      `${searchUrl('recherche2', query)}&lang=${lang}`
     );
   }
 }

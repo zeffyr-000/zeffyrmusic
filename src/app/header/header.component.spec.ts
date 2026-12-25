@@ -23,9 +23,6 @@ import { MockTestComponent } from '../mock-test.component';
 import { UiStore } from '../store/ui/ui.store';
 import { createInitServiceMock } from '../testing/mock-factories';
 
-import { SearchService } from '../services/search.service';
-import { SearchResults1, SearchResults2, SearchResults3 } from '../models/search.model';
-
 @Component({
   selector: 'app-search-bar',
   template: '',
@@ -52,41 +49,6 @@ describe('HeaderComponent', () => {
   let initServiceMock: MockedObject<InitService>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let userLibraryServiceMock: any;
-  let searchServiceMock: Partial<SearchService>;
-
-  const searchResults1: SearchResults1 = {
-    artist: [
-      { id_artiste: '1', artiste: 'Test Artist', artist: 'Test Artist', id_artiste_deezer: '123' },
-    ],
-    playlist: [
-      {
-        id_playlist: '1',
-        artiste: 'Test Artist',
-        ordre: '1',
-        titre: 'Test Album',
-        url_image: '',
-        year_release: 2021,
-      },
-    ],
-  };
-  const searchResults2: SearchResults2 = {
-    tab_video: [
-      {
-        id_video: '1',
-        artiste: 'Test Artist',
-        artists: [{ id_artist: '1', label: 'Test Artist' }],
-        duree: '100',
-        id_playlist: '1',
-        key: 'XXX-XXX',
-        ordre: '1',
-        titre: 'Test Track',
-        titre_album: 'Test Album',
-      },
-    ],
-  };
-  const searchResults3: SearchResults3 = {
-    tab_extra: [{ key: 'TEST', title: 'TITLE', duree: 100 }],
-  };
 
   beforeEach(async () => {
     // Create service mocks
@@ -123,12 +85,6 @@ describe('HeaderComponent', () => {
       },
     } as unknown as MockedObject<ActivatedRoute>;
 
-    searchServiceMock = {
-      fullSearch1: vi.fn().mockReturnValue(of(searchResults1)),
-      fullSearch2: vi.fn().mockReturnValue(of(searchResults2)),
-      fullSearch3: vi.fn().mockReturnValue(of(searchResults3)),
-    };
-
     await TestBed.configureTestingModule({
       imports: [
         NgbModalModule,
@@ -146,10 +102,6 @@ describe('HeaderComponent', () => {
         { provide: ActivatedRoute, useValue: routeSpyObj },
         { provide: GoogleAnalyticsService, useValue: googleAnalyticsServiceSpyObj },
         { provide: NgbModal, useValue: modalServiceSpyObj },
-        {
-          provide: SearchService,
-          useValue: searchServiceMock,
-        },
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();

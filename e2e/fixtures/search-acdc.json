@@ -1,0 +1,148 @@
+{
+  "correction": null,
+  "suggestion": null,
+  "a_completer": false,
+  "reponses": [
+    {
+      "type": "artiste",
+      "nom": "AC/DC",
+      "id_artiste": "100",
+      "id_artiste_deezer": "115",
+      "url_image": null,
+      "nb_albums": 15,
+      "nb_morceaux": null,
+      "morceaux": [
+        {
+          "id_video": "1",
+          "id_playlist": "50",
+          "key": "dQw4w9WgXcQ",
+          "titre": "Highway to Hell",
+          "artiste": "AC/DC",
+          "duree": "208",
+          "id_artiste": "100",
+          "titre_album": "Highway to Hell",
+          "url_image": "https://e-cdns-images.dzcdn.net/images/playlist/50.jpg"
+        },
+        {
+          "id_video": "2",
+          "id_playlist": "51",
+          "key": "fJ9rUzIMcZQ",
+          "titre": "Thunderstruck",
+          "artiste": "AC/DC",
+          "duree": "292",
+          "id_artiste": "100",
+          "titre_album": "The Razors Edge",
+          "url_image": "https://e-cdns-images.dzcdn.net/images/playlist/51.jpg"
+        },
+        {
+          "id_video": "3",
+          "id_playlist": "52",
+          "key": "pAgnJDJN4VA",
+          "titre": "Back in Black",
+          "artiste": "AC/DC",
+          "duree": "255",
+          "id_artiste": "100",
+          "titre_album": "Back in Black",
+          "url_image": "https://e-cdns-images.dzcdn.net/images/playlist/52.jpg"
+        }
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "cle": "albums_artiste",
+      "artiste": "AC/DC",
+      "id_artiste": "100",
+      "nombre": 15,
+      "albums": [
+        {
+          "id_playlist": "50",
+          "titre": "Highway to Hell",
+          "artiste": "AC/DC",
+          "url_image": "https://e-cdns-images.dzcdn.net/images/playlist/50.jpg",
+          "year_release": 1979
+        },
+        {
+          "id_playlist": "51",
+          "titre": "The Razors Edge",
+          "artiste": "AC/DC",
+          "url_image": "https://e-cdns-images.dzcdn.net/images/playlist/51.jpg",
+          "year_release": 1990
+        },
+        {
+          "id_playlist": "52",
+          "titre": "Back in Black",
+          "artiste": "AC/DC",
+          "url_image": "https://e-cdns-images.dzcdn.net/images/playlist/52.jpg",
+          "year_release": 1980
+        }
+      ]
+    }
+  ],
+  "artistes": [
+    {
+      "id_artiste": "100",
+      "artiste": "AC/DC",
+      "id_artiste_deezer": "115"
+    }
+  ],
+  "albums": [
+    {
+      "id_playlist": "50",
+      "titre": "Highway to Hell",
+      "artiste": "AC/DC",
+      "url_image": "https://e-cdns-images.dzcdn.net/images/playlist/50.jpg",
+      "year_release": 1979
+    },
+    {
+      "id_playlist": "51",
+      "titre": "The Razors Edge",
+      "artiste": "AC/DC",
+      "url_image": "https://e-cdns-images.dzcdn.net/images/playlist/51.jpg",
+      "year_release": 1990
+    },
+    {
+      "id_playlist": "52",
+      "titre": "Back in Black",
+      "artiste": "AC/DC",
+      "url_image": "https://e-cdns-images.dzcdn.net/images/playlist/52.jpg",
+      "year_release": 1980
+    }
+  ],
+  "morceaux": [
+    {
+      "id_video": "1",
+      "id_playlist": "50",
+      "key": "dQw4w9WgXcQ",
+      "titre": "Highway to Hell",
+      "artiste": "AC/DC",
+      "duree": "208",
+      "id_artiste": "100",
+      "titre_album": "Highway to Hell",
+      "url_image": "https://e-cdns-images.dzcdn.net/images/playlist/50.jpg"
+    },
+    {
+      "id_video": "2",
+      "id_playlist": "51",
+      "key": "fJ9rUzIMcZQ",
+      "titre": "Thunderstruck",
+      "artiste": "AC/DC",
+      "duree": "292",
+      "id_artiste": "100",
+      "titre_album": "The Razors Edge",
+      "url_image": "https://e-cdns-images.dzcdn.net/images/playlist/51.jpg"
+    },
+    {
+      "id_video": "3",
+      "id_playlist": "52",
+      "key": "pAgnJDJN4VA",
+      "titre": "Back in Black",
+      "artiste": "AC/DC",
+      "duree": "255",
+      "id_artiste": "100",
+      "titre_album": "Back in Black",
+      "url_image": "https://e-cdns-images.dzcdn.net/images/playlist/52.jpg"
+    }
+  ],
+  "playlists": []
+}

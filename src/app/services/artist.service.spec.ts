@@ -46,6 +46,16 @@ describe('ArtistService', () => {
       req.flush(mockArtistData);
     });
 
+    it('should fetch the related artists', () => {
+      const related = [{ id_artiste: 2, nom: 'Garou', id_artiste_deezer: 20 }];
+      let received: unknown;
+
+      service.getRelatedArtists('68').subscribe(data => (received = data));
+      httpMock.expectOne(environment.URL_SERVER + 'json/artist/68/related').flush(related);
+
+      expect(received).toEqual(related);
+    });
+
     it('should handle errors in browser', () => {
       service.getArtist('invalid').subscribe({
         next: () => expect.unreachable('should have failed with a 404'),

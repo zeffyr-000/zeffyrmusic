@@ -17,16 +17,15 @@ All endpoints are relative to `environment.URL_SERVER` (proxied via `src/proxy.c
 
 ### Public (no auth required)
 
-| Method | Endpoint              | Response Type         | Description                                |
-| ------ | --------------------- | --------------------- | ------------------------------------------ |
-| GET    | `ping`                | `PingResponse`        | Session check + user data if authenticated |
-| GET    | `json/playlist/{id}`  | `Playlist`            | Full playlist with videos                  |
-| GET    | `json/artist/{id}`    | `ArtistData`          | Artist profile + albums + related          |
-| GET    | `fullsearch1/{query}` | `SearchResults1`      | Artists + playlists matching query         |
-| GET    | `fullsearch2/{query}` | `SearchResults2`      | Video tracks matching query                |
-| GET    | `fullsearch3/{query}` | `SearchResults3`      | Extra/related videos                       |
-| GET    | `home_init`           | `{ top, top_albums }` | Home page data (SSR TransferState)         |
-| GET    | `search_bar/{query}`  | `SearchBarResponse`   | Quick search suggestions                   |
+| Method | Endpoint                        | Response Type         | Description                                      |
+| ------ | ------------------------------- | --------------------- | ------------------------------------------------ |
+| GET    | `ping`                          | `PingResponse`        | Session check + user data if authenticated       |
+| GET    | `json/playlist/{id}`            | `Playlist`            | Full playlist with videos                        |
+| GET    | `json/artist/{id}`              | `ArtistData`          | Artist profile + albums + related                |
+| GET    | `json/search?q={query}`         | `SearchResults`       | Whole search page: answers, sections, lists      |
+| GET    | `json/search/youtube?q={query}` | `SearchResults`       | Same page completed by YouTube, if `a_completer` |
+| GET    | `home_init`                     | `{ top, top_albums }` | Home page data (SSR TransferState)               |
+| GET    | `recherche2?q={query}&lang=`    | `SearchSuggestion[]`  | Search bar: artists, playlists, albums mixed     |
 
 ### Authentication
 

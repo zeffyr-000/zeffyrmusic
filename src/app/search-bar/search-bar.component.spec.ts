@@ -1,52 +1,51 @@
 import { NgZone, NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { GoogleAnalyticsService } from 'ngx-google-analytics';
-import { of } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { SearchBarComponent, SearchResultItem } from './search-bar.component';
 import { TranslocoService } from '@jsverse/transloco';
 import { MockTestComponent } from '../mock-test.component';
 import { SearchService } from '../services/search.service';
-import { SearchBarResponse } from '../models/search.model';
+import { SearchSuggestion } from '../models/search.model';
+import { createPlaylistCard } from '../testing/fixtures';
 import { getTranslocoTestingProviders } from '../transloco-testing';
 
 describe('SearchBarComponent', () => {
   let component: SearchBarComponent;
   let fixture: ComponentFixture<SearchBarComponent>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let googleAnalyticsServiceSpy: { pageView: any };
+  let googleAnalyticsServiceSpy: { pageView: any; event: any };
   let ngZone: NgZone;
   let searchServiceMock: Partial<SearchService>;
-  const mockSearchBarResponse: SearchBarResponse = {
-    playlist: [
-      {
-        id_playlist: 'test_id_playlist',
-        artiste: 'test_artiste',
-        ordre: '1',
-        titre: 'test_titre',
-        url_image: 'test_url_image',
-        year_release: 2021,
-      },
-    ],
-    artist: [
-      {
-        artist: 'test_artist',
-        artiste: 'test_artiste',
-        id_artiste: 'test_id_artiste',
-        id_artiste_deezer: 'test_id_artiste_deezer',
-      },
-    ],
-  };
+  const suggestions: SearchSuggestion[] = [
+    {
+      type: 'playlist',
+      playlist: createPlaylistCard('annees-80', 'Années 80', 'The ’80s'),
+    },
+    { type: 'artiste', nom: 'Anne Sila', id_artiste: '12', id_artiste_deezer: '34' },
+    {
+      type: 'album',
+      titre: 'Les années',
+      artiste: 'Calogero',
+      url_image: 'cover.jpg',
+      id_playlist: '56',
+    },
+  ];
 
   beforeEach(async () => {
-    googleAnalyticsServiceSpy = { pageView: vi.fn() };
+    googleAnalyticsServiceSpy = { pageView: vi.fn(), event: vi.fn() };
     searchServiceMock = {
-      searchBar: vi.fn().mockReturnValue(of(mockSearchBarResponse)),
+      suggestions: vi.fn().mockReturnValue(of(suggestions)),
     };
 
     await TestBed.configureTestingModule({
       imports: [
-        RouterTestingModule.withRoutes([{ path: 'test', component: MockTestComponent }]),
+        RouterTestingModule.withRoutes([
+          { path: 'test', component: MockTestComponent },
+          { path: 'search/:query', component: MockTestComponent },
+        ]),
         SearchBarComponent,
       ],
       declarations: [MockTestComponent],
@@ -73,8 +72,9 @@ describe('SearchBarComponent', () => {
     expect(typeof component.searchTypeahead).toBe('function');
   });
 
-  it('should return empty string from inputFormatter', () => {
-    expect(component.inputFormatter()).toBe('');
+  it('should write a search in the input, but not a selected item', () => {
+    expect(component.inputFormatter('queen')).toBe('queen');
+    expect(component.inputFormatter({ type: 'all', label: '', navigateUrl: '' })).toBe('');
   });
 
   it('should return label from resultFormatter', () => {
@@ -93,12 +93,6 @@ describe('SearchBarComponent', () => {
         type: 'artist',
         label: 'Test Artist',
         navigateUrl: '/artist/123',
-        original: {
-          artist: 'Test Artist',
-          artiste: 'Test Artist',
-          id_artiste: '123',
-          id_artiste_deezer: '456',
-        },
       };
 
       component.query.set('test');
@@ -113,9 +107,14 @@ describe('SearchBarComponent', () => {
         '/recherche?q=test',
         'Recherche'
       );
+      expect(googleAnalyticsServiceSpy.event).toHaveBeenCalledWith(
+        'search_suggestion_click',
+        'search',
+        'artist'
+      );
     });
 
-    it('should navigate to "all results" without analytics', () => {
+    it('should navigate to "all results" without a page view', () => {
       const routerSpy = vi.spyOn(component['router'], 'navigate');
       const item: SearchResultItem = {
         type: 'all',
@@ -136,54 +135,6 @@ describe('SearchBarComponent', () => {
     it('should return the query string encoded', () => {
       component.query.set('test query');
       expect(component.getQuerystr()).toEqual(encodeURIComponent('test query'));
-    });
-  });
-
-  describe('onSelect with album item', () => {
-    it('should build analytics query with titre and navigate', () => {
-      const routerSpy = vi.spyOn(component['router'], 'navigate');
-      const item: SearchResultItem = {
-        type: 'album',
-        label: 'Test Album',
-        navigateUrl: '/playlist/42',
-        original: {
-          id_playlist: '42',
-          artiste: 'Test Artist',
-          ordre: '1',
-          titre: 'Test Album',
-          url_image: '',
-          year_release: 2021,
-        },
-      };
-
-      component.query.set('album search');
-
-      ngZone.run(() => {
-        component.onSelect({ item, preventDefault: vi.fn() });
-      });
-
-      expect(component.query()).toBe('');
-      expect(routerSpy).toHaveBeenCalledWith(['/playlist/42']);
-      expect(googleAnalyticsServiceSpy.pageView).toHaveBeenCalledWith(
-        '/recherche?q=album%20search',
-        'Recherche'
-      );
-    });
-
-    it('should navigate without analytics when item has no original', () => {
-      const routerSpy = vi.spyOn(component['router'], 'navigate');
-      const item: SearchResultItem = {
-        type: 'all',
-        label: '',
-        navigateUrl: '/search/nothing',
-      };
-
-      ngZone.run(() => {
-        component.onSelect({ item, preventDefault: vi.fn() });
-      });
-
-      expect(routerSpy).toHaveBeenCalledWith(['/search/nothing']);
-      expect(googleAnalyticsServiceSpy.pageView).not.toHaveBeenCalled();
     });
   });
 
@@ -212,9 +163,18 @@ describe('SearchBarComponent', () => {
         component.onSubmit();
       });
 
-      expect(component.query()).toBe('');
       expect(dismissSpy).toHaveBeenCalled();
       expect(routerSpy).toHaveBeenCalledWith(['/search', 'rock']);
+    });
+
+    it('should navigate without the slash of a name such as "ac/dc"', () => {
+      component.query.set('ac/dc');
+
+      ngZone.run(() => {
+        component.onSubmit();
+      });
+
+      expect(routerSpy).toHaveBeenCalledWith(['/search', 'ac dc']);
     });
 
     it('should not navigate when query is less than 2 chars', () => {
@@ -249,9 +209,39 @@ describe('SearchBarComponent', () => {
         component.onSubmit();
       });
 
-      expect(component.query()).toBe('');
       expect(dismissSpy).toHaveBeenCalled();
       expect(routerSpy).toHaveBeenCalledWith(['/search', 'rock']);
+    });
+  });
+
+  describe('search of the page', () => {
+    const input = (): HTMLInputElement => fixture.nativeElement.querySelector('input');
+    const navigate = async (url: string): Promise<void> => {
+      await ngZone.run(() => TestBed.inject(Router).navigateByUrl(url));
+      fixture.detectChanges();
+      await fixture.whenStable();
+    };
+
+    it('should write the search of the page, to be changed', async () => {
+      await navigate('/search/queen%20live?type=albums');
+
+      expect(component.query()).toBe('queen live');
+      expect(input().value).toBe('queen live');
+    });
+
+    it('should keep what was typed, slash included', async () => {
+      component.query.set('ac/dc');
+
+      await navigate('/search/ac%20dc');
+
+      expect(component.query()).toBe('ac/dc');
+    });
+
+    it('should empty the bar on the other pages', async () => {
+      await navigate('/search/queen');
+      await navigate('/test');
+
+      expect(component.query()).toBe('');
     });
   });
 
@@ -264,51 +254,55 @@ describe('SearchBarComponent', () => {
       vi.useRealTimers();
     });
 
-    it('should return results including all-results entry, artists and albums', async () => {
-      const { Subject } = await import('rxjs');
+    const search = async (term: string): Promise<SearchResultItem[]> => {
       const input$ = new Subject<string>();
-      const results: SearchResultItem[][] = [];
-
-      component.searchTypeahead(input$).subscribe(r => results.push([...r]));
-
-      // terms shorter than 2 chars should be ignored
-      input$.next('a');
-
-      // valid term triggers the search
-      input$.next('te');
-
-      // Advance past the debounce (300ms)
+      let results: readonly SearchResultItem[] = [];
+      component.searchTypeahead(input$).subscribe(r => (results = r));
+      input$.next(term);
       await vi.advanceTimersByTimeAsync(350);
+      return [...results];
+    };
 
-      expect(results.length).toBeGreaterThan(0);
-      const lastResult = results[results.length - 1];
-
-      // First entry should be the "all results" link
-      expect(lastResult[0].type).toBe('all');
-      expect(lastResult[0].navigateUrl).toContain('/search/');
-
-      // Should contain artists and albums from mock
-      const artistItems = lastResult.filter(r => r.type === 'artist');
-      const albumItems = lastResult.filter(r => r.type === 'album');
-      expect(artistItems.length).toBeGreaterThan(0);
-      expect(albumItems.length).toBeGreaterThan(0);
+    it('should ignore a single letter', async () => {
+      expect(await search('a')).toEqual([]);
+      expect(searchServiceMock.suggestions).not.toHaveBeenCalled();
     });
 
-    it('should return empty array on search error', async () => {
-      const { Subject, throwError } = await import('rxjs');
-      (searchServiceMock.searchBar as ReturnType<typeof vi.fn>).mockReturnValue(
+    it('should keep the order of the API, after the link to all results', async () => {
+      const results = await search('ann');
+
+      expect(searchServiceMock.suggestions).toHaveBeenCalledWith('ann', 'en');
+      expect(
+        results.map(({ type, label, detail, navigateUrl }) => [type, label, detail, navigateUrl])
+      ).toEqual([
+        ['all', 'ann', undefined, '/search/ann'],
+        ['playlist', 'The ’80s', undefined, '/explore/annees-80'],
+        ['artist', 'Anne Sila', undefined, '/artist/12'],
+        ['album', 'Les années', 'Calogero', '/playlist/56'],
+      ]);
+      expect(results[1].imageUrl).toContain('/covers/art/annees-80.svg');
+    });
+
+    it('should tell the kind of each suggestion', async () => {
+      const input: HTMLInputElement = fixture.nativeElement.querySelector('input');
+      input.value = 'ann';
+      input.dispatchEvent(new Event('input'));
+      await vi.advanceTimersByTimeAsync(350);
+      fixture.detectChanges();
+
+      const kinds = [
+        ...fixture.nativeElement.querySelectorAll('.search-result-item .search-result-sublabel'),
+      ].map((kind: HTMLElement) => kind.textContent?.trim());
+      expect(kinds).toEqual(['Playlist', 'Artist', 'Album · Calogero']);
+      expect(fixture.nativeElement.querySelectorAll('.search-result-img--round')).toHaveLength(1);
+    });
+
+    it('should return an empty array on search error', async () => {
+      (searchServiceMock.suggestions as ReturnType<typeof vi.fn>).mockReturnValue(
         throwError(() => new Error('network error'))
       );
 
-      const input$ = new Subject<string>();
-      const results: SearchResultItem[][] = [];
-
-      component.searchTypeahead(input$).subscribe(r => results.push([...r]));
-
-      input$.next('te');
-      await vi.advanceTimersByTimeAsync(350);
-
-      expect(results[results.length - 1]).toEqual([]);
+      expect(await search('te')).toEqual([]);
     });
   });
 });

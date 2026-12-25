@@ -40,7 +40,6 @@ Every data-dependent page should show skeleton loaders while loading:
 | Component               | Usage                           |
 | ----------------------- | ------------------------------- |
 | `app-skeleton-card`     | Card grids (home, search)       |
-| `app-skeleton-list`     | Track lists (search tracks)     |
 | `app-skeleton-artist`   | Artist profile page             |
 | `app-skeleton-playlist` | Playlist page (header + tracks) |
 

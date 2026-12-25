@@ -1,0 +1,84 @@
+<ul class="found">
+  @for (row of rows(); track $index) {
+    @let video = row.video;
+    <li
+      class="found-track"
+      data-testid="search-list-track"
+      [class.active]="video.key === queueStore.currentKey()"
+    >
+      <img
+        class="found-image"
+        alt=""
+        loading="lazy"
+        [src]="row.image"
+        (error)="showVideoImage($event, video.key)"
+      />
+      <button type="button" class="found-title" (click)="play($index)">{{ video.titre }}</button>
+      <span class="found-artist">
+        @if (row.artistId) {
+          <a [routerLink]="['/artist', row.artistId]">{{ video.artiste }}</a>
+        } @else {
+          {{ video.artiste }}
+        }
+      </span>
+      @if (video.titre_album) {
+        <span class="found-album">
+          <a [routerLink]="['/playlist', video.id_playlist]">{{ video.titre_album }}</a>
+        </span>
+      }
+      <span class="found-duration">
+        @if (row.duration) {
+          {{ row.duration | toMMSS }}
+        }
+      </span>
+      <div class="found-actions">
+        @if (authStore.isAuthenticated()) {
+          @let liked = isLiked(video.key);
+          <button
+            type="button"
+            class="btn btn-sm btn-icon btn-like"
+            [class.active]="liked"
+            [attr.aria-label]="(liked ? 'aria_retirer_favori' : 'aria_ajouter_favori') | transloco"
+            (click)="toggleLike(video.key)"
+          >
+            <span class="material-icons" aria-hidden="true">{{
+              liked ? 'favorite' : 'favorite_border'
+            }}</span>
+          </button>
+        }
+        <div ngbDropdown placement="bottom-end">
+          <button
+            type="button"
+            class="btn btn-sm btn-icon"
+            ngbDropdownToggle
+            [attr.aria-label]="'menu_actions' | transloco"
+          >
+            <span class="material-icons" aria-hidden="true">more_vert</span>
+          </button>
+          <ul ngbDropdownMenu>
+            <li ngbDropdownItem>
+              <button type="button" [appFlyToQueue]="video.key" (click)="playNext(video)">
+                <span class="material-icons" aria-hidden="true">queue_music</span>
+                {{ 'ajouter_apres_courant' | transloco }}
+              </button>
+            </li>
+            <li ngbDropdownItem>
+              <button type="button" [appFlyToQueue]="video.key" (click)="addToQueue(video)">
+                <span class="material-icons" aria-hidden="true">playlist_add</span>
+                {{ 'ajouter_liste_en_cours' | transloco }}
+              </button>
+            </li>
+            @if (authStore.isAuthenticated()) {
+              <li ngbDropdownItem>
+                <button type="button" (click)="addToPlaylist(video)">
+                  <span class="material-icons" aria-hidden="true">add</span>
+                  {{ 'ajouter_a_une_playlist' | transloco }}
+                </button>
+              </li>
+            }
+          </ul>
+        </div>
+      </div>
+    </li>
+  }
+</ul>

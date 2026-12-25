@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const fixturesDir = resolve(__dirname, '../fixtures');
+const imagePath = resolve(__dirname, '../../src/assets/img/default.jpg');
 
 /** Hosts of the SSR server under test (`baseURL` in playwright.config.ts). */
 const APP_HOSTS = new Set(['localhost', '127.0.0.1']);
@@ -14,16 +15,16 @@ function loadFixture(name: string): string {
 const fixtureMap: Record<string, string> = {
   ping: 'ping.json',
   home_init: 'home-init.json',
+  'json/artist/100/related': 'artist-related.json',
   'json/artist/502': 'artist-502.json',
   'json/explore': 'explore.json',
   'json/playlist/1': 'playlist-1.json',
   'json/playlist/private-1': 'playlist-private.json',
-  'fullsearch1/': 'search-rock-1.json',
-  'fullsearch2/': 'search-rock-2.json',
+  'json/search': 'search-acdc.json',
 };
 
 /**
- * Intercept all API calls and serve JSON fixtures.
+ * Intercept all API calls and serve JSON fixtures, and a local picture for third-party images.
  * Also strips Angular TransferState from SSR HTML so the client
  * re-fetches data through the mocked routes instead of using
  * server-side cached responses.
@@ -56,6 +57,11 @@ export async function mockApiRoutes(page: Page): Promise<void> {
       let body = await response.text();
       body = body.replace(/<script id="ng-state"[^>]*>[\s\S]*?<\/script>/g, '');
       return route.fulfill({ response, body });
+    }
+
+    // Covers and photos of Deezer, Apple or YouTube: a test must not fail when they do not answer
+    if (route.request().resourceType() === 'image' && !APP_HOSTS.has(new URL(url).hostname)) {
+      return route.fulfill({ path: imagePath });
     }
 
     // Pass through static assets (JS, CSS, images, fonts)
