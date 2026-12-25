@@ -95,7 +95,8 @@ staging builds), this fallback route is **not** registered.
 
 1. **API requests** (`/api/...`): Matches against the `fixtureMap` and serves JSON fixtures
 2. **Navigation requests**: Fetches from the SSR server, then **strips `<script id="ng-state">`** (Angular TransferState) to force client-side re-fetch through mocked routes
-3. **Other requests** (JS, CSS, images): Passes through to the server
+3. **Third-party images** (Deezer, Apple, YouTube): Serves a local picture, so that no test depends on them
+4. **Other requests** (JS, CSS, fonts): Passes through to the server
 
 > **Why strip TransferState?** SSR receives `{}` from the Express fallback.
 > Angular embeds this empty data in a TransferState script. Stripping it ensures

@@ -1,0 +1,43 @@
+<section
+  [attr.aria-labelledby]="'search-' + section().cle"
+  [attr.data-testid]="'search-section-' + section().cle"
+>
+  <header class="section-head">
+    <h2 class="section-title" [id]="'search-' + section().cle">
+      {{ title().key | transloco: title().params }}
+    </h2>
+    @if (link(); as link) {
+      <a class="section-more" [routerLink]="link.commands" [queryParams]="link.queryParams">
+        {{ link.label.key | transloco: link.label.params }}
+        <span class="material-icons" aria-hidden="true">arrow_forward</span>
+      </a>
+    }
+  </header>
+  @if (section().cle === 'artistes_proches') {
+    <div class="section-pills">
+      @for (artist of cards(); track artist.id) {
+        <a
+          class="section-pill"
+          data-testid="search-pill"
+          [routerLink]="artist.url"
+          (click)="onOpen($index)"
+        >
+          <img class="section-pill-image" appDefaultImage alt="" [src]="artist.image" />
+          <span class="section-pill-name">{{ artist.title }}</span>
+        </a>
+      }
+    </div>
+  } @else if (cards().length > 0) {
+    <app-search-cards class="section-cards" row [cards]="cards()" (opened)="onOpen($event)" />
+  } @else if (tracks().length > 0) {
+    <app-search-tracks
+      class="section-tracks"
+      wide
+      [tracks]="tracks()"
+      [withArtist]="withArtist()"
+      (played)="play($event)"
+    />
+  } @else {
+    <app-playlist-row [playlists]="playlists()" />
+  }
+</section>

@@ -1,0 +1,16 @@
+// =============================================================================
+// SEARCH CARDS - Albums and artists. Look of the cards: styling/_media-card.scss
+// =============================================================================
+
+:host {
+  display: block;
+}
+
+// A row keeps one line per text, like the top albums of the home page; a whole list shows them in full
+.media-row .media-title,
+.media-row .media-detail {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

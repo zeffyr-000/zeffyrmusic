@@ -1,0 +1,101 @@
+// =============================================================================
+// SEARCH ANSWER - Panel of the best result, and its short list
+// The panels of the home page, whose stylesheet comes first: only what differs is here
+// =============================================================================
+
+@use '../../playlist-showcase/playlist-highlights/playlist-highlights.component';
+
+.highlights {
+  height: 100%;
+  margin-top: 0;
+}
+
+.featured-title {
+  color: var(--showcase-strong);
+  overflow-wrap: anywhere;
+}
+
+.answer-cover--round {
+  border-radius: 50%;
+}
+
+.answer-cover--still::after {
+  display: none;
+}
+
+.answer-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+.answer-tracks {
+  margin-top: var(--spacing-sm);
+}
+
+// Phones have no room for the text of a playlist, but an album or a track needs the name of its artist
+@container (max-width: 559.98px) {
+  .featured-title {
+    margin: var(--spacing-xs) 0 2px;
+    // The chevron never ends up alone on its line
+    text-wrap: balance;
+  }
+
+  .answer-details {
+    display: block;
+    margin-bottom: var(--spacing-sm);
+    overflow: hidden;
+    color: var(--showcase-muted);
+    font-size: var(--text-sm);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+// --- Content column of a 1366 px laptop and wider ---
+
+@container (min-width: 840px) {
+  .answer-tracks {
+    margin-top: 0;
+  }
+
+  // The list of tracks makes the panel taller than the cover
+  .featured-cover {
+    align-self: center;
+  }
+
+  // Two answers share the width
+  .highlights--half {
+    .featured {
+      gap: 20px;
+    }
+
+    .featured-cover {
+      width: 148px;
+    }
+
+    .featured-text {
+      padding-top: 0;
+    }
+
+    .featured-title {
+      font-size: 1.625rem;
+    }
+
+    .featured-actions {
+      gap: 14px;
+    }
+
+    .cta {
+      min-width: 122px;
+      min-height: 44px;
+      font-size: var(--text-base);
+    }
+
+    .featured-more {
+      font-size: 0.9375rem;
+    }
+  }
+}

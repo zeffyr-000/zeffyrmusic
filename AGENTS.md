@@ -88,7 +88,6 @@ src/app/
 │   ├── lazy-load-image.directive.ts # IntersectionObserver lazy load
 │   ├── swipe-down.directive.ts      # Touch swipe gesture
 │   ├── skeleton-card/       # Card grid skeleton (home, search)
-│   ├── skeleton-list/       # Track list skeleton (search tracks)
 │   ├── skeleton-artist/     # Artist profile skeleton
 │   └── skeleton-playlist/   # Playlist page skeleton (header + tracks)
 ├── pipes/
@@ -309,12 +308,11 @@ export class MyFeatureComponent {
 
 ### Skeleton Loaders
 
-4 dedicated components in `src/app/directives/`:
+3 dedicated components in `src/app/directives/`:
 
 | Component                   | Selector                | Usage                           |
 | --------------------------- | ----------------------- | ------------------------------- |
 | `SkeletonCardComponent`     | `app-skeleton-card`     | Card grids (home, search)       |
-| `SkeletonListComponent`     | `app-skeleton-list`     | Track lists (search tracks)     |
 | `SkeletonArtistComponent`   | `app-skeleton-artist`   | Artist profile page             |
 | `SkeletonPlaylistComponent` | `app-skeleton-playlist` | Playlist page (header + tracks) |
 

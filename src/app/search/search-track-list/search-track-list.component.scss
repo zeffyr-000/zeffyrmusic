@@ -1,0 +1,154 @@
+// =============================================================================
+// SEARCH TRACK LIST - Rows of the « Tracks » filter
+// Tokens and container: the host of the page (styling/_showcase.scss)
+// =============================================================================
+
+@use '../../../styling/showcase' as *;
+
+:host {
+  display: block;
+}
+
+.found {
+  display: grid;
+  gap: var(--spacing-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.found-track {
+  position: relative;
+  display: grid;
+  grid-template:
+    'image title title actions'
+    'image artist album actions'
+    / 48px fit-content(60%) minmax(0, 1fr) auto;
+  align-items: center;
+  min-height: 56px;
+  column-gap: 0;
+  color: var(--showcase-muted);
+  font-size: 0.8125rem;
+  line-height: 1.3;
+}
+
+.found-image {
+  grid-area: image;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.found-title,
+.found-artist,
+.found-album {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.found-title {
+  grid-area: title;
+  align-self: end;
+  margin-left: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--showcase-strong);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  text-align: start;
+  transition: color var(--transition-base);
+
+  // The whole row plays the track; its links and its buttons come above
+  &::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+}
+
+.found-artist {
+  grid-area: artist;
+  align-self: start;
+  margin-left: 12px;
+}
+
+.found-album {
+  grid-area: album;
+  align-self: start;
+
+  &::before {
+    margin: 0 0.35em;
+    content: '·';
+  }
+}
+
+.found-artist a,
+.found-album a {
+  position: relative;
+  color: inherit;
+  transition: color var(--transition-base);
+}
+
+.found-duration {
+  display: none;
+}
+
+.found-actions {
+  position: relative;
+  display: flex;
+  grid-area: actions;
+}
+
+.active .found-title {
+  color: var(--showcase-link);
+}
+
+@media (hover: hover) {
+  .found-title:hover,
+  .found-artist a:hover,
+  .found-album a:hover {
+    @include title-hover;
+  }
+}
+
+@container (min-width: 560px) {
+  .found-track {
+    grid-template:
+      'image title title duration actions'
+      'image artist album duration actions'
+      / 48px fit-content(60%) minmax(0, 1fr) 56px auto;
+  }
+
+  .found-duration {
+    display: block;
+    grid-area: duration;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .found-actions {
+    margin-left: var(--spacing-sm);
+  }
+}
+
+// The album gets its own column
+@container (min-width: 720px) {
+  .found-track {
+    grid-template:
+      'image title album duration actions'
+      'image artist album duration actions'
+      / 48px minmax(0, 3fr) minmax(0, 2fr) 56px auto;
+  }
+
+  .found-album {
+    align-self: center;
+    margin-left: var(--spacing-lg);
+
+    &::before {
+      display: none;
+    }
+  }
+}

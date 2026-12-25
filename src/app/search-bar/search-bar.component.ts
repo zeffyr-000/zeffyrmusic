@@ -1,8 +1,10 @@
 import { Component, inject, signal, ViewChild } from '@angular/core';
-import { Router } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router } from '@angular/router';
 import { GoogleAnalyticsService } from 'ngx-google-analytics';
-import { ArtistResult } from '../models/artist.model';
-import { PlaylistResult } from '../models/playlist.model';
+import { SearchSuggestion } from '../models/search.model';
+import { coverArtworkUrl } from '../playlist-cover/playlist-cover.utils';
+import { showcaseCard } from '../playlist-showcase/playlist-showcase.utils';
 import { Observable, of, OperatorFunction } from 'rxjs';
 import {
   debounceTime,
@@ -13,19 +15,49 @@ import {
   catchError,
 } from 'rxjs/operators';
 import { SearchService } from '../services/search.service';
+import { withoutSlash } from '../utils';
 import { FormsModule } from '@angular/forms';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { DefaultImageDirective } from '../directives/default-image.directive';
 import { NgbTypeahead } from '@ng-bootstrap/ng-bootstrap';
 
 /** Unified result item for the typeahead dropdown */
 export interface SearchResultItem {
-  type: 'all' | 'artist' | 'album';
+  type: 'all' | 'artist' | 'playlist' | 'album';
   label: string;
-  sublabel?: string;
+  /** Written after the type: the artist of an album */
+  detail?: string | null;
   imageUrl?: string;
   navigateUrl: string;
-  original?: ArtistResult | PlaylistResult;
+}
+
+function suggestionItem(suggestion: SearchSuggestion, lang: string): SearchResultItem {
+  switch (suggestion.type) {
+    case 'artiste':
+      return {
+        type: 'artist',
+        label: suggestion.nom,
+        imageUrl: `https://api.deezer.com/artist/${suggestion.id_artiste_deezer}/image`,
+        navigateUrl: '/artist/' + suggestion.id_artiste,
+      };
+    case 'playlist': {
+      const { id, title } = showcaseCard(suggestion.playlist, lang);
+      return {
+        type: 'playlist',
+        label: title,
+        imageUrl: coverArtworkUrl(id),
+        navigateUrl: '/explore/' + id,
+      };
+    }
+    case 'album':
+      return {
+        type: 'album',
+        label: suggestion.titre,
+        detail: suggestion.artiste,
+        imageUrl: suggestion.url_image,
+        navigateUrl: '/playlist/' + suggestion.id_playlist,
+      };
+  }
 }
 
 @Component({
@@ -38,10 +70,29 @@ export class SearchBarComponent {
   private readonly searchService = inject(SearchService);
   private readonly router = inject(Router);
   private readonly googleAnalyticsService = inject(GoogleAnalyticsService);
+  private readonly translocoService = inject(TranslocoService);
 
   readonly query = signal('');
 
   @ViewChild('typeaheadInstance', { static: true }) typeaheadInstance!: NgbTypeahead;
+
+  constructor() {
+    this.router.events
+      .pipe(
+        filter(event => event instanceof NavigationEnd),
+        takeUntilDestroyed()
+      )
+      .subscribe(event => this.showSearchOf(event.urlAfterRedirects));
+  }
+
+  /** The search page shows what it searches for, ready to be changed; the other pages an empty bar */
+  private showSearchOf(url: string): void {
+    const [, encoded] = /^\/search\/([^/?#]+)/.exec(url) ?? [];
+    const searched = encoded ? decodeURIComponent(encoded) : '';
+    if (withoutSlash(this.query().trim()) !== searched) {
+      this.query.set(searched);
+    }
+  }
 
   /** NgbTypeahead search function — returns an Observable of SearchResultItem[] */
   searchTypeahead: OperatorFunction<string, readonly SearchResultItem[]> = (
@@ -52,50 +103,21 @@ export class SearchBarComponent {
       map(term => term.trim()),
       distinctUntilChanged(),
       filter(term => term.length >= 2),
-      switchMap(term =>
-        this.searchService.searchBar(term).pipe(
-          map(data => {
-            const results: SearchResultItem[] = [];
-
-            // "All results" entry
-            results.push({
-              type: 'all',
-              label: '',
-              navigateUrl: '/search/' + term,
-            });
-
-            // Artists
-            for (const artist of data.artist) {
-              results.push({
-                type: 'artist',
-                label: artist.artiste ?? artist.artist,
-                imageUrl: 'https://api.deezer.com/artist/' + artist.id_artiste_deezer + '/image',
-                navigateUrl: '/artist/' + artist.id_artiste,
-                original: artist,
-              });
-            }
-
-            // Albums
-            for (const album of data.playlist) {
-              results.push({
-                type: 'album',
-                label: album.titre,
-                sublabel: album.artiste,
-                imageUrl: album.url_image,
-                navigateUrl: '/playlist/' + album.id_playlist,
-                original: album,
-              });
-            }
-
-            return results;
-          }),
+      switchMap(term => {
+        const lang = this.translocoService.getActiveLang();
+        return this.searchService.suggestions(term, lang).pipe(
+          map((suggestions): SearchResultItem[] => [
+            { type: 'all', label: term, navigateUrl: '/search/' + withoutSlash(term) },
+            ...suggestions.map(suggestion => suggestionItem(suggestion, lang)),
+          ]),
           catchError(() => of([]))
-        )
-      )
+        );
+      })
     );
 
   /** Formatter for the input field — keep it clean after selection */
-  inputFormatter = (): string => '';
+  inputFormatter = (value: SearchResultItem | string): string =>
+    typeof value === 'string' ? value : '';
 
   /** Formatter for the dropdown items — return the label text */
   resultFormatter = (item: SearchResultItem): string => item.label;
@@ -105,24 +127,13 @@ export class SearchBarComponent {
     event.preventDefault();
 
     const item = event.item;
+    this.googleAnalyticsService.event('search_suggestion_click', 'search', item.type);
 
-    if (item.original) {
-      let analyticsQuery = '';
-      if ('artiste' in item.original && item.original.artiste) {
-        analyticsQuery += item.original.artiste;
-      }
-      if ('titre' in item.original && item.original.titre) {
-        if (analyticsQuery.length > 0) {
-          analyticsQuery += ' ';
-        }
-        analyticsQuery += item.original.titre;
-      }
-      if (analyticsQuery.length > 0) {
-        this.googleAnalyticsService.pageView('/recherche?q=' + this.getQuerystr(), 'Recherche');
-      }
+    if (item.type !== 'all') {
+      this.googleAnalyticsService.pageView('/recherche?q=' + this.getQuerystr(), 'Recherche');
+      this.query.set('');
     }
 
-    this.query.set('');
     this.router.navigate([item.navigateUrl]);
   }
 
@@ -138,8 +149,7 @@ export class SearchBarComponent {
     }
 
     this.typeaheadInstance.dismissPopup();
-    this.query.set('');
-    this.router.navigate(['/search', trimmed]);
+    void this.router.navigate(['/search', withoutSlash(trimmed)]);
   }
 
   getQuerystr(): string {

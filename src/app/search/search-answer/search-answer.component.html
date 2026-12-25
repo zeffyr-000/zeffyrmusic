@@ -1,0 +1,118 @@
+@let answer = view();
+<div class="highlights" [class.highlights--half]="inDoubt()">
+  <article class="panel featured" data-testid="search-answer" [style.--featured-tint]="answer.tint">
+    @if (answer.link; as link) {
+      <a
+        class="featured-link featured-cover"
+        tabindex="-1"
+        aria-hidden="true"
+        [class.answer-cover--round]="answer.round"
+        [routerLink]="link.commands"
+        [queryParams]="link.queryParams"
+        (click)="onOpen()"
+      >
+        <ng-container [ngTemplateOutlet]="cover" />
+      </a>
+    } @else {
+      <span class="featured-cover answer-cover--still">
+        <ng-container [ngTemplateOutlet]="cover" />
+      </span>
+    }
+
+    <div class="featured-text">
+      <p class="eyebrow">{{ 'search_type_' + answer.type | transloco }}</p>
+      <h2 class="featured-title">
+        @if (answer.link; as link) {
+          <a
+            class="featured-link"
+            [routerLink]="link.commands"
+            [queryParams]="link.queryParams"
+            (click)="onOpen()"
+            >{{ answer.title }}</a
+          >
+        } @else {
+          {{ answer.title }}
+        }
+      </h2>
+      <p class="featured-tagline" [class.answer-details]="answer.type !== 'playlist'">
+        @for (detail of answer.details; track $index; let first = $first) {
+          @if (!first) {
+            <span aria-hidden="true"> · </span>
+          }
+          <span>{{ detail.key ? (detail.key | transloco: detail.params) : detail.text }}</span>
+        }
+      </p>
+      <div class="featured-actions">
+        <button type="button" class="cta" data-testid="search-answer-play" (click)="togglePlay()">
+          <span class="material-icons" aria-hidden="true">{{
+            isPlaying() ? 'pause' : 'play_arrow'
+          }}</span>
+          {{ (isPlaying() ? 'pause' : 'home_ecouter') | transloco }}
+        </button>
+        @if (answer.link; as link) {
+          <a
+            class="featured-link featured-more"
+            data-testid="search-answer-open"
+            [routerLink]="link.commands"
+            [queryParams]="link.queryParams"
+            (click)="onOpen()"
+          >
+            {{ link.label.key | transloco }}
+            <span class="material-icons" aria-hidden="true">arrow_forward</span>
+          </a>
+        }
+      </div>
+    </div>
+  </article>
+
+  @if (answer.side; as side) {
+    <section class="panel current" aria-labelledby="search-side-title" data-testid="search-side">
+      <h2 id="search-side-title" class="eyebrow">
+        {{ side.title.key | transloco: side.title.params }}
+      </h2>
+      @if (side.tracks.length > 0) {
+        <app-search-tracks
+          class="answer-tracks"
+          [tracks]="side.tracks"
+          [numbered]="side.numbered"
+          (played)="playSideTrack($event)"
+        />
+      } @else {
+        <div class="current-list">
+          @for (playlist of sidePlaylists(); track playlist.id) {
+            <a
+              class="current-item"
+              data-testid="search-side-playlist"
+              [routerLink]="['/explore', playlist.id]"
+              (click)="onSidePlaylistOpen($index)"
+            >
+              <app-playlist-cover
+                class="current-cover"
+                decorative
+                [playlistId]="playlist.cover.id"
+                [title]="playlist.cover.title"
+                [label]="playlist.cover.label"
+              />
+              <span class="current-title">{{ playlist.title }}</span>
+            </a>
+          }
+        </div>
+      }
+    </section>
+  }
+</div>
+
+<ng-template #cover>
+  @if (answer.cover; as cover) {
+    <app-playlist-cover
+      decorative
+      untitled
+      priority
+      [playlistId]="cover.id"
+      [title]="cover.title"
+      [label]="cover.label"
+    />
+  } @else {
+    <img class="answer-image" appDefaultImage alt="" [src]="answer.image" />
+  }
+</ng-template>

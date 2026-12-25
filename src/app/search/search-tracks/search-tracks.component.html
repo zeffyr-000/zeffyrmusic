@@ -1,0 +1,32 @@
+<div class="rows" [class.rows--wide]="wide()">
+  @for (row of rows(); track $index) {
+    <button
+      type="button"
+      class="row-track"
+      data-testid="search-track"
+      [class.active]="row.key === queueStore.currentKey()"
+      (click)="played.emit($index)"
+    >
+      @if (numbered()) {
+        <span class="row-number" aria-hidden="true">{{ $index + 1 }}</span>
+      } @else {
+        <img
+          class="row-image"
+          alt=""
+          loading="lazy"
+          [src]="row.image"
+          (error)="showVideoImage($event, row.key)"
+        />
+      }
+      <span class="row-text">
+        <span class="row-title">{{ row.title }}</span>
+        @if (row.detail) {
+          <span class="row-detail">{{ row.detail }}</span>
+        }
+      </span>
+      @if (row.duration) {
+        <span class="row-duration">{{ row.duration | toMMSS }}</span>
+      }
+    </button>
+  }
+</div>

@@ -22,23 +22,11 @@ a {
 }
 
 .panel {
-  min-width: 0;
-  border: 1px solid var(--bs-border-color);
-  border-radius: var(--radius-lg);
-  background: var(--showcase-surface);
-  box-shadow: var(--shadow-card);
+  @include panel;
 }
 
 .eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 0.5em;
-  margin: 0;
-  font-size: 0.6875rem;
-  font-weight: 800;
-  line-height: 1.5;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  @include eyebrow;
 }
 
 // --- Featured playlist ---
@@ -108,22 +96,7 @@ a {
 }
 
 .cta {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 44px;
-  border: 0;
-  border-radius: var(--radius-full);
-  background: var(--bs-primary);
-  color: $text-strong;
-  font-weight: 800;
-  transition: background-color var(--transition-base);
-
-  .material-icons {
-    font-size: 1.5rem;
-  }
+  @include cta;
 }
 
 .featured-more {
@@ -222,7 +195,7 @@ a {
   }
 
   .cta:hover {
-    background: color-mix(in srgb, var(--bs-primary) 85%, #000);
+    @include cta-hover;
   }
 
   .current-item:hover {
@@ -262,14 +235,8 @@ a {
       var(--showcase-surface) 55%
     );
 
-    // Brand signature before « Featured »
-    .eyebrow::before {
-      flex: none;
-      width: 24px;
-      height: 5px;
-      border-radius: var(--radius-full);
-      background: var(--bs-primary);
-      content: '';
+    .eyebrow {
+      @include eyebrow-dash;
     }
   }
 

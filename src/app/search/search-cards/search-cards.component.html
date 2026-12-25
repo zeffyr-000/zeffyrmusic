@@ -1,0 +1,20 @@
+<div class="media-grid" [class.media-row]="row()">
+  @for (card of cards(); track card.id) {
+    <a
+      class="media-card"
+      data-testid="search-card"
+      [routerLink]="card.url"
+      (click)="opened.emit($index)"
+    >
+      <span class="media-cover" [class.media-cover--round]="card.round">
+        <img appDefaultImage alt="" [src]="card.image" />
+      </span>
+      <div class="media-text">
+        <h3 class="media-title">{{ card.title }}</h3>
+        @if (card.detail) {
+          <span class="media-detail">{{ card.detail }}</span>
+        }
+      </div>
+    </a>
+  }
+</div>

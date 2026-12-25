@@ -2,13 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { SearchService } from './search.service';
 import { environment } from '../../environments/environment';
-import {
-  SearchBarResponse,
-  SearchResults1,
-  SearchResults2,
-  SearchResults3,
-} from '../models/search.model';
-import { PLATFORM_ID } from '@angular/core';
+import { SearchResults, SearchSuggestion } from '../models/search.model';
+import { makeStateKey, PLATFORM_ID, TransferState } from '@angular/core';
+import { createSearchResults } from '../testing/fixtures';
 import { provideHttpTesting } from '../testing/http-testing';
 
 describe('SearchService', () => {
@@ -34,192 +30,53 @@ describe('SearchService', () => {
       httpMock.verify();
     });
 
-    it('should fetch search results 1', () => {
-      const mockSearchResults1: SearchResults1 = {
-        artist: [
-          {
-            artist: 'test_artist',
-            artiste: 'test_artiste',
-            id_artiste: 'test_id_artiste',
-            id_artiste_deezer: 'test_id_artiste_deezer',
-          },
-        ],
-        playlist: [
-          {
-            id_playlist: 'test_id_playlist',
-            artiste: 'test_artiste',
-            ordre: '1',
-            titre: 'test_titre',
-            url_image: 'test_url_image',
-            year_release: 2021,
-          },
-        ],
-      };
+    it('should send the search in the query string', () => {
+      const results = createSearchResults({ correction: 'AC/DC' });
+      let received: SearchResults | null = null;
 
-      service.fullSearch1('test_query').subscribe(data => {
-        expect(data).toEqual(mockSearchResults1);
-      });
-
-      const req = httpMock.expectOne(
-        environment.URL_SERVER + 'fullsearch1/' + encodeURIComponent('test_query')
-      );
+      service.search('ac/dc').subscribe(data => (received = data));
+      const req = httpMock.expectOne(environment.URL_SERVER + 'json/search?q=ac%2Fdc');
+      req.flush(results);
 
       expect(req.request.method).toBe('GET');
-
-      req.flush(mockSearchResults1);
+      expect(received).toEqual(results);
     });
 
-    it('should fetch search results 2', () => {
-      const mockSearchResults2: SearchResults2 = {
-        tab_video: [
-          {
-            id_video: 'test_id_video',
-            artiste: 'test_artiste',
-            artists: [{ id_artist: 'test_id_artiste', label: 'test_label' }],
-            duree: '100',
-            id_playlist: 'test_id_playlist',
-            key: 'test_key',
-            ordre: '1',
-            titre: 'test_titre',
-            titre_album: 'test_titre_album',
-          },
-        ],
-      };
+    it('should ask for the page completed by YouTube', () => {
+      const results = createSearchResults();
+      let received: SearchResults | null = null;
 
-      service.fullSearch2('test_query').subscribe(data => {
-        expect(data).toEqual(mockSearchResults2);
-      });
+      service.searchYoutube('ac/dc').subscribe(data => (received = data));
+      httpMock.expectOne(environment.URL_SERVER + 'json/search/youtube?q=ac%2Fdc').flush(results);
 
-      const req = httpMock.expectOne(
-        environment.URL_SERVER + 'fullsearch2/' + encodeURIComponent('test_query')
-      );
-
-      expect(req.request.method).toBe('GET');
-
-      req.flush(mockSearchResults2);
+      expect(received).toEqual(results);
     });
 
-    it('should fetch search results 3', () => {
-      const mockSearchResults3: SearchResults3 = {
-        tab_extra: [
-          {
-            key: 'test_key',
-            title: 'test_title',
-            duree: 100,
-          },
-        ],
-      };
+    it('should fetch the suggestions, for the titles of the language', () => {
+      const suggestions: SearchSuggestion[] = [
+        { type: 'artiste', nom: 'AC/DC', id_artiste: '1', id_artiste_deezer: '2' },
+      ];
+      let received: SearchSuggestion[] = [];
 
-      service.fullSearch3('test_query').subscribe(data => {
-        expect(data).toEqual(mockSearchResults3);
-      });
+      service.suggestions('ac/dc', 'en').subscribe(data => (received = data));
+      httpMock
+        .expectOne(environment.URL_SERVER + 'recherche2?q=ac%2Fdc&lang=en')
+        .flush(suggestions);
 
-      const req = httpMock.expectOne(
-        environment.URL_SERVER + 'fullsearch3/' + encodeURIComponent('test_query')
-      );
-
-      expect(req.request.method).toBe('GET');
-
-      req.flush(mockSearchResults3);
+      expect(received).toEqual(suggestions);
     });
 
-    it('should fetch search bar results', () => {
-      const mockSearchBarResponse: SearchBarResponse = {
-        playlist: [
-          {
-            id_playlist: 'test_id_playlist',
-            artiste: 'test_artiste',
-            ordre: '1',
-            titre: 'test_titre',
-            url_image: 'test_url_image',
-            year_release: 2021,
-          },
-        ],
-        artist: [
-          {
-            artist: 'test_artist',
-            artiste: 'test_artiste',
-            id_artiste: 'test_id_artiste',
-            id_artiste_deezer: 'test_id_artiste_deezer',
-          },
-        ],
-      };
+    it('should use the results of the server once, then ask again', () => {
+      const results = createSearchResults({ suggestion: 'Queen' });
+      TestBed.inject(TransferState).set(makeStateKey<SearchResults>('search-quen'), results);
+      let received: SearchResults | null = null;
 
-      service.searchBar('test_query').subscribe(data => {
-        expect(data).toEqual(mockSearchBarResponse);
-      });
+      service.search('quen').subscribe(data => (received = data));
+      httpMock.expectNone(environment.URL_SERVER + 'json/search?q=quen');
+      expect(received).toEqual(results);
 
-      const req = httpMock.expectOne(
-        environment.URL_SERVER + 'recherche2?q=' + encodeURIComponent('test_query')
-      );
-
-      expect(req.request.method).toBe('GET');
-
-      req.flush(mockSearchBarResponse);
-    });
-
-    it('should use stored data from transferState for fullSearch1 in browser context', () => {
-      const storedSearchResults: SearchResults1 = {
-        artist: [
-          {
-            artist: 'cached_artist',
-            artiste: 'cached_artiste',
-            id_artiste: 'cached_id_artiste',
-            id_artiste_deezer: 'cached_id_artiste_deezer',
-          },
-        ],
-        playlist: [
-          {
-            id_playlist: 'cached_id_playlist',
-            artiste: 'cached_artiste',
-            ordre: '3',
-            titre: 'cached_titre',
-            url_image: 'cached_url_image',
-            year_release: 2023,
-          },
-        ],
-      };
-
-      const transferStateMock = { get: vi.fn(), set: vi.fn(), remove: vi.fn() };
-
-      transferStateMock.get.mockReturnValue(storedSearchResults);
-
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (service as any).transferState = transferStateMock;
-
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (service as any).isBrowser = true;
-
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const httpSpy = vi.spyOn((service as any).httpClient, 'get');
-
-      let result: SearchResults1 | null = null;
-      const testQuery = 'cached_query';
-
-      service.fullSearch1(testQuery).subscribe(data => {
-        result = data;
-      });
-
-      expect(transferStateMock.get).toHaveBeenCalled();
-      expect(
-        transferStateMock.get.mock.calls[transferStateMock.get.mock.calls.length - 1][0]
-      ).toContain('search1-');
-      expect(
-        transferStateMock.get.mock.calls[transferStateMock.get.mock.calls.length - 1][0]
-      ).toContain(testQuery);
-
-      expect(result).toEqual(storedSearchResults);
-
-      expect(transferStateMock.remove).toHaveBeenCalled();
-      expect(
-        transferStateMock.remove.mock.calls[transferStateMock.remove.mock.calls.length - 1][0]
-      ).toEqual(transferStateMock.get.mock.calls[transferStateMock.get.mock.calls.length - 1][0]);
-
-      expect(httpSpy).not.toHaveBeenCalled();
-
-      httpMock.expectNone(environment.URL_SERVER + 'fullsearch1/' + encodeURIComponent(testQuery));
-
-      expect(transferStateMock.set).not.toHaveBeenCalled();
+      service.search('quen').subscribe();
+      httpMock.expectOne(environment.URL_SERVER + 'json/search?q=quen').flush(results);
     });
   });
 
@@ -245,89 +102,14 @@ describe('SearchService', () => {
       httpMock.verify();
     });
 
-    it('should fetch search results 1', () => {
-      const mockSearchResults1: SearchResults1 = {
-        artist: [
-          {
-            artist: 'test_artist',
-            artiste: 'test_artiste',
-            id_artiste: 'test_id_artiste',
-            id_artiste_deezer: 'test_id_artiste_deezer',
-          },
-        ],
-        playlist: [
-          {
-            id_playlist: 'test_id_playlist',
-            artiste: 'test_artiste',
-            ordre: '1',
-            titre: 'test_titre',
-            url_image: 'test_url_image',
-            year_release: 2021,
-          },
-        ],
-      };
+    it('should keep the results for the browser', () => {
+      const results = createSearchResults();
 
-      service.fullSearch1('test_query').subscribe(data => {
-        expect(data).toEqual(mockSearchResults1);
-      });
+      service.search('queen').subscribe();
+      httpMock.expectOne(environment.URL_SERVER + 'json/search?q=queen').flush(results);
 
-      const req = httpMock.expectOne(
-        environment.URL_SERVER + 'fullsearch1/' + encodeURIComponent('test_query')
-      );
-
-      expect(req.request.method).toBe('GET');
-
-      req.flush(mockSearchResults1);
-    });
-
-    it('should return empty results for fullSearch2 when in server context', () => {
-      expect(TestBed.inject(PLATFORM_ID)).toBe('server');
-
-      const expectedEmptyResult: SearchResults2 = {
-        tab_video: [],
-      };
-
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const httpSpy = vi.spyOn((service as any).httpClient, 'get');
-
-      let result: SearchResults2 | null = null;
-
-      service.fullSearch2('test_query').subscribe(data => {
-        result = data;
-      });
-
-      expect(result).toEqual(expectedEmptyResult);
-
-      expect(httpSpy).not.toHaveBeenCalled();
-
-      httpMock.expectNone(
-        environment.URL_SERVER + 'fullsearch2/' + encodeURIComponent('test_query')
-      );
-    });
-
-    it('should return empty results for fullSearch3 when in server context', () => {
-      expect(TestBed.inject(PLATFORM_ID)).toBe('server');
-
-      const expectedEmptyResult: SearchResults3 = {
-        tab_extra: [],
-      };
-
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const httpSpy = vi.spyOn((service as any).httpClient, 'get');
-
-      let result: SearchResults3 | null = null;
-
-      service.fullSearch3('test_query').subscribe(data => {
-        result = data;
-      });
-
-      expect(result).toEqual(expectedEmptyResult);
-
-      expect(httpSpy).not.toHaveBeenCalled();
-
-      httpMock.expectNone(
-        environment.URL_SERVER + 'fullsearch3/' + encodeURIComponent('test_query')
-      );
+      const key = makeStateKey<SearchResults | null>('search-queen');
+      expect(TestBed.inject(TransferState).get(key, null)).toEqual(results);
     });
   });
 });

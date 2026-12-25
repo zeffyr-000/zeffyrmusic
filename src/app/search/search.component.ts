@@ -1,160 +1,212 @@
-import { Component, OnDestroy, OnInit, PLATFORM_ID, inject, signal } from '@angular/core';
-import { Meta, Title } from '@angular/platform-browser';
-import { ActivatedRoute, RouterLink } from '@angular/router';
-import { TranslocoService, TranslocoPipe } from '@jsverse/transloco';
-import { PlayerService } from '../services/player.service';
-import { GoogleAnalyticsService } from 'ngx-google-analytics';
-import { Album, Extra } from '../models/search.model';
-import { Subscription } from 'rxjs';
-import { ArtistResult } from '../models/artist.model';
-import { PlaylistResult } from '../models/playlist.model';
-import { Video } from '../models/video.model';
-import { SearchService } from '../services/search.service';
-import { isPlatformBrowser, SlicePipe } from '@angular/common';
-import { DefaultImageDirective } from '../directives/default-image.directive';
-import { FlyToQueueDirective } from '../directives/fly-to-queue.directive';
-import { SkeletonCardComponent } from '../directives/skeleton-card/skeleton-card.component';
-import { SkeletonListComponent } from '../directives/skeleton-list/skeleton-list.component';
-import { ToMMSSPipe } from 'src/app/pipes/to-mmss.pipe';
 import {
-  NgbDropdown,
-  NgbDropdownToggle,
-  NgbDropdownMenu,
-  NgbDropdownItem,
-  NgbTooltip,
-} from '@ng-bootstrap/ng-bootstrap';
-import { UserLibraryService } from '../services/user-library.service';
-import { AuthStore, QueueStore } from '../store';
+  Component,
+  DestroyRef,
+  OnInit,
+  PLATFORM_ID,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { Meta, Title } from '@angular/platform-browser';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { TranslocoService, TranslocoPipe } from '@jsverse/transloco';
+import { GoogleAnalyticsService } from 'ngx-google-analytics';
+import { EMPTY, Observable, catchError, map, of, switchMap, tap, timeout } from 'rxjs';
+import { SkeletonCardComponent } from '../directives/skeleton-card/skeleton-card.component';
+import { SearchFilter, SearchResults, SearchSection } from '../models/search.model';
+import { PlaylistRowComponent } from '../playlist-showcase/playlist-row/playlist-row.component';
+import { ArtistService } from '../services/artist.service';
+import { SearchAnalyticsService } from '../services/search-analytics.service';
+import { SearchService } from '../services/search.service';
+import { withoutSlash } from '../utils';
+import { SearchAnswerComponent } from './search-answer/search-answer.component';
+import { SearchCardsComponent } from './search-cards/search-cards.component';
+import { SearchSectionComponent } from './search-section/search-section.component';
+import { SearchTrackListComponent } from './search-track-list/search-track-list.component';
+import { albumCard, artistCard, doubtTitle } from './search.utils';
 
-/** Artists and albums shown before « Show all »: one full row of a laptop */
-const CARDS_PER_ROW = 6;
+const FILTERS: readonly { type: SearchFilter; label: string }[] = [
+  { type: 'tracks', label: 'morceaux' },
+  { type: 'albums', label: 'albums' },
+  { type: 'artists', label: 'artistes' },
+  { type: 'playlists', label: 'search_filter_playlists' },
+];
 
+/** One full row of a laptop */
+const RELATED_ARTISTS = 6;
+
+/** Past this wait for YouTube, the page does with the catalogue */
+const COMPLETION_TIMEOUT_MS = 8000;
+
+/** Null for an unexpected body: a PHP error or the maintenance page, sent with a 200 */
+const valid = (results: SearchResults | null): SearchResults | null =>
+  Array.isArray(results?.reponses) ? results : null;
+
+/** Search page: the most likely answer, what goes with it, or the whole list of one kind of result (?type=). */
 @Component({
   selector: 'app-search',
   templateUrl: './search.component.html',
   styleUrl: './search.component.scss',
   imports: [
     RouterLink,
-    DefaultImageDirective,
+    PlaylistRowComponent,
+    SearchAnswerComponent,
+    SearchCardsComponent,
+    SearchSectionComponent,
+    SearchTrackListComponent,
     SkeletonCardComponent,
-    SkeletonListComponent,
-    SlicePipe,
     TranslocoPipe,
-    ToMMSSPipe,
-    NgbDropdown,
-    NgbDropdownToggle,
-    NgbDropdownMenu,
-    NgbDropdownItem,
-    NgbTooltip,
-    FlyToQueueDirective,
   ],
 })
-export class SearchComponent implements OnInit, OnDestroy {
+export class SearchComponent implements OnInit {
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly searchService = inject(SearchService);
+  private readonly artistService = inject(ArtistService);
   private readonly activatedRoute = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly titleService = inject(Title);
   private readonly metaService = inject(Meta);
   private readonly translocoService = inject(TranslocoService);
-  private readonly playerService = inject(PlayerService);
   private readonly googleAnalyticsService = inject(GoogleAnalyticsService);
-  readonly authStore = inject(AuthStore);
-  readonly queueStore = inject(QueueStore);
-  readonly userLibraryService = inject(UserLibraryService);
+  private readonly analytics = inject(SearchAnalyticsService);
+
+  protected readonly withoutSlash = withoutSlash;
 
   readonly query = signal('');
-  readonly isLoading1 = signal(false);
-  readonly isLoading2 = signal(false);
-  readonly isLoading3 = signal(false);
+  /** Undefined until the API answers, null when it fails */
+  private readonly received = signal<SearchResults | null | undefined>(undefined);
+  private readonly relatedArtists = signal<SearchSection | null>(null);
 
-  readonly listArtists = signal<ArtistResult[] | undefined>(undefined);
-  readonly limitArtist = signal(CARDS_PER_ROW);
+  /** Also while YouTube completes weak results: the page only appears once, whole */
+  readonly isLoading = computed(
+    () => this.received() === undefined || !!this.received()?.a_completer
+  );
+  readonly results = computed(() => (this.isLoading() ? null : (this.received() ?? null)));
 
-  readonly listAlbums = signal<Album[] | undefined>(undefined);
-  readonly limitAlbum = signal(CARDS_PER_ROW);
+  readonly correction = computed(() => this.results()?.correction ?? null);
+  readonly suggestion = computed(() => this.results()?.suggestion ?? null);
+  readonly answers = computed(() => this.results()?.reponses ?? []);
+  readonly doubt = computed(() => doubtTitle(this.answers()));
+  readonly sections = computed(() => {
+    const related = this.relatedArtists();
+    return [...(this.results()?.sections ?? []), ...(related ? [related] : [])];
+  });
 
-  readonly listTracks = signal<Video[] | undefined>(undefined);
-  readonly limitTrack = signal(5);
+  readonly tracks = computed(() => this.results()?.morceaux ?? []);
+  readonly albums = computed(() =>
+    (this.results()?.albums ?? []).map(album => albumCard(album, true))
+  );
+  readonly artists = computed(() => (this.results()?.artistes ?? []).map(artistCard));
+  readonly playlists = computed(() => this.results()?.playlists ?? []);
 
-  readonly listExtras = signal<Extra[] | undefined>(undefined);
-  readonly limitExtra = signal(5);
+  /** Only the kinds that have results */
+  readonly filters = computed(() => {
+    const counts: Record<SearchFilter, number> = {
+      tracks: this.tracks().length,
+      albums: this.albums().length,
+      artists: this.artists().length,
+      playlists: this.playlists().length,
+    };
+    return FILTERS.filter(filter => counts[filter.type] > 0);
+  });
+  private readonly requestedFilter = toSignal(
+    this.activatedRoute.queryParamMap.pipe(map(params => params.get('type')))
+  );
+  readonly activeFilter = computed(
+    () => this.filters().find(filter => filter.type === this.requestedFilter())?.type ?? null
+  );
 
-  private readonly isBrowser: boolean;
-  private paramMapSubscription!: Subscription;
+  readonly hasNoResults = computed(
+    () => !this.isLoading() && this.answers().length === 0 && this.filters().length === 0
+  );
 
-  constructor() {
-    this.isBrowser = isPlatformBrowser(this.platformId);
-  }
+  private readonly isBrowser = isPlatformBrowser(this.platformId);
 
   ngOnInit() {
-    this.paramMapSubscription = this.activatedRoute.paramMap.subscribe(params => {
-      this.query.set(params.get('query') ?? '');
-      this.isLoading1.set(true);
-      this.isLoading2.set(true);
-      if (this.authStore.isAuthenticated()) {
-        this.isLoading3.set(true);
-      }
-      this.listArtists.set(undefined);
-      this.listAlbums.set(undefined);
-      this.listTracks.set(undefined);
-      this.listExtras.set(undefined);
+    this.activatedRoute.paramMap
+      .pipe(
+        map(params => params.get('query') ?? ''),
+        tap(query => this.reset(query)),
+        switchMap(query => this.loadResults(query)),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe();
+  }
 
-      this.searchService.fullSearch1(this.query()).subscribe({
-        next: (data: { artist: ArtistResult[]; playlist: PlaylistResult[] }) => {
-          this.isLoading1.set(false);
-          this.updateSearchMeta();
+  private reset(query: string): void {
+    this.query.set(query);
+    this.received.set(undefined);
+    this.relatedArtists.set(null);
+  }
 
-          this.listArtists.set(data.artist ?? []);
-          this.limitArtist.set(CARDS_PER_ROW);
+  private loadResults(query: string): Observable<unknown> {
+    return this.searchService.search(query).pipe(
+      // The backend rejects some queries (e.g. Apache 400 on "%"): show the empty
+      // state instead of an endless skeleton and an uncaughtException during SSR.
+      catchError(() => of(null)),
+      map(valid),
+      tap(results => {
+        this.received.set(results);
+        this.updateSearchMeta();
+      }),
+      // YouTube, the analytics and the close artists are left to the browser
+      switchMap(results => (this.isBrowser ? this.complete(query, results) : EMPTY)),
+      tap(results => this.trackResults(results)),
+      switchMap(results => this.loadRelatedArtists(results))
+    );
+  }
 
-          this.listAlbums.set(data.playlist ?? []);
-          this.limitAlbum.set(CARDS_PER_ROW);
+  /** Weak results are replaced by those that YouTube completes; they stay if it fails */
+  private complete(query: string, results: SearchResults | null): Observable<SearchResults | null> {
+    if (!results?.a_completer) {
+      return of(results);
+    }
+    return this.searchService.searchYoutube(query).pipe(
+      timeout(COMPLETION_TIMEOUT_MS),
+      map(valid),
+      catchError(() => of(null)),
+      map(completed => ({ ...(completed ?? results), a_completer: false })),
+      tap(completed => this.received.set(completed))
+    );
+  }
 
-          if (this.isBrowser) {
-            this.googleAnalyticsService.pageView(
-              '/' + this.activatedRoute.snapshot.url.join('/'),
-              this.titleService.getTitle()
-            );
-          }
-        },
-        // The backend rejects some queries (e.g. Apache 400 on "%"): show the empty
-        // state instead of an endless skeleton and an uncaughtException during SSR.
-        error: () => {
-          this.isLoading1.set(false);
-          this.updateSearchMeta();
-          this.listArtists.set([]);
-          this.listAlbums.set([]);
-        },
-      });
+  private trackResults(results: SearchResults | null): void {
+    if (!results) {
+      return;
+    }
+    this.googleAnalyticsService.pageView(
+      '/' + this.activatedRoute.snapshot.url.join('/'),
+      this.titleService.getTitle()
+    );
+    if (this.hasNoResults()) {
+      this.analytics.noResults(this.query());
+    }
+  }
 
-      this.searchService.fullSearch2(this.query()).subscribe({
-        next: (data: { tab_video: Video[] }) => {
-          this.isLoading2.set(false);
-
-          this.listTracks.set(data.tab_video ?? []);
-          this.limitTrack.set(5);
-        },
-        error: () => {
-          this.isLoading2.set(false);
-          this.listTracks.set([]);
-        },
-      });
-
-      if (this.authStore.isAuthenticated()) {
-        this.searchService.fullSearch3(this.query()).subscribe({
-          next: (data: { tab_extra: Extra[] }) => {
-            this.isLoading3.set(false);
-
-            this.listExtras.set(data.tab_extra || []);
-            this.limitExtra.set(5);
-          },
-          error: () => {
-            this.isLoading3.set(false);
-            this.listExtras.set([]);
-          },
-        });
-      }
-    });
+  /** « In the same vein », under a single artist or album */
+  private loadRelatedArtists(results: SearchResults | null): Observable<unknown> {
+    const [answer, other] = results?.reponses ?? [];
+    const idArtist =
+      answer?.type === 'artiste' || answer?.type === 'album' ? answer.id_artiste : null;
+    if (!idArtist || other) {
+      return EMPTY;
+    }
+    return this.artistService.getRelatedArtists(idArtist).pipe(
+      catchError(() => EMPTY),
+      tap(artists => {
+        const related = artists.slice(0, RELATED_ARTISTS).map(artist => ({
+          artiste: artist.nom,
+          id_artiste: String(artist.id_artiste),
+          id_artiste_deezer: String(artist.id_artiste_deezer),
+        }));
+        this.relatedArtists.set(
+          related.length > 0 ? { cle: 'artistes_proches', artistes: related } : null
+        );
+      })
+    );
   }
 
   private updateSearchMeta(): void {
@@ -173,53 +225,19 @@ export class SearchComponent implements OnInit, OnDestroy {
     }
   }
 
-  moreArtists() {
-    this.limitArtist.set(this.listArtists()?.length ?? 0);
+  selectFilter(type: SearchFilter | null): void {
+    void this.router.navigate([], { relativeTo: this.activatedRoute, queryParams: { type } });
   }
 
-  moreAlbums() {
-    this.limitAlbum.set(this.listAlbums()?.length ?? 0);
+  onSpellingClick(): void {
+    this.analytics.spellingClick();
   }
 
-  runPlaylistTrack(index: number) {
-    const tracks = this.listTracks();
-    if (tracks) {
-      this.playerService.runPlaylist(tracks, index);
-    }
+  onAlbumOpen(index: number): void {
+    this.analytics.resultClick('album', index);
   }
 
-  addVideo(key: string, artist: string, title: string, duration: string | number) {
-    this.playerService.addVideoInPlaylist(key, artist, title, duration);
-  }
-
-  addVideoAfterCurrentInList(video: Video): void {
-    this.playerService.addVideoAfterCurrentInList(video);
-  }
-
-  addVideoInEndCurrentList(video: Video): void {
-    this.playerService.addInCurrentList([video]);
-  }
-
-  moreTracks() {
-    this.limitTrack.set(this.listTracks()?.length ?? 0);
-  }
-
-  runPlaylistExtra(index: number) {
-    const extras = this.listExtras();
-    if (!extras) return;
-    const listTransformed = extras.map(e => ({
-      ...e,
-      titre: e.title,
-    })) as unknown as Video[];
-
-    this.playerService.runPlaylist(listTransformed, index);
-  }
-
-  moreExtras() {
-    this.limitExtra.set(this.listExtras()?.length ?? 0);
-  }
-
-  ngOnDestroy() {
-    this.paramMapSubscription.unsubscribe();
+  onArtistOpen(index: number): void {
+    this.analytics.resultClick('artist', index);
   }
 }

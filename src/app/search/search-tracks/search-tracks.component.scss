@@ -1,0 +1,92 @@
+// =============================================================================
+// SEARCH TRACKS - Compact rows of the search page
+// Tokens and container: the host of the page (styling/_showcase.scss)
+// =============================================================================
+
+@use '../../../styling/showcase' as *;
+
+:host {
+  display: block;
+}
+
+.rows {
+  display: grid;
+  gap: var(--spacing-sm);
+}
+
+.row-track {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--showcase-strong);
+  text-align: start;
+}
+
+.row-image {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.row-number {
+  flex: none;
+  width: 24px;
+  color: var(--showcase-muted);
+  font-weight: 700;
+  text-align: center;
+}
+
+.row-text {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.row-title,
+.row-detail {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row-title {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  transition: color var(--transition-base);
+}
+
+.row-detail,
+.row-duration {
+  color: var(--showcase-muted);
+  font-size: 0.8125rem;
+}
+
+.row-duration {
+  flex: none;
+}
+
+.active .row-title {
+  color: var(--showcase-link);
+}
+
+@media (hover: hover) {
+  .row-track:hover .row-title {
+    @include title-hover;
+  }
+}
+
+@container (min-width: 720px) {
+  .rows--wide {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-sm) var(--spacing-xl);
+  }
+}

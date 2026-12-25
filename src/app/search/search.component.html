@@ -1,359 +1,112 @@
-<div id="search-content" class="card card-body border-0 h-auto mt-2">
-  <div class="search-header">
-    <span class="search-type-badge">{{ 'resultats_recherche_badge' | transloco }}</span>
-    <h1>{{ query() }}</h1>
-    <p class="search-summary">
-      @if (!isLoading1() && !isLoading2()) {
+<div class="showcase search">
+  <header class="search-head">
+    <div class="search-heading">
+      <h1 class="search-title" data-testid="search-title">
         {{
-          'search_results_count'
-            | transloco
-              : {
-                  artists: listArtists()?.length || 0,
-                  albums: listAlbums()?.length || 0,
-                  tracks: listTracks()?.length || 0,
-                }
+          (hasNoResults() ? 'search_no_results' : 'search_results_for')
+            | transloco: { query: correction() ?? query() }
         }}
+      </h1>
+      @if (correction()) {
+        <p class="showcase-intro" data-testid="search-correction">
+          {{ 'search_corrected' | transloco: { query: query() } }}
+        </p>
       }
-    </p>
-  </div>
-
-  <section class="search-section" data-testid="search-results-artists">
-    <div class="section-header">
-      <h2>
-        <span class="material-icons section-icon" aria-hidden="true">person</span>
-        {{ 'artistes' | transloco }}
-      </h2>
-      @if (listArtists()?.length && listArtists()!.length > limitArtist()) {
-        <button
-          class="btn btn-sm btn-outline-primary"
-          (click)="moreArtists()"
-          [attr.aria-label]="'show_all_artists' | transloco"
-        >
-          {{ 'show_all' | transloco }}
-        </button>
-      }
-    </div>
-
-    @if (isLoading1()) {
-      <app-skeleton-card [count]="6" />
-    } @else if (listArtists()?.length === 0) {
-      <div class="empty-state">
-        <span class="material-icons" aria-hidden="true">search_off</span>
-        <p>{{ 'no_artist_found' | transloco }}</p>
-      </div>
-    } @else {
-      <div class="media-grid media-row">
-        @for (artist of listArtists() | slice: 0 : limitArtist(); track artist.id_artiste) {
-          <a class="media-card" routerLink="/artist/{{ artist.id_artiste }}">
-            <span class="media-cover media-cover--round">
-              <img
-                [src]="
-                  'https://api.deezer.com/artist/' + artist.id_artiste_deezer + '/image?size=big'
-                "
-                [alt]="artist.artiste"
-                appDefaultImage
-              />
-            </span>
-            <div class="media-text">
-              <h3 class="media-title">{{ artist.artiste }}</h3>
-            </div>
+      @if (suggestion(); as name) {
+        <p class="showcase-intro" data-testid="search-suggestion">
+          <a
+            class="search-suggestion"
+            [routerLink]="['/search', withoutSlash(name)]"
+            (click)="onSpellingClick()"
+          >
+            {{ 'search_did_you_mean' | transloco: { name } }}
           </a>
-        }
-      </div>
-    }
-  </section>
-
-  <section class="search-section" data-testid="search-results-albums">
-    <div class="section-header">
-      <h2>
-        <span class="material-icons section-icon" aria-hidden="true">album</span>
-        {{ 'albums' | transloco }}
-      </h2>
-      @if (listAlbums()?.length && listAlbums()!.length > limitAlbum()) {
-        <button
-          class="btn btn-sm btn-outline-primary"
-          (click)="moreAlbums()"
-          [attr.aria-label]="'show_all_albums' | transloco"
-        >
-          {{ 'show_all' | transloco }}
-        </button>
+        </p>
+      } @else if (hasNoResults()) {
+        <p class="showcase-intro" data-testid="search-no-results">
+          {{ 'search_no_results_hint' | transloco }}
+        </p>
       }
     </div>
 
-    @if (isLoading1()) {
-      <app-skeleton-card [count]="6" />
-    } @else if (listAlbums()?.length === 0) {
-      <div class="empty-state">
-        <span class="material-icons" aria-hidden="true">search_off</span>
-        <p>{{ 'no_album_found' | transloco }}</p>
-      </div>
-    } @else {
-      <div class="media-grid">
-        @for (album of listAlbums() | slice: 0 : limitAlbum(); track album.id_playlist) {
-          <a class="media-card" routerLink="/playlist/{{ album.id_playlist }}">
-            <span class="media-cover">
-              <img [src]="album.url_image" [alt]="album.titre" appDefaultImage />
-            </span>
-            <div class="media-text">
-              <h3 class="media-title">{{ album.titre }}</h3>
-              @if (album.artiste) {
-                <span class="media-detail">{{ album.artiste }}</span>
-              }
-              <span class="media-detail">{{ album.year_release }}</span>
-            </div>
-          </a>
-        }
-      </div>
-    }
-  </section>
-
-  <section class="search-section" data-testid="search-results-tracks">
-    <div class="section-header">
-      <h2>
-        <span class="material-icons section-icon" aria-hidden="true">music_note</span>
-        {{ 'morceaux' | transloco }}
-      </h2>
-      @if (listTracks()?.length && listTracks()!.length > limitTrack()) {
+    @if (filters().length > 0) {
+      <fieldset class="search-filters" [attr.aria-label]="'search_filters' | transloco">
         <button
-          class="btn btn-sm btn-outline-primary"
-          (click)="moreTracks()"
-          [attr.aria-label]="'show_all_tracks' | transloco"
+          type="button"
+          class="search-filter"
+          [attr.aria-pressed]="!activeFilter()"
+          (click)="selectFilter(null)"
         >
-          {{ 'show_all' | transloco }}
+          {{ 'search_filter_all' | transloco }}
         </button>
-      }
-    </div>
+        @for (filter of filters(); track filter.type) {
+          <button
+            type="button"
+            class="search-filter"
+            data-testid="search-filter"
+            [attr.aria-pressed]="activeFilter() === filter.type"
+            (click)="selectFilter(filter.type)"
+          >
+            {{ filter.label | transloco }}
+          </button>
+        }
+      </fieldset>
+    }
+  </header>
 
-    @if (isLoading2()) {
-      <app-skeleton-list [count]="5" />
-    } @else if (listTracks()?.length === 0) {
-      <div class="empty-state">
-        <span class="material-icons" aria-hidden="true">search_off</span>
-        <p>{{ 'no_track_found' | transloco }}</p>
-      </div>
-    } @else if (listTracks()?.length && listTracks()!.length > 0) {
-      <div class="tracks-list">
-        @for (
-          video of listTracks() | slice: 0 : limitTrack();
-          track video.id_video;
-          let index = $index
-        ) {
-          <div class="track-item" [class.active]="video.key === queueStore.currentKey()">
-            <button
-              type="button"
-              class="track-item-btn"
-              (click)="runPlaylistTrack(index)"
-              [attr.aria-label]="video.titre"
-            >
-              <span class="track-number">
-                @if (video.key === queueStore.currentKey()) {
-                  <span class="material-icons playing-icon" aria-hidden="true">play_arrow</span>
-                } @else {
-                  {{ index + 1 }}
-                }
-              </span>
-              <img
-                [src]="'https://img.youtube.com/vi/' + video.key + '/mqdefault.jpg'"
-                class="track-thumbnail"
-                [attr.alt]="video.titre"
-              />
-              <div class="track-info">
-                <span class="track-title">{{ video.titre }}</span>
-                <span class="track-artist">
-                  @if (video.id_artiste !== undefined && video.id_artiste > 0) {
-                    <a
-                      (click)="$event.stopPropagation()"
-                      routerLink="/artist/{{ video.id_artiste }}"
-                    >
-                      {{ video.artiste }}
-                    </a>
-                  } @else {
-                    {{ video.artiste }}
-                  }
-                  @if (video.titre_album !== undefined) {
-                    <span class="track-separator">•</span>
-                    <a
-                      (click)="$event.stopPropagation()"
-                      routerLink="/playlist/{{ video.id_playlist }}"
-                    >
-                      {{ video.titre_album }}
-                    </a>
-                  }
-                </span>
-              </div>
-            </button>
-            <span class="track-duration">
-              @if (video.duree && +video.duree > 0) {
-                {{ video.duree | toMMSS }}
-              }
-            </span>
-            <div class="track-actions">
-              @if (authStore.isAuthenticated() && userLibraryService.isLiked(video.key)) {
-                <button
-                  type="button"
-                  class="btn btn-sm btn-icon btn-like active"
-                  (click)="
-                    $event.stopPropagation(); userLibraryService.removeLike(video.key).subscribe()
-                  "
-                  [attr.aria-label]="'aria_retirer_favori' | transloco"
-                >
-                  <span class="material-icons" aria-hidden="true">favorite</span>
-                </button>
-              } @else if (authStore.isAuthenticated()) {
-                <button
-                  type="button"
-                  class="btn btn-sm btn-icon btn-like"
-                  (click)="
-                    $event.stopPropagation(); userLibraryService.addLike(video.key).subscribe()
-                  "
-                  [attr.aria-label]="'aria_ajouter_favori' | transloco"
-                >
-                  <span class="material-icons" aria-hidden="true">favorite_border</span>
-                </button>
-              }
-              <span
-                class="btn-track-menu"
-                tabindex="-1"
-                (click)="$event.stopPropagation()"
-                (keydown.enter)="$event.stopPropagation()"
-                (keydown.space)="$event.stopPropagation()"
-                ngbDropdown
-              >
-                <button
-                  class="btn btn-sm btn-icon"
-                  ngbDropdownToggle
-                  [attr.aria-label]="'menu_actions' | transloco"
-                >
-                  <span class="material-icons">more_vert</span>
-                </button>
-                <ul ngbDropdownMenu>
-                  <li ngbDropdownItem>
-                    <button
-                      type="button"
-                      [appFlyToQueue]="video.key"
-                      (click)="addVideoAfterCurrentInList(video)"
-                    >
-                      <span class="material-icons">queue_music</span>
-                      {{ 'ajouter_apres_courant' | transloco }}
-                    </button>
-                  </li>
-                  <li ngbDropdownItem>
-                    <button
-                      type="button"
-                      [appFlyToQueue]="video.key"
-                      (click)="addVideoInEndCurrentList(video)"
-                    >
-                      <span class="material-icons">playlist_add</span>
-                      {{ 'ajouter_liste_en_cours' | transloco }}
-                    </button>
-                  </li>
-                  @if (authStore.isAuthenticated()) {
-                    <li ngbDropdownItem>
-                      <button
-                        (click)="addVideo(video.key, video.artiste, video.titre, video.duree)"
-                      >
-                        <span class="material-icons">add</span>
-                        {{ 'ajouter_a_une_playlist' | transloco }}
-                      </button>
-                    </li>
-                  }
-                </ul>
-              </span>
-            </div>
+  @switch (activeFilter()) {
+    @case ('tracks') {
+      <section class="search-list" data-testid="search-results-tracks">
+        <h2 class="visually-hidden">{{ 'morceaux' | transloco }}</h2>
+        <app-search-track-list [tracks]="tracks()" />
+      </section>
+    }
+    @case ('albums') {
+      <section class="search-list" data-testid="search-results-albums">
+        <h2 class="visually-hidden">{{ 'albums' | transloco }}</h2>
+        <app-search-cards [cards]="albums()" (opened)="onAlbumOpen($event)" />
+      </section>
+    }
+    @case ('artists') {
+      <section class="search-list" data-testid="search-results-artists">
+        <h2 class="visually-hidden">{{ 'artistes' | transloco }}</h2>
+        <app-search-cards [cards]="artists()" (opened)="onArtistOpen($event)" />
+      </section>
+    }
+    @case ('playlists') {
+      <section class="search-list" data-testid="search-results-playlists">
+        <h2 class="visually-hidden">{{ 'search_filter_playlists' | transloco }}</h2>
+        <app-playlist-row taglines wrap [playlists]="playlists()" />
+      </section>
+    }
+    @default {
+      @if (isLoading()) {
+        <div class="search-loading" data-testid="search-loading" aria-hidden="true">
+          <div class="search-loading-cover skeleton-pulse"></div>
+          <div class="search-loading-text">
+            <div class="skeleton-line skeleton-line--title skeleton-pulse"></div>
+            <div class="skeleton-line skeleton-line--subtitle skeleton-pulse"></div>
           </div>
-        }
-      </div>
-    }
-  </section>
-
-  <section class="search-section">
-    <div class="section-header">
-      <h2>
-        <span class="material-icons section-icon" aria-hidden="true">video_library</span>
-        {{ 'extras' | transloco }}
-      </h2>
-      @if (listExtras()?.length && listExtras()!.length > limitExtra()) {
-        <button
-          class="btn btn-sm btn-outline-primary"
-          (click)="moreExtras()"
-          [attr.aria-label]="'show_more_extras' | transloco"
-        >
-          {{ 'more' | transloco }}
-        </button>
+        </div>
+        <app-skeleton-card class="showcase-section" [count]="6" />
       }
-    </div>
-
-    @if (!authStore.isAuthenticated()) {
-      <div class="info-banner">
-        <span class="material-icons" aria-hidden="true">info</span>
-        {{ 'extras_info' | transloco }}
-      </div>
-    } @else if (isLoading3()) {
-      <app-skeleton-list [count]="5" />
-    } @else if (listExtras()?.length === 0) {
-      <div class="empty-state">
-        <span class="material-icons" aria-hidden="true">search_off</span>
-        <p>{{ 'no_extra_found' | transloco }}</p>
-      </div>
-    } @else if (listExtras()?.length && listExtras()!.length > 0) {
-      <div class="tracks-list">
-        @for (
-          extra of listExtras() | slice: 0 : limitExtra();
-          track extra.key;
-          let index = $index
-        ) {
-          <div class="track-item" [class.active]="extra.key === queueStore.currentKey()">
-            <button
-              type="button"
-              class="track-item-btn"
-              (click)="runPlaylistExtra(index)"
-              [attr.aria-label]="extra.title"
-            >
-              <span class="track-number">
-                @if (extra.key === queueStore.currentKey()) {
-                  <span class="material-icons playing-icon" aria-hidden="true">play_arrow</span>
-                } @else {
-                  {{ index + 1 }}
-                }
-              </span>
-              <img
-                [src]="'https://img.youtube.com/vi/' + extra.key + '/mqdefault.jpg'"
-                class="track-thumbnail"
-                [attr.alt]="extra.title"
-              />
-              <div class="track-info">
-                <span class="track-title">{{ extra.title }}</span>
-              </div>
-            </button>
-            <span class="track-duration">
-              @if (extra.duree > 0) {
-                {{ extra.duree | toMMSS }}
-              }
-            </span>
-            @if (authStore.isAuthenticated()) {
-              <button
-                class="btn btn-sm btn-icon"
-                (click)="
-                  $event.stopPropagation(); addVideo(extra.key, '', extra.title, extra.duree)
-                "
-                (keydown.enter)="
-                  $event.stopPropagation(); addVideo(extra.key, '', extra.title, extra.duree)
-                "
-                (keydown.space)="
-                  $event.stopPropagation();
-                  addVideo(extra.key, '', extra.title, extra.duree);
-                  $event.preventDefault()
-                "
-                placement="left"
-                ngbTooltip="{{ 'ajouter_a_une_playlist' | transloco }}"
-                [attr.aria-label]="'ajouter_a_une_playlist' | transloco"
-              >
-                <span class="material-icons">add</span>
-              </button>
-            }
-          </div>
+      @if (doubt(); as doubt) {
+        <p class="search-doubt" data-testid="search-doubt">
+          {{ doubt.key | transloco: doubt.params }}
+        </p>
+      }
+      <div class="search-answers">
+        @for (answer of answers(); track $index) {
+          <app-search-answer
+            [answer]="answer"
+            [inDoubt]="answers().length > 1"
+            [position]="$index + 1"
+          />
         }
       </div>
+      @for (section of sections(); track $index) {
+        <app-search-section class="showcase-section" [section]="section" [answers]="answers()" />
+      }
     }
-  </section>
+  }
 </div>

@@ -11,38 +11,11 @@
 // --- Genres: one swipeable line on phones ---
 
 .explore-filters {
-  display: flex;
-  gap: 8px;
-  min-width: 0;
-  margin: 10px -12px 0;
-  padding: 0 12px;
-  border: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
+  @include filters;
 }
 
 .explore-filter {
-  flex: none;
-  min-height: 44px;
-  padding: 0 16px;
-  border: 1px solid var(--bs-border-color);
-  border-radius: var(--radius-full);
-  background: var(--showcase-surface);
-  color: var(--showcase-strong);
-  font-size: var(--text-sm);
-  font-weight: 700;
-
-  &[aria-pressed='true'] {
-    border-color: var(--bs-primary);
-    background: var(--bs-primary);
-    color: $text-strong;
-  }
-
-  @media (hover: hover) {
-    &:hover:not([aria-pressed='true']) {
-      border-color: var(--showcase-muted);
-    }
-  }
+  @include filter;
 }
 
 .explore-shelf-text {

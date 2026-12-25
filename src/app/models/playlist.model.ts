@@ -23,15 +23,6 @@ export interface Playlist {
   introuvable?: boolean;
 }
 
-export interface PlaylistResult {
-  id_playlist: string;
-  artiste: string;
-  ordre: string;
-  titre: string;
-  url_image: string;
-  year_release: number;
-}
-
 export interface UserPlaylist {
   id_playlist: string;
   titre: string;

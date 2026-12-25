@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { PLATFORM_ID, TransferState, makeStateKey, inject, Service } from '@angular/core';
 import { Observable, of, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { ArtistData } from '../models/artist.model';
+import { ArtistData, RelatedArtist } from '../models/artist.model';
 import { isPlatformServer } from '@angular/common';
 
 const ARTIST_KEY = (id: string) => makeStateKey<ArtistData>(`artist-${id}`);
@@ -27,6 +27,13 @@ export class ArtistService {
           this.transferState.set(key, data);
         }
       })
+    );
+  }
+
+  /** Artists of the same vein, asked apart from the page: the API waits for Deezer */
+  getRelatedArtists(idArtist: string): Observable<RelatedArtist[]> {
+    return this.httpClient.get<RelatedArtist[]>(
+      `${environment.URL_SERVER}json/artist/${idArtist}/related`
     );
   }
 }
