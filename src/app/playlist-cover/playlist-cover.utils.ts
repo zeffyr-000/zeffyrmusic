@@ -3,8 +3,8 @@ import { PlaylistThematique } from '../models/playlist-thematique.model';
 import { COVER_ARTWORKS } from './playlist-cover.artworks';
 import { CoverArtwork, PlaylistCoverData } from './playlist-cover.model';
 
-/** Titles up to this length hold on one line; longer ones are balanced on two. */
-export const COVER_ONE_LINE_MAX = 17;
+/** Titles up to this length are sized for one line (a wide one may still wrap); longer ones for two. */
+const COVER_ONE_LINE_MAX = 17;
 
 /** Keeps the title readable if a playlist goes online before its colours are added. */
 const DEFAULT_ARTWORK: CoverArtwork = {

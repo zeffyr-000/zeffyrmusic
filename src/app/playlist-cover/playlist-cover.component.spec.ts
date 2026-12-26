@@ -51,14 +51,9 @@ describe('PlaylistCoverComponent', () => {
     expect(drawing?.getAttribute('fetchpriority')).toBe('high');
   });
 
-  it('should make room for two lines when the title is long or has a label', () => {
-    expect(host.classList).not.toContain('cover-two-lines');
-    set('title', 'Les poids lourds du rap');
-    expect(host.classList).toContain('cover-two-lines');
-    set('title', 'Jul');
-    expect(host.classList).not.toContain('cover-two-lines');
+  it('should write the label above the title', () => {
+    expect(host.querySelector('.cover-label')).toBeNull();
     set('label', 'L’artiste du mois');
-    expect(host.classList).toContain('cover-two-lines');
     expect(host.querySelector('.cover-label')?.textContent).toBe('L’artiste du mois');
   });
 
@@ -66,6 +61,12 @@ describe('PlaylistCoverComponent', () => {
     expect(host.classList).not.toContain('cover-untitled');
     set('untitled', true);
     expect(host.classList).toContain('cover-untitled');
+  });
+
+  it('should mark a light drawing, for its hairline', () => {
+    expect(host.classList).not.toContain('cover-light');
+    set('playlistId', 'zen');
+    expect(host.classList).toContain('cover-light');
   });
 
   it('should add the logo on the share format, dark on a light panel', () => {

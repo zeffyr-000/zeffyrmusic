@@ -3,17 +3,16 @@
 // Charter of 22 Dec 2026: docs/PLAYLIST_COVERS.md
 
 :host {
-  --cover-fade: 42%;
-  --cover-plateau: 15%;
+  --cover-line: rgb(255 255 255 / 10%);
 
   display: block;
   container-type: inline-size;
   color: var(--cover-text);
 }
 
-:host(.cover-two-lines) {
-  --cover-fade: 52%;
-  --cover-plateau: 24%;
+// A light drawing needs a dark hairline, to stand out of a light page
+:host(.cover-light) {
+  --cover-line: rgb(0 0 0 / 10%);
 }
 
 .cover {
@@ -24,14 +23,14 @@
   border-radius: max(4px, 3cqw);
   background: var(--cover-shade);
 
-  // Hairline that detaches dark drawings from a dark page. The card sets --cover-overlay
+  // Hairline that detaches the drawing from the page. The card sets --cover-overlay
   // on hover and press (styling/_showcase.scss): the drawing itself never moves.
   &::after {
     position: absolute;
     inset: 0;
     border-radius: inherit;
     background: var(--cover-overlay, transparent);
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 10%);
+    box-shadow: inset 0 0 0 1px var(--cover-line);
     content: '';
     pointer-events: none;
     transition: background-color var(--transition-fast);
@@ -45,19 +44,20 @@
   height: 100%;
 }
 
+// As tall as the text it holds, plus the fade above it: the gradient follows the real
+// number of lines, whatever the language
 .cover-caption {
   position: absolute;
-  inset: 0;
+  inset: auto 0 0;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  padding: 0 4cqw 6.5cqw 7cqw;
+  padding: 24cqw 4cqw 6.5cqw 7cqw;
   background: linear-gradient(
     to top,
     color-mix(in srgb, var(--cover-shade) var(--cover-strength), transparent),
     color-mix(in srgb, var(--cover-shade) calc(var(--cover-strength) * 0.86), transparent)
-      var(--cover-plateau),
-    transparent var(--cover-fade)
+      calc(100% - 27cqw),
+    transparent
   );
 }
 
@@ -107,7 +107,7 @@
   }
 
   .cover-caption {
-    justify-content: flex-start;
+    inset: 0;
     padding: 4.83cqw 49.67cqw 0 5.33cqw;
     background: linear-gradient(
       to right,
