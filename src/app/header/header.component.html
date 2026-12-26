@@ -17,6 +17,7 @@
       data-testid="header-logo-link"
       routerLink=""
     >
+      <!-- Lazy: the browser then skips the logo hidden at this screen size -->
       <img
         [src]="
           authStore.isDarkMode()
@@ -27,6 +28,7 @@
         height="50"
         width="199"
         class="d-none d-lg-block mx-auto"
+        loading="lazy"
       />
       <img
         [src]="
@@ -38,6 +40,7 @@
         height="40"
         width="40"
         class="d-lg-none"
+        loading="lazy"
       />
     </a>
   </div>
@@ -160,6 +163,7 @@
       <button
         type="button"
         class="btn btn-primary btn-sm text-light d-inline-flex align-items-center gap-1"
+        [attr.aria-label]="'s_inscrire' | transloco"
         (click)="openModalRegister()"
       >
         <span class="material-icons" aria-hidden="true">person_add</span>

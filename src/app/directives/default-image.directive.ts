@@ -7,6 +7,7 @@ import {
   inject,
   input,
   effect,
+  afterNextRender,
 } from '@angular/core';
 import { environment } from 'src/environments/environment';
 
@@ -31,9 +32,16 @@ export class DefaultImageDirective {
 
     // Set up fade-in transition on the host element
     if (this.isBrowser) {
-      const el = this.el.nativeElement;
+      const el: HTMLImageElement = this.el.nativeElement;
       this.renderer.setStyle(el, 'transition', 'opacity 0.2s ease');
-      this.renderer.setStyle(el, 'opacity', '0');
+
+      // Already rendered by the server: hiding and reloading it would delay the largest paint
+      this.currentSrc = el.getAttribute('src');
+      if (this.currentSrc) {
+        afterNextRender(() => this.watchServerImage(el));
+      } else {
+        this.renderer.setStyle(el, 'opacity', '0');
+      }
     }
 
     effect(() => {
@@ -61,6 +69,22 @@ export class DefaultImageDirective {
         }
       }
     });
+  }
+
+  /** Falls back on the default image if the server-rendered one fails, now or before hydration */
+  private watchServerImage(el: HTMLImageElement): void {
+    const src = this.currentSrc;
+    const showDefault = () => {
+      if (src === this.currentSrc && !this.isLoading) {
+        this.renderer.setAttribute(el, 'src', this.defaultImage);
+      }
+    };
+
+    if (el.complete && el.naturalWidth === 0) {
+      showDefault();
+    } else {
+      el.addEventListener('error', showDefault, { once: true });
+    }
   }
 
   private loadImage(src: string) {

@@ -14,7 +14,7 @@ import { PlayerService } from './app/services/player.service';
 import { sanitizeUrl } from './app/utils';
 import { clearChunkRetryFlag } from './app/routing/chunk-error-handler';
 import { ɵ$localize } from '@angular/localize';
-import type * as SentryAngular from '@sentry/angular';
+import type * as SentryAngular from './sentry';
 
 // ng-bootstrap's NgbAlert/NgbToast read the global $localize when first rendered.
 // It is normally set by the separate polyfills chunk, but that script can fail to
@@ -25,7 +25,7 @@ localizeScope.$localize ??= ɵ$localize;
 let Sentry: typeof SentryAngular | undefined;
 
 if (environment.SENTRY_DSN) {
-  Sentry = await import('@sentry/angular');
+  Sentry = await import('./sentry');
   Sentry.init({
     dsn: environment.SENTRY_DSN,
     environment: environment.SENTRY_ENVIRONMENT,

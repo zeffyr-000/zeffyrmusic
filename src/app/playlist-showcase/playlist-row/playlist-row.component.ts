@@ -24,6 +24,8 @@ export class PlaylistRowComponent {
   readonly taglines = input(false, { transform: booleanAttribute });
   /** Two columns on phones instead of a swipeable row: for a list to go through */
   readonly wrap = input(false, { transform: booleanAttribute });
+  /** Number of covers visible on arrival, loaded at once: for a row at the top of its page */
+  readonly eagerCovers = input(0);
 
   private readonly lang = toSignal(this.translocoService.langChanges$, {
     initialValue: this.translocoService.getActiveLang(),

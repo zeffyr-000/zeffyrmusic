@@ -1,5 +1,5 @@
 import { ApplicationConfig, ErrorHandler, importProvidersFrom, Provider } from '@angular/core';
-import type * as SentryAngular from '@sentry/angular';
+import type * as SentryAngular from '../sentry';
 import {
   provideClientHydration,
   withEventReplay,

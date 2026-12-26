@@ -7,6 +7,7 @@
           [title]="playlist.cover.title"
           [label]="playlist.cover.label"
           decorative
+          [eager]="$index < eagerCovers()"
         />
       </span>
       <!-- The cover already shows the title -->

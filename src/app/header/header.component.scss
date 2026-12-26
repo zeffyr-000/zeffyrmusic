@@ -140,6 +140,12 @@
   --bs-btn-active-border-color: var(--bs-secondary-color);
 }
 
+// Keeps the place of the Google button while its script loads
+#google-signin-button-header,
+#google-register-button-header {
+  min-height: 44px;
+}
+
 // Persistent signup CTA shown in the mobile header (logged-out only)
 #header-mobile-cta > .btn {
   border-radius: var(--radius-full, 9999px);

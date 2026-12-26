@@ -11,6 +11,7 @@ description: SCSS architecture and design system for Zeffyr Music — file and i
 src/styling/
 ├── _custom.scss           # Bootstrap variable overrides + CSS custom properties (BEFORE Bootstrap)
 ├── _utilities.scss        # Shared utilities (~1270 lines, 11 sections)
+├── _fonts.scss            # Nunito @font-face (styles.scss only, never from a component)
 ├── _material-icons-optimized.scss
 └── styles.scss            # Entry: custom → bootstrap → utilities → global styles
 ```
@@ -20,7 +21,7 @@ Import order in `styles.scss` is critical:
 1. `_custom.scss` (variables BEFORE Bootstrap to override `!default`)
 2. `bootstrap/scss/bootstrap`
 3. `ngx-sharebuttons/themes/default`
-4. `_material-icons-optimized`
+4. `_fonts`, `_material-icons-optimized`
 5. `_utilities`
 
 ## Best Practices

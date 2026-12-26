@@ -29,7 +29,10 @@ describe('PlaylistRowComponent', () => {
   const texts = (selector: string): string[] =>
     Array.from(element.querySelectorAll(selector), node => (node.textContent ?? '').trim());
 
-  function render(inputs: { taglines?: boolean; wrap?: boolean } = {}, lang = 'fr'): void {
+  function render(
+    inputs: { taglines?: boolean; wrap?: boolean; eagerCovers?: number } = {},
+    lang = 'fr'
+  ): void {
     TestBed.inject(TranslocoService).setActiveLang(lang);
     fixture = TestBed.createComponent(PlaylistRowComponent);
     fixture.componentRef.setInput('playlists', PLAYLISTS);
@@ -66,6 +69,13 @@ describe('PlaylistRowComponent', () => {
     expect(texts('h3')).toEqual(['Années 80', 'Nouvel An']);
     expect(element.querySelector('app-playlist-cover')?.getAttribute('aria-hidden')).toBe('true');
     expect(texts('.row-tagline')).toEqual([]);
+  });
+
+  it('should load at once only the covers visible on arrival', () => {
+    render({ eagerCovers: 1 });
+    expect(
+      Array.from(element.querySelectorAll('img.cover-artwork'), img => img.getAttribute('loading'))
+    ).toEqual([null, 'lazy']);
   });
 
   it('should write the label of a playlist under its cover, in the active language', async () => {

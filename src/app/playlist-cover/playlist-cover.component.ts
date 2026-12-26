@@ -47,6 +47,8 @@ export class PlaylistCoverComponent {
   readonly untitled = input(false, { transform: booleanAttribute });
   /** Loads the drawing at once: for the main cover of a page. */
   readonly priority = input(false, { transform: booleanAttribute });
+  /** Not lazy, without the high priority: for the other covers visible on arrival. */
+  readonly eager = input(false, { transform: booleanAttribute });
   /** False for exported images: square corners. */
   readonly rounded = input(true, { transform: booleanAttribute });
 

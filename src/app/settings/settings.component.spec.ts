@@ -6,6 +6,7 @@ import { NgbModal, NgbModalModule, NgbModalRef } from '@ng-bootstrap/ng-bootstra
 import { of, throwError } from 'rxjs';
 import { submit } from '@angular/forms/signals';
 import { InitService } from '../services/init.service';
+import { GoogleIdentityService } from '../services/google-identity.service';
 import { UserService } from '../services/user.service';
 import { getTranslocoTestingProviders } from '../transloco-testing';
 import { GoogleAnalyticsService } from 'ngx-google-analytics';
@@ -44,6 +45,7 @@ describe('SettingsComponent', () => {
         getTranslocoTestingProviders(),
         { provide: InitService, useValue: initServiceMock },
         { provide: UserService, useValue: userServiceMock },
+        { provide: GoogleIdentityService, useValue: { load: () => Promise.resolve(true) } },
         { provide: NgbModal, useValue: modalServiceSpyObj },
         { provide: AuthGuard, useValue: authGuardMock },
         { provide: PLATFORM_ID, useValue: 'browser' },

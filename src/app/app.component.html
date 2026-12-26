@@ -23,12 +23,12 @@
       [attr.aria-label]="'play_list' | transloco"
     ></app-player>
 
-    <div class="col-9" id="content">
+    <main class="col-9" id="content">
       <router-outlet />
       @if (uiStore.isLyricsPanelOpen() || uiStore.isLyricsPanelClosing()) {
         <app-lyrics-panel />
       }
-    </div>
+    </main>
   </div>
 </div>
 
