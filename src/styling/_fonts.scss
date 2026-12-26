@@ -1,0 +1,44 @@
+// =============================================================================
+// FONTS
+// =============================================================================
+// Imported by styles.scss only: _custom.scss is also imported by components, which would
+// repeat these rules in each of them.
+
+// Nunito font family with multiple weights. Each has two files: a light Latin one, and the
+// full one, downloaded only by pages using other characters.
+$nunito-latin:
+  U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+  U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+$nunito-others:
+  U+0100-0259, U+0292, U+02BB-0335, U+0394-03C0, U+0400-052F, U+1E00-1EF9, U+2070-20BD, U+2113-212E,
+  U+2202-2265, U+25CA, U+27E8-27E9, U+FB01-FB02;
+
+@mixin nunito($weight, $name) {
+  @font-face {
+    font-family: 'Nunito';
+    src:
+      local('Nunito-#{$name}'),
+      url('../assets/font/Nunito/Nunito-#{$name}.woff2') format('woff2');
+    font-weight: $weight;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: $nunito-others;
+  }
+
+  // Declared last: wins for the characters both ranges contain
+  @font-face {
+    font-family: 'Nunito';
+    src:
+      local('Nunito-#{$name}'),
+      url('../assets/font/Nunito/Nunito-#{$name}-latin.woff2') format('woff2');
+    font-weight: $weight;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: $nunito-latin;
+  }
+}
+
+@include nunito(400, 'Regular');
+@include nunito(600, 'SemiBold');
+@include nunito(700, 'Bold');
+@include nunito(800, 'ExtraBold');

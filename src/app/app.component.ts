@@ -149,8 +149,9 @@ export class AppComponent implements OnInit {
     );
     this.renderer.appendChild(this.document.head, linkElem);
 
+    // Placeholders of DefaultImageDirective: for the next pages, the first one comes with its images
     const linkLoading = this.renderer.createElement('link');
-    this.renderer.setAttribute(linkLoading, 'rel', 'preload');
+    this.renderer.setAttribute(linkLoading, 'rel', 'prefetch');
     this.renderer.setAttribute(linkLoading, 'as', 'image');
     this.renderer.setAttribute(
       linkLoading,
@@ -160,7 +161,7 @@ export class AppComponent implements OnInit {
     this.renderer.appendChild(document.head, linkLoading);
 
     const link = this.renderer.createElement('link');
-    this.renderer.setAttribute(link, 'rel', 'preload');
+    this.renderer.setAttribute(link, 'rel', 'prefetch');
     this.renderer.setAttribute(link, 'as', 'image');
     this.renderer.setAttribute(link, 'href', `${environment.URL_ASSETS}assets/img/default.jpg`);
     this.renderer.appendChild(document.head, link);

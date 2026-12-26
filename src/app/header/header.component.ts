@@ -34,6 +34,7 @@ import { GoogleAnalyticsService } from 'ngx-google-analytics';
 import { environment } from 'src/environments/environment';
 import { UserLibraryService } from '../services/user-library.service';
 import { AuthStore, UserDataStore, UiStore } from '../store';
+import { GoogleIdentityService } from '../services/google-identity.service';
 import { UserService } from '../services/user.service';
 import { UserReponse } from '../models/user.model';
 import { isPlatformBrowser } from '@angular/common';
@@ -72,6 +73,7 @@ export class HeaderComponent {
   readonly uiStore = inject(UiStore);
   readonly userLibraryService = inject(UserLibraryService);
   private readonly userService = inject(UserService);
+  private readonly googleIdentity = inject(GoogleIdentityService);
   private readonly router = inject(Router);
   private readonly googleAnalyticsService = inject(GoogleAnalyticsService);
   private readonly translocoService = inject(TranslocoService);
@@ -354,18 +356,20 @@ export class HeaderComponent {
     );
 
     setTimeout(() => {
-      this.renderGoogleSignInButton();
+      void this.googleIdentity.load().then(() => this.renderGoogleSignInButton());
     }, 0);
   }
 
   renderGoogleSignInButton() {
     if (!this.isBrowser) return;
-    if (typeof google !== 'undefined' && google.accounts?.id) {
+    // Missing when the modal was closed before the script finished loading
+    const container = document.getElementById('google-signin-button-header');
+    if (container && typeof google !== 'undefined' && google.accounts?.id) {
       google.accounts.id.initialize({
         client_id: environment.GOOGLE_CLIENT_ID,
         callback: this.handleCredentialResponse.bind(this),
       });
-      google.accounts.id.renderButton(document.getElementById('google-signin-button-header')!, {
+      google.accounts.id.renderButton(container, {
         type: 'standard',
         theme: 'outline',
         size: 'large',
@@ -379,12 +383,13 @@ export class HeaderComponent {
 
   renderGoogleRegisterButton() {
     if (!this.isBrowser) return;
-    if (typeof google !== 'undefined' && google.accounts?.id) {
+    const container = document.getElementById('google-register-button-header');
+    if (container && typeof google !== 'undefined' && google.accounts?.id) {
       google.accounts.id.initialize({
         client_id: environment.GOOGLE_CLIENT_ID,
         callback: this.handleCredentialResponse.bind(this),
       });
-      google.accounts.id.renderButton(document.getElementById('google-register-button-header')!, {
+      google.accounts.id.renderButton(container, {
         type: 'standard',
         theme: 'outline',
         size: 'large',
@@ -408,7 +413,7 @@ export class HeaderComponent {
     );
 
     setTimeout(() => {
-      this.renderGoogleRegisterButton();
+      void this.googleIdentity.load().then(() => this.renderGoogleRegisterButton());
     }, 0);
   }
 }

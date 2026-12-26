@@ -3,7 +3,7 @@
     class="cover-artwork"
     alt=""
     decoding="async"
-    [attr.loading]="priority() ? null : 'lazy'"
+    [attr.loading]="priority() || eager() ? null : 'lazy'"
     [attr.fetchpriority]="priority() ? 'high' : null"
     [src]="artworkUrl()"
   />

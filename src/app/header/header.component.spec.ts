@@ -14,6 +14,7 @@ import { submit } from '@angular/forms/signals';
 import { InitService } from '../services/init.service';
 import { UserVideo, VideoItem } from '../models/video.model';
 import { Component, NO_ERRORS_SCHEMA, TemplateRef } from '@angular/core';
+import { GoogleIdentityService } from '../services/google-identity.service';
 import { UserService } from '../services/user.service';
 import { LoginResponse } from '../models/user.model';
 import { getTranslocoTestingProviders } from '../transloco-testing';
@@ -98,6 +99,7 @@ describe('HeaderComponent', () => {
         { provide: InitService, useValue: initServiceMock },
         { provide: UserLibraryService, useValue: userLibraryServiceMock },
         { provide: UserService, useValue: userServiceMock },
+        { provide: GoogleIdentityService, useValue: { load: () => Promise.resolve(true) } },
         { provide: RouterTestingModule, useValue: routerSpyObj },
         { provide: ActivatedRoute, useValue: routeSpyObj },
         { provide: GoogleAnalyticsService, useValue: googleAnalyticsServiceSpyObj },

@@ -94,6 +94,51 @@ describe('DefaultImageDirective', () => {
     });
   });
 
+  describe('On an image rendered by the server', () => {
+    const SRC = 'https://covers.test/album.jpg';
+
+    // A src attribute already on the element, as found at hydration
+    @Component({
+      imports: [DefaultImageDirective],
+      template: `<img src="https://covers.test/album.jpg" alt="" appDefaultImage />`,
+    })
+    class ServerImageComponent {}
+
+    async function render(complete: boolean): Promise<HTMLImageElement> {
+      vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(complete);
+      TestBed.configureTestingModule({
+        imports: [ServerImageComponent],
+        providers: [{ provide: PLATFORM_ID, useValue: 'browser' }],
+      });
+      const serverFixture = TestBed.createComponent(ServerImageComponent);
+      await serverFixture.whenStable();
+      return serverFixture.nativeElement.querySelector('img');
+    }
+
+    afterEach(() => vi.restoreAllMocks());
+
+    it('should keep it visible, without reloading it', async () => {
+      const img = await render(false);
+
+      expect(img.getAttribute('src')).toBe(SRC);
+      expect(img.style.opacity).toBe('');
+    });
+
+    it('should show the default image when it fails later', async () => {
+      const img = await render(false);
+
+      img.dispatchEvent(new Event('error'));
+
+      expect(img.getAttribute('src')).toContain('assets/img/default.jpg');
+    });
+
+    it('should show the default image when it failed before hydration', async () => {
+      const img = await render(true); // complete with no width: broken
+
+      expect(img.getAttribute('src')).toContain('assets/img/default.jpg');
+    });
+  });
+
   describe('In server environment', () => {
     beforeEach(() => {
       TestBed.configureTestingModule({

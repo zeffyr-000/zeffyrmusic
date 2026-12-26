@@ -60,7 +60,7 @@ src/app/
 │   ├── queue/               # QueueStore
 │   ├── user-data/           # UserDataStore
 │   └── ui/                  # UiStore
-├── services/                 # 22 services (all with specs), all `@Service()`
+├── services/                 # 23 services (all with specs), all `@Service()`
 │   ├── init.service.ts      # App bootstrap, session, ping
 │   ├── player.service.ts    # Playback orchestration
 │   ├── youtube-player.service.ts  # YouTube IFrame API wrapper
@@ -70,6 +70,7 @@ src/app/
 │   ├── artist.service.ts    # Artist HTTP operations
 │   ├── search.service.ts    # Search HTTP operations
 │   ├── seo.service.ts       # Canonical URL management
+│   ├── google-identity.service.ts # Google sign-in script, loaded on demand
 │   ├── focus.service.ts     # Focus management
 │   ├── keyboard-shortcut.service.ts  # Keyboard shortcuts
 │   ├── playlist-thumbnail.service.ts # Thumbnail generation
@@ -414,6 +415,7 @@ Brand colors: `$blue: #1ac8e5` (primary), `$orange: #fc7e12` (accent)
 src/styling/
 ├── _custom.scss           # Bootstrap variable overrides + CSS custom properties (BEFORE Bootstrap)
 ├── _utilities.scss        # Shared utilities (~1270 lines, 11 sections)
+├── _fonts.scss            # Nunito @font-face (styles.scss only, never from a component)
 ├── _material-icons-optimized.scss
 └── styles.scss            # Entry: imports custom → bootstrap → utilities → global styles
 ```

@@ -63,7 +63,11 @@
         >
           <h2 [id]="'explore-' + shelf.id" class="showcase-section-title">{{ shelf.title }}</h2>
           <p class="explore-shelf-text">{{ shelf.text }}</p>
-          <app-playlist-row [playlists]="shelf.playlists" taglines />
+          <app-playlist-row
+            [playlists]="shelf.playlists"
+            [eagerCovers]="$index < 2 ? 3 : 0"
+            taglines
+          />
         </section>
       }
     }

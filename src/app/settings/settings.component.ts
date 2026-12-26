@@ -20,6 +20,7 @@ import {
 } from '@angular/forms/signals';
 import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 import { UserReponse } from '../models/user.model';
+import { GoogleIdentityService } from '../services/google-identity.service';
 import { UserService } from '../services/user.service';
 import { TranslocoService, TranslocoPipe } from '@jsverse/transloco';
 import { Title } from '@angular/platform-browser';
@@ -39,6 +40,7 @@ import { firstValueFrom } from 'rxjs';
 export class SettingsComponent implements OnInit, AfterViewInit {
   private readonly modalService = inject(NgbModal);
   private readonly userService = inject(UserService);
+  private readonly googleIdentity = inject(GoogleIdentityService);
   private readonly translocoService = inject(TranslocoService);
   private readonly titleService = inject(Title);
   private readonly initService = inject(InitService);
@@ -209,7 +211,7 @@ export class SettingsComponent implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit() {
-    this.initializeGoogleSignIn();
+    void this.googleIdentity.load().then(() => this.initializeGoogleSignIn());
   }
 
   openModal(content: TemplateRef<unknown>) {
@@ -241,8 +243,10 @@ export class SettingsComponent implements OnInit, AfterViewInit {
 
   renderGoogleSignInButton() {
     if (!this.isBrowser) return;
-    if (typeof google !== 'undefined' && google.accounts?.id) {
-      google.accounts.id.renderButton(document.getElementById('google-signin-button')!, {
+    // Missing when the modal was closed before the script finished loading
+    const container = document.getElementById('google-signin-button');
+    if (container && typeof google !== 'undefined' && google.accounts?.id) {
+      google.accounts.id.renderButton(container, {
         type: 'standard',
         theme: 'outline',
         size: 'large',
@@ -260,7 +264,7 @@ export class SettingsComponent implements OnInit, AfterViewInit {
     );
 
     setTimeout(() => {
-      this.renderGoogleSignInButton();
+      void this.googleIdentity.load().then(() => this.renderGoogleSignInButton());
     }, 0);
   }
 
