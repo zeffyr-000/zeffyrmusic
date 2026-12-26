@@ -59,6 +59,7 @@ still sent by the API but no longer drawn.
 
 1. Drawing: `assets/covers/art/<identifiant>.svg`, 600 × 600, no text, no filter.
 2. Colours: one line in `playlist-cover.artworks.ts` (title at least 4.5:1 on the shade).
+   A light scene takes a dark title on a light shade, with `light: true`: dark hairline and logo.
 3. Title: one row in `playlist-cover.catalog.json`.
 4. Share image, with the dev server running (`npm start`):
 

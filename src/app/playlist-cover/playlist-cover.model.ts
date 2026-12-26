@@ -11,8 +11,8 @@ export interface CoverArtwork {
   readonly strength: number;
   /** Plain side of the share format */
   readonly panel: string;
-  /** Share format: the panel is light, the title and the logo are dark */
-  readonly lightPanel?: boolean;
+  /** Light drawing: dark title, dark logo on the share format */
+  readonly light?: boolean;
   /** Share format: longer fade, for a drawing with an object on its left edge */
   readonly wideFade?: boolean;
 }

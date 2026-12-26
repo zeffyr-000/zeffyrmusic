@@ -2,7 +2,6 @@ import { Component, booleanAttribute, computed, input } from '@angular/core';
 import { environment } from 'src/environments/environment';
 import { CoverFormat } from './playlist-cover.model';
 import {
-  COVER_ONE_LINE_MAX,
   coverArtwork,
   coverArtworkUrl,
   coverShareTitleSize,
@@ -23,7 +22,7 @@ import {
     '[class.cover-share]': "format() === 'share'",
     '[class.cover-flat]': '!rounded()',
     '[class.cover-untitled]': 'untitled()',
-    '[class.cover-two-lines]': 'twoLines()',
+    '[class.cover-light]': '!!artwork().light',
     '[class.cover-wide-fade]': '!!artwork().wideFade',
     '[style.--cover-text]': 'artwork().text',
     '[style.--cover-shade]': 'artwork().shade',
@@ -59,11 +58,9 @@ export class PlaylistCoverComponent {
       ? coverShareTitleSize(this.writtenTitle())
       : coverTitleSize(this.writtenTitle())
   );
-  /** A label counts as a line: the gradient must reach it. */
-  readonly twoLines = computed(() => !!this.label() || this.title().length > COVER_ONE_LINE_MAX);
   /** Logo of the share format, dark on a light panel. */
   readonly brandUrl = computed(
     () =>
-      `${environment.URL_ASSETS}assets/covers/logo_${this.artwork().lightPanel ? 'dark' : 'light'}.png`
+      `${environment.URL_ASSETS}assets/covers/logo_${this.artwork().light ? 'dark' : 'light'}.png`
   );
 }

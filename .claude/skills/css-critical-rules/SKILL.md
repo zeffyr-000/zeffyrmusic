@@ -1,6 +1,6 @@
 ---
 name: css-critical-rules
-description: BREAKING CSS rules for the Zeffyr Music YouTube player — #player styles must live in global styles.scss, mobile height:1px, aspect-ratio override, and z-index above the fixed header. Read BEFORE any *.scss or *.css change, especially anything touching the player.
+description: 'BREAKING CSS rules for the Zeffyr Music YouTube player — #player styles must live in global styles.scss, mobile height:1px, aspect-ratio override, and z-index above the fixed header. Read BEFORE any *.scss or *.css change, especially anything touching the player.'
 ---
 
 # CSS Critical Rules - DO NOT VIOLATE
