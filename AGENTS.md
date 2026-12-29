@@ -187,23 +187,21 @@ message: this.translocoService.translate('validation_minlength', { min: 4 });
 
 > **Full guide: the `ssr-safety` skill**
 
-**CommonEngine `allowedHosts`** (since `@angular/ssr` 21.2.2):
-Every production hostname/IP must be listed in `allowedHosts` in `src/server.ts`.
-Missing entries cause **silent fallback to CSR** — no browser-visible error.
-The server public IP is hardcoded because it sits behind NAT and is not visible via `os.networkInterfaces()`.
+**`AngularNodeAppEngine` `allowedHosts`**:
+Every production hostname must be listed in `ALLOWED_HOSTS` in `src/server.ts` (shared by the engine and the hostname guard).
+A request with an unlisted `Host` is dropped by the hostname guard: the visitor gets a **502 from Apache**, not a CSR fallback.
+Node listens on `127.0.0.1` only: Apache is the sole public entry point and must proxy to `http://127.0.0.1:4000/`, never to the public IP.
 
 ```typescript
-// src/server.ts — static allowedHosts list
-const commonEngine = new CommonEngine({
-  allowedHosts: [
-    'www.zeffyrmusic.com',
-    'zeffyrmusic.com',
-    'data.zeffyrmusic.com',
-    '146.59.155.20', // Server public IP (NAT — not visible via networkInterfaces())
-    '127.0.0.1',
-    'localhost',
-  ],
-});
+// src/server.ts
+const ALLOWED_HOSTS = new Set([
+  'www.zeffyrmusic.com',
+  'zeffyrmusic.com',
+  'data.zeffyrmusic.com',
+  '127.0.0.1',
+  'localhost',
+]);
+const angularApp = new AngularNodeAppEngine({ allowedHosts: [...ALLOWED_HOSTS] });
 ```
 
 **Browser API access rules:**

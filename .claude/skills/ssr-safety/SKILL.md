@@ -1,6 +1,6 @@
 ---
 name: ssr-safety
-description: Angular SSR rules for Zeffyr Music — AngularNodeAppEngine allowedHosts (silent CSR fallback if missing), browser-API safety via withSsrSafety()/isPlatformBrowser/globalThis.crypto, and PM2/Node deployment. Use when editing src/server.ts, server config, stores, or utils, or when debugging SSR/hydration.
+description: Angular SSR rules for Zeffyr Music — AngularNodeAppEngine allowedHosts (502 if missing), browser-API safety via withSsrSafety()/isPlatformBrowser/globalThis.crypto, and PM2/Node deployment. Use when editing src/server.ts, server config, stores, or utils, or when debugging SSR/hydration.
 ---
 
 # SSR Instructions
@@ -42,8 +42,8 @@ populates these itself — do not add per-request providers in `server.ts`.
 ## Critical: allowedHosts (SSRF Protection)
 
 `AngularNodeAppEngine` validates request hostnames via `allowedHosts`.
-**If a hostname is missing, SSR silently falls back to CSR** — no visible error in the browser.
-(A separate hostname-guard middleware in `server.ts` also destroys sockets from unknown hosts.)
+The hostname-guard middleware in `server.ts` uses the same list and runs first: it destroys the socket.
+**If a hostname is missing, the visitor gets a 502 from Apache**, not a CSR fallback.
 
 ```typescript
 // src/server.ts
@@ -52,7 +52,6 @@ const angularApp = new AngularNodeAppEngine({
     'www.zeffyrmusic.com',
     'zeffyrmusic.com',
     'data.zeffyrmusic.com',
-    '146.59.155.20', // Server public IP
     '127.0.0.1',
     'localhost',
   ],
@@ -61,7 +60,8 @@ const angularApp = new AngularNodeAppEngine({
 
 ### Rules
 
-- **Always add new domains/IPs** to `allowedHosts` when adding proxy rules or changing infra
+- **Always add new domains** to `allowedHosts` when adding proxy rules or changing infra
+- Node listens on `127.0.0.1` only: Apache must proxy to `http://127.0.0.1:4000/`, never to the public IP
 - If SSR stops working after an `@angular/ssr` upgrade, check PM2 logs for: `ERROR: URL with hostname "..." is not allowed`
 - PM2 logs: `sudo pm2 logs --lines 50`
 - Test SSR locally: `npm run serve:ssr:zeffyrmusic` then `curl -s http://localhost:4000 | head -50` — look for rendered HTML, not empty `<app-root>`
@@ -149,7 +149,7 @@ navigator.userAgent; // Exists in Node 22+ but not a browser navigator
 
 | Symptom                                             | Likely Cause                                      | Fix                                                                                  |
 | --------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Page loads but no SSR content (empty `<app-root>`)  | Missing hostname in `allowedHosts`                | Add hostname to `AngularNodeAppEngine` config in `server.ts`                         |
+| 502 from Apache while the Node process is up        | Missing hostname in `ALLOWED_HOSTS`               | Add hostname to `ALLOWED_HOSTS` in `server.ts`                                       |
 | `Angular app engine manifest is not set` at startup | `outputMode: "server"` missing / no server routes | Ensure `angular.json` has `"outputMode": "server"` and `app.routes.server.ts` exists |
 | `ReferenceError: window is not defined`             | Direct browser API access in SSR                  | Guard with `isPlatformBrowser` or `isBrowser()`                                      |
 | SSR works locally but not in production             | PM2 still running old Node binary                 | `sudo pm2 kill` then restart                                                         |

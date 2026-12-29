@@ -66,7 +66,6 @@ const ALLOWED_HOSTS = new Set([
   'www.zeffyrmusic.com',
   'zeffyrmusic.com',
   'data.zeffyrmusic.com',
-  '146.59.155.20', // Server public IP (NAT — not visible via networkInterfaces())
   '127.0.0.1',
   'localhost',
 ]);
@@ -161,6 +160,18 @@ const stripUntrustedProxyHeaders = (headers: express.Request['headers']): void =
   }
 };
 
+// Scanners request paths such as `//` or `//foo`. Angular's server location rejects them
+// (NG05702), which surfaces as a 500 and a Sentry error: answer 400 without rendering.
+// The parsed pathname is checked because `/\foo` and `/.//foo` also normalize to `//foo`.
+app.use((req, res, next) => {
+  const pathname = URL.parse(`http://localhost${req.originalUrl}`)?.pathname;
+  if (!pathname || pathname.startsWith('//')) {
+    res.status(400).end();
+    return;
+  }
+  next();
+});
+
 // SSR — the engine populates the REQUEST / RESPONSE_INIT DI tokens itself, so
 // per-request providers are no longer wired here (see app.config.server.ts for
 // APP_BASE_HREF). Returns null for non-Angular routes, which fall through to 404.
@@ -178,9 +189,11 @@ if (Sentry) {
 }
 
 if (isMainModule(import.meta.url) || process.env['PM2_USAGE']) {
-  const port = process.env['PORT'] || 4000;
-  app.listen(port, () => {
-    console.log(`Node Express server listening on http://localhost:${port}`);
+  const port = Number(process.env['PORT']) || 4000;
+  // Loopback only: Apache is the sole public entry point. Without an explicit host, Node
+  // listens on every interface and the port is reachable from the Internet.
+  app.listen(port, '127.0.0.1', () => {
+    console.log(`Node Express server listening on http://127.0.0.1:${port}`);
   });
 }
 
