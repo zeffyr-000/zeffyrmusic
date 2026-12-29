@@ -55,7 +55,7 @@
     "zone.js": "^0.16.4"
   },
   "devDependencies": {
-    "@analogjs/vite-plugin-angular": "^2.9.7",
+    "@analogjs/vite-plugin-angular": "^3.2.1",
     "@analogjs/vitest-angular": "^3.0.1",
     "@angular-eslint/builder": "22.9.0",
     "@angular-eslint/eslint-plugin": "22.9.0",
